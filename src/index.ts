@@ -8,7 +8,7 @@
  *
  * Was hier **nicht** liegt: Entscheidungen. Warum die Einstellungen links
  * stehen, warum es keinen Hamburger gibt, wie sich ein Dialog verhält — das
- * steht im `ux-standards`-Skill und braucht einen Menschen, der es liest.
+ * steht im `ux-conventions`-Skill und braucht einen Menschen, der es liest.
  *
  * Die Stylesheets werden nicht von hier exportiert, sondern einzeln
  * importiert, damit eine App auch nur Teile übernehmen kann:

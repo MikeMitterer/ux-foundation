@@ -79,7 +79,7 @@ committet den Claim als reine Kommunikationsänderung. Geprüft werden:
 
 1. Ticketziel, Scope und Nicht-Ziele gegen den vollständigen Handoff-Diff.
 2. Die Repo-Regeln aus `AGENTS.md` und die einschlägigen Skills, insbesondere
-   `task-verification-workflow`, `code-standards` und `ux-standards`.
+   `task-verification-workflow`, `code-conventions` und `ux-conventions`.
 3. Auswirkungen eines Paket-Diffs auf alle Verbraucher; app-spezifische Logik,
    sichtbare fest verdrahtete Texte und unnötige Peer-Annahmen sind Findings.
 4. DRY und Sources of Truth mit projektweiter Suche, besonders bei Token,
@@ -144,5 +144,5 @@ Der Loop wird im bestehenden Claude-Arbeitschat gestartet, damit Branch und
 lokaler Checkout identisch bleiben:
 
 ```text
-/loop 5m Du bist Claude, der Implementierer im ux-foundation-Board. Beachte CLAUDE.md und die Skills task-verification-workflow, code-standards, git-conventions und ux-standards. Lies _tickets/STATUS.md und _tickets/CODEX-REVIEW-AUTOMATION.md. Der maschinenlesbare Zustand ist massgeblich. Ist owner nicht claude, veraendere keine Datei und melde nur Phase und Owner. Bei changes_requested verifiziere jedes Finding, korrigiere auf dem Ticket-Branch, fuehre die relevanten Checks und Live-Pruefungen aus und uebergib danach mit neuem Commit und neuer Runde. Bei claude_working setze die begonnene Ticketarbeit fort. Bei approved bereite den Abschluss fuer Mike vor, ohne die Human-Spalte zu schreiben oder das Ticket eigenmaechtig nach solved zu verschieben. Bei blocked veraendere nichts und melde den Entscheidungsbedarf. ready_for_codex wird immer zuletzt und sofort committed; danach weder Produktcode noch STATUS.md anfassen. Leerdurchlaeufe bleiben einzeilig.
+/loop 5m Du bist Claude, der Implementierer im ux-foundation-Board. Beachte CLAUDE.md und die Skills task-verification-workflow, code-conventions, git-conventions und ux-conventions. Lies _tickets/STATUS.md und _tickets/CODEX-REVIEW-AUTOMATION.md. Der maschinenlesbare Zustand ist massgeblich. Ist owner nicht claude, veraendere keine Datei und melde nur Phase und Owner. Bei changes_requested verifiziere jedes Finding, korrigiere auf dem Ticket-Branch, fuehre die relevanten Checks und Live-Pruefungen aus und uebergib danach mit neuem Commit und neuer Runde. Bei claude_working setze die begonnene Ticketarbeit fort. Bei approved bereite den Abschluss fuer Mike vor, ohne die Human-Spalte zu schreiben oder das Ticket eigenmaechtig nach solved zu verschieben. Bei blocked veraendere nichts und melde den Entscheidungsbedarf. ready_for_codex wird immer zuletzt und sofort committed; danach weder Produktcode noch STATUS.md anfassen. Leerdurchlaeufe bleiben einzeilig.
 ```

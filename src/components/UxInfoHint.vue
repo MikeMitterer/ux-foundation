@@ -172,7 +172,7 @@ withDefaults(
   }
 
   // Akzent, weil es etwas Anklickbares markiert — das ist die Rolle dieser
-  // Farbe (ux-standards, „Farbe und Gewicht"). Etwas größer als das
+  // Farbe (ux-conventions, „Farbe und Gewicht"). Etwas größer als das
   // Fragezeichen: Die Form trägt feinere Striche als ein Buchstabe.
   &--info {
     width: 1rem;

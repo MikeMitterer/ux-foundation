@@ -10,7 +10,7 @@ Der wichtigste Satz dieser Datei, weil das Auseinanderlaufen genau hier beginnt:
 | Ort | Hält | Hält **nicht** |
 |---|---|---|
 | **Der Code hier** | Werte und urteilsfreie Mechanik — Farb-Token, Skalen, Reset, Schriften, Symbole, Komponenten, Composables | Begründungen für Gestaltungsregeln |
-| **Skill `ux-standards`** | Urteile — warum die Einstellungen links stehen, warum kein Hamburger, warum kein Gewicht 700 | Zahlen, Token-Listen, API-Namen |
+| **Skill `ux-conventions`** | Urteile — warum die Einstellungen links stehen, warum kein Hamburger, warum kein Gewicht 700 | Zahlen, Token-Listen, API-Namen |
 | **Diese Datei** | nur, was für die Arbeit **an diesem Repo** gilt | alles, was schon in einem der beiden steht |
 
 Daraus folgen zwei Regeln, die beim Schreiben von Kommentaren und Doku gelten:

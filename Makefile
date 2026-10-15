@@ -80,7 +80,7 @@ hints: ## Nützliche Links und Hinweise anzeigen
 	@echo
 	@echo "  $(YELLOW)Regeln und Begründungen$(RESET)"
 	@echo
-	@echo "    $(WHITE)ux-standards-Skill — was hier liegt, ist urteilsfrei; die$(RESET)"
+	@echo "    $(WHITE)ux-conventions-Skill — was hier liegt, ist urteilsfrei; die$(RESET)"
 	@echo "    $(WHITE)Entscheidungen stehen dort.$(RESET)"
 	@echo
 
