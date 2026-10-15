@@ -45,7 +45,7 @@ make dev             # Schaufenster auf Port 5177 — für alles, was man sehen 
 
 Was am Bild hängt — Kontrast, Abstände, Verhalten einer Komponente — wird im
 laufenden Schaufenster gemessen, nicht geschätzt. Der Grund steht im Skill
-`ux-standards` unter „Messen statt schätzen"; die Kurzfassung: Ein
+`ux-conventions` unter „Messen statt schätzen"; die Kurzfassung: Ein
 Bildschirmfoto zeigt, *dass* etwas eng aussieht, nicht ob es umbricht.
 
 ## Layout

@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 
 import { noDirectGlobals, noDirectGlobalsInTemplates } from './src/eslint/index.js'
 
-/** Sperren des Hauses. Warum sie gelten, steht im Skill `ux-standards`. */
+/** Sperren des Hauses. Warum sie gelten, steht im Skill `ux-conventions`. */
 const RESTRICTED = [
   {
     name: 'localStorage',

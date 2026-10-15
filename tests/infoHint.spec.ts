@@ -44,7 +44,7 @@ describe('UxInfoHint', () => {
   })
 
   /*
-   * Das Fragezeichen ist die Vorgabe (ux-standards, „Erklärungen in der App").
+   * Das Fragezeichen ist die Vorgabe (ux-conventions, „Erklärungen in der App").
    * Wo die Erklärung aber nichts abgrenzt, sondern die Ansicht als Ganzes
    * einordnet, liest sich ein (i) treffender — es kündigt eine Auskunft an,
    * kein zu klärendes Missverständnis.

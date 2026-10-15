@@ -18,7 +18,7 @@ Vier Unterbefehle:
           interessieren.
 
           Ausdrücklich **nicht**, um daraus eine zweite Liste anzulegen. Der
-          Skill `ux-standards` führte einmal eine (`references/themes.md`);
+          Skill `ux-conventions` führte einmal eine (`references/themes.md`);
           sie ist entfernt, weil eine Datei außerhalb dieses Repos von keinem
           Test bewacht werden kann und deshalb sicher irgendwann etwas
           anderes behauptet als `tokens.css`. Genau so ist es passiert.

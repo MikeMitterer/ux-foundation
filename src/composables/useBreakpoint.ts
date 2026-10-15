@@ -14,7 +14,7 @@ import { onMounted, onUnmounted, readonly, ref, type Ref } from 'vue'
 
 /**
  * Die vier verbindlichen Stufen, in Pixel. Gilt über alle Apps — siehe
- * `ux-standards`.
+ * `ux-conventions`.
  */
 export const BREAKPOINTS = {
   sm: 640,
