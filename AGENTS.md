@@ -82,8 +82,11 @@ Wer die Werte im Zusammenhang lesen will, erzeugt sie sich mit
 - **`_shared.scss` darf kein CSS erzeugen.** Es wird über `additionalData` in
   jede Komponente eingespielt; jede Regel darin läge sonst einmal je Komponente
   im Bündel.
-- **Naive UI ist eine optionale Peer-Dependency.** Wer die Brücke nicht braucht,
-  installiert es nicht — Code hier darf das nicht voraussetzen.
+- **Naive UI ist eine feste Peer-Dependency.** Der Haupteinstieg lädt es zur
+  Laufzeit (Tooltip, Benachrichtigungen); eine App ohne Naive UI kann das Paket
+  nicht bauen. Wer es wieder optional machen will, braucht dafür einen eigenen
+  Einstieg für die Naive-UI-Teile; `make build-check` deckt den Fehler auf, weil
+  seine Prüf-App Naive UI nur als Peer-Dependency bekommt.
 - **Die Token sind die Quelle, Naive UI der Verbraucher.** Nie umgekehrt.
 
 ## Veröffentlichen

@@ -20,8 +20,9 @@ components, composables, and a bridge to Naive UI.
 npm install @mmit/ux-foundation
 ```
 
-Vue is a peer dependency. Naive UI is an optional peer dependency; install it
-only if your app uses `buildNaiveOverrides` or another Naive UI integration.
+Vue and Naive UI are peer dependencies, and both are required: components such
+as the info hint and the notification provider use Naive UI. npm installs
+missing peer dependencies along with the package.
 
 [↑ Contents](#contents)
 
