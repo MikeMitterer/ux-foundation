@@ -15,6 +15,9 @@
  * - die statischen Formen wie `Reflect.get(host, 'name')` über einen Selektor,
  *   der Methode, Wirtsobjekt und Position der Zeichenkette prüft.
  *
+ * Im **Template** fällt das Wirtsobjekt weg: Dort wird der Name an jedem
+ * Objekt gesperrt — siehe `noDirectGlobalsInTemplates`.
+ *
  * **Zwei Grenzen, beide syntaktisch bedingt:**
  *
  * 1. Nur der nackte Name wird über die Sichtbarkeit aufgelöst. Ein lokal
@@ -84,6 +87,22 @@ export function noDirectGlobals(restrictions) {
  * Ein Template ist ausführbarer Code; die Kernregeln greifen dort nicht.
  * Braucht `eslint-plugin-vue` in der Konfiguration der App.
  *
+ * **Gesperrt wird der Name an jedem Objekt, nicht nur an einem Wirt.** Ein
+ * Template-Ausdruck läuft gegen die Komponenteninstanz: `window`, `globalThis`
+ * und `self` erreicht er gar nicht. Das globale Objekt kommt dort auf anderen
+ * Wegen herein — `$event.view`, `$el.ownerDocument.defaultView` und weitere,
+ * die sich nicht vollständig aufzählen lassen (T-22). Eine Liste von Wirten
+ * wäre deshalb immer die Lücke, nicht die Sperre; `via` gilt hier nicht.
+ *
+ * Der Preis: Eine gleichnamige Eigenschaft eines eigenen Objekts — etwa
+ * `settings.localStorage` — meldet das Template ebenfalls. Wer einen Namen
+ * sperrt, der im Template als eigene Eigenschaft gebraucht wird, übergibt
+ * dieser Funktion eine kürzere Liste als `noDirectGlobals`.
+ *
+ * Die Formen über `Reflect` und `Object` bleiben an den Wirt gebunden: Ihr
+ * zweites Argument ist an einem beliebigen Objekt meist ein harmloser
+ * Schlüssel, und `Reflect` erreicht ein Template ohnehin nicht.
+ *
  * @param {import('./index.d.ts').DirectGlobalOptions[]} restrictions Alle Sperren auf einmal.
  * @returns {Record<string, unknown>} Ein `rules`-Objekt für die Flat-Config.
  */
@@ -92,18 +111,21 @@ export function noDirectGlobalsInTemplates(restrictions) {
     'vue/no-restricted-syntax': [
       'error',
       ...restrictions.flatMap((restriction) => {
-        const { name, message, via } = restriction
-        const hosts = via ?? DEFAULT_HOSTS
+        const { name, message } = restriction
 
         return [
-          ...hosts.map((host) => ({
-            selector: `MemberExpression[object.name='${host}'][property.name='${name}']`,
+          // `obj.name` und `obj?.name` — nicht `obj[name]`: Dort ist `name`
+          // eine Variable der Komponente, nicht der gesperrte Schlüssel.
+          { selector: `MemberExpression[computed=false][property.name='${name}']`, message },
+          // `obj['name']`
+          { selector: `MemberExpression[computed=true][property.value='${name}']`, message },
+          // Vorlagen-Zeichenkette ohne Einschub — derselbe feste Schlüssel.
+          {
+            selector:
+              `MemberExpression[computed=true][property.type='TemplateLiteral']` +
+              `[property.expressions.length=0][property.quasis.0.value.cooked='${name}']`,
             message,
-          })),
-          ...hosts.map((host) => ({
-            selector: `MemberExpression[object.name='${host}'][computed=true] > Literal[value='${name}']`,
-            message,
-          })),
+          },
           ...staticAccessorEntries(restriction),
         ]
       }),
