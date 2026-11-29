@@ -139,6 +139,12 @@ typecheck: ## vue-tsc über Fundament und Schaufenster
 test: ## Vitest — einmalig
 	@npm run test
 
+# Der volle Prüflauf vor jeder Übergabe und der Vorschlag für `integration_check`
+# im Board. Die Reihenfolge geht vom schnellsten Fehler zum langsamsten; das
+# erste rote Ziel bricht ab und setzt den Exit-Code.
+.PHONY: check
+check: typecheck lint test ## Voller Prüflauf — Typen, Lint, Tests; rot beim ersten Fehler
+
 .PHONY: test-watch
 test-watch: ## Vitest — Watch-Modus
 	@npm run test-watch
