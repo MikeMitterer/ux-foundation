@@ -9,11 +9,11 @@
  * an einer Datei, die `files` nicht mitliefert, oder an einem kaputten `exports`.
  * Danach lädt Node den ESLint-Baustein, wie eine `eslint.config.js` es tut.
  *
- * Die Werkzeuge der App (Vite, das Vue-Plugin, Sass, Naive UI) kommen in den
+ * Die Werkzeuge der App (Vite, das Vue-Plugin, Sass) kommen in den
  * Versionsbereichen aus den devDependencies dieses Repos; eine zweite Liste gibt
- * es nicht. Vue installiert npm als Peer-Dependency selbst. Naive UI gehört dazu,
- * weil der Haupteinstieg es heute importiert; eine App ohne Naive UI prüft dieser
- * Lauf deshalb nicht.
+ * es nicht. Vue und Naive UI installiert die App nicht selbst: Beide sind feste
+ * Peer-Dependencies, npm holt sie mit dem Paket. Fehlt eine davon in den
+ * peerDependencies oder gilt sie dort als optional, scheitert der Bau hier.
  */
 
 import { spawnSync } from 'node:child_process'
@@ -34,7 +34,7 @@ Hinweise
   Paket bauen und prüfen   make build && make build-check
   Bestimmten Tarball       node scripts/build-check.mjs dist/paket-1.0.0.tgz`
 
-const APP_TOOLS = ['vite', '@vitejs/plugin-vue', 'sass', 'naive-ui']
+const APP_TOOLS = ['vite', '@vitejs/plugin-vue', 'sass']
 
 /** Bricht die Prüfung ab; der temporäre Ordner wird trotzdem entfernt. */
 function fail(message) {
