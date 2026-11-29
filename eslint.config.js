@@ -21,7 +21,8 @@ const STORAGE_GATEWAY = 'src/composables/safeStorage.ts'
  * die Hauskonventionen etwas verlangen, das die Voreinstellung nicht kennt.
  */
 export default tseslint.config(
-  { ignores: ['dist/', 'dist-showcase/', 'node_modules/', '*.tsbuildinfo'] },
+  // .tools/ hält die Werkzeuge aus .dev-tools.conf.sh (make setup), samt fremdem TypeScript.
+  { ignores: ['dist/', 'dist-showcase/', 'node_modules/', '.tools/', '.stamps/', '*.tsbuildinfo'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/recommended'],

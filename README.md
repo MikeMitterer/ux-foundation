@@ -91,6 +91,10 @@ make setup
 make dev       # http://localhost:5177
 ```
 
+`make setup` installs the npm packages and the development tools listed in
+`.dev-tools.conf.sh` into `.tools/`. It needs `devtools` once per machine; if it
+is missing, `make setup` prints the command that installs it.
+
 [↑ Contents](#contents)
 
 ---

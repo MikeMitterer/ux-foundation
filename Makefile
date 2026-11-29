@@ -1,229 +1,323 @@
-SHELL := /bin/bash
+SHELL := bash
 
 .DEFAULT_GOAL := help
 
-WORKSPACE    := $(realpath $(shell pwd))
-PROJECT_NAME := $(notdir $(WORKSPACE))
+# Werte von der Kommandozeile unausgewertet übernehmen, vor dem ersten $(shell …): Make exportiert
+# eine Variable von der Kommandozeile und wertet sie dabei aus; aus „$HOME“ würde „OME“, und ein
+# $(shell …) darin liefe. Im Rezept stehen sie nur als "$${NAME:-}".
+#   MSG       Nachricht für tag-*
+#   CONFIRM   Sicherheitscheck für publish
+#   NPM_ARGS  geht unverändert an npm publish, etwa --otp=123456
+#   CHANGELOG_LANGUAGE  Sprache von CHANGELOG.md (siehe Versionierung), Vorgabe en
+override MSG      := $(value MSG)
+override CONFIRM  := $(value CONFIRM)
+override NPM_ARGS := $(value NPM_ARGS)
+override CHANGELOG_LANGUAGE := $(or $(value CHANGELOG_LANGUAGE),en)
+export MSG CONFIRM NPM_ARGS CHANGELOG_LANGUAGE
 
--include ${DEV_MAKE}/colours.mk
--include ${DEV_MAKE}/tools.mk
+WORKSPACE    := $(CURDIR)
+WORKSPACE_SQ := '$(subst ','\'',$(WORKSPACE))'
+PROJECT_NAME := $(shell basename -- $(WORKSPACE_SQ))
+# Werte von außen nur über die Umgebung in Rezepte geben ("$${WORKSPACE}"): ein $(…), Backtick
+# oder Apostroph im Checkout-Pfad wertete die Shell sonst aus.
+export WORKSPACE WORKSPACE_SQ PROJECT_NAME
 
-# Fallback-Farben wenn DEV_MAKE nicht gesetzt ist (z.B. im CI-Container)
-YELLOW ?= $(shell printf "\033[38;5;11m")
-GREEN  ?= $(shell printf "\033[38;5;10m")
-BLUE   ?= $(shell printf "\033[38;5;33m")
-ORANGE ?= $(shell printf "\033[38;5;208m")
-RED    ?= $(shell printf "\033[38;5;196m")
-WHITE  ?= $(shell printf "\033[38;5;15m")
-RESET  ?= $(shell printf "\033[0m")
-NC     ?= $(shell printf "\033[0m")
-THEME_COLOR_GROUP   ?= $(YELLOW)
-THEME_COLOR_TARGET  ?= $(BLUE)
-THEME_COLOR_DESC    ?= $(GREEN)
-THEME_COLOR_SERVER  ?= $(ORANGE)
-THEME_COLOR_DANGER  ?= $(RED)
-THEME_INDENT_GROUP  ?= $(shell printf '%2s' '')
-THEME_INDENT_TARGET ?= $(shell printf '%7s' '')
+# Release-Tags der Werkzeuge und von DevTools selbst stehen in .dev-tools.conf.sh. Aufgerufen
+# wird das einmal je Rechner installierte devtools (Starter); es gibt an DEVTOOLS_TAG weiter,
+# wenn es älter ist. Mit --project installiert und prüft es die Werkzeuge in .tools/. Ohne die
+# Git-Variablen eines Hooks, sonst klonte pip in den Index dieses Repositorys.
+include .dev-tools.conf.sh
+DEV_TOOLS := env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE devtools --project
+# Bricht ab, wenn der Starter fehlt, und nennt seinen Installationsbefehl mit Quelle und Tag aus
+# .dev-tools.conf.sh. Im Rezept vor jedem Aufruf von devtools: @$(REQUIRE_STARTER); …
+REQUIRE_STARTER = $(STATUS); command -v devtools >/dev/null || { \
+	status ✗ "devtools fehlt: pipx install '$(DEVTOOLS_SOURCE)@$(DEVTOOLS_TAG)'" ERR >&2; exit 1; }
 
-# Geteilte Check-Scripte für `make status`. `PROJECT_TOOLS` ist ein
-# System-Setting wie DEV_MAKE und BASH_LIBS und wird vorausgesetzt — der
-# Rückfall auf den Symlink deckt nicht-interaktive Shells ab, die kein
-# Profil einlesen (Jenkins). Angelegt wird er von `make setup`.
-PROJECT_TOOLS ?= $(WORKSPACE)/.libs/ProjectTools/src
+# Werkzeuge aus .tools/ im Checkout (make setup) vorn im PATH. BashLib: ein gesetztes BASH_LIBS,
+# sonst die aus .tools/; ein global installiertes zählt nicht. Mit = statt :=, damit ein Target
+# nach require-bash-libs (make setup) BashLib aus .tools/ im selben Lauf sieht. Geerbte Werte
+# unausgewertet ($(value …)): Ein make setup aus einem Target erbt sie, und ein $(…) im
+# Checkout-Pfad liefe sonst als Make-Code.
+export PATH := $(WORKSPACE)/.tools/bin:$(value PATH)
+ifndef BASH_LIBS
+BASH_LIBS = $(shell $(WORKSPACE_SQ)/.tools/bin/bashlib-path 2>/dev/null)
+else
+override BASH_LIBS := $(value BASH_LIBS)
+endif
+export BASH_LIBS
+# Bash-Libs von CLITheme (cli.lib.sh, make.lib.sh) für help, info, hints und Statuszeilen, ebenso
+# aus .tools/ und mit = wie BASH_LIBS.
+ifndef CLI_LIBS
+CLI_LIBS = $(shell $(WORKSPACE_SQ)/.tools/bin/clilib-path 2>/dev/null)
+else
+override CLI_LIBS := $(value CLI_LIBS)
+endif
+export CLI_LIBS
+# Theme einmal je make-Lauf statt je Rezeptzeile; ein geerbter Export gilt.
+ifndef CLITHEME_EXPORT
+CLITHEME_EXPORT := $(shell $(WORKSPACE_SQ)/.tools/bin/clitheme export --bash 2>/dev/null)
+else
+override CLITHEME_EXPORT := $(value CLITHEME_EXPORT)
+endif
+export CLITHEME_EXPORT
+
+# $(shell) mit einem Werkzeug aus .tools/: GNU Make vor 4.4 gibt das exportierte PATH nicht an
+# $(shell) weiter, und das BASH_ENV von help, info und hints gehört nicht in die Werkzeuge.
+TOOL_ENV = unset BASH_ENV; PATH=$(WORKSPACE_SQ)/.tools/bin:"$$PATH"
+
+# Was setup herstellt und require-setup prüft: die npm-Pakete und die Werkzeuge in .tools/.
+#
+# node_modules hängt nicht direkt an package.json: Dort steht die Version, und jedes Release
+# machte die Einrichtung sonst veraltet. devtools tstamp schreibt die Abhängigkeiten ohne
+# Version nach .stamps/, und nur, wenn sie sich ändern. Beim Einlesen, damit make -q
+# (require-setup) den neuen Stand sieht; in .stamps/, weil npm ci node_modules/ löscht.
+NPM_STAMP    := node_modules/.installed
+NPM_DEPS     := .stamps/npm.dependencies
+TOOLS_STAMP  := .tools/.installed
+SETUP_STAMPS := $(NPM_STAMP) $(TOOLS_STAMP)
+$(shell $(TOOL_ENV); devtools tstamp $(NPM_DEPS) package.json package-lock.json 2>/dev/null)
+
+# ─── Ausgabe ─────────────────────────────────────────────────────────────────
+
+# Statuszeile „✓ Text“ über printThemeStatus aus cli.lib.sh von CLITheme, ohne CLITheme in .tools/
+# schlicht; so bleiben die Meldungen vor make setup lesbar.
+# Im Rezept: @$(STATUS); status ✓ "Text" OK   (Rolle OK, WARN oder ERR; Werte über die Umgebung)
+STATUS = status() { \
+	if [[ -r "$${CLI_LIBS}/cli.lib.sh" ]] && source "$${CLI_LIBS}/cli.lib.sh" 2>/dev/null; \
+	then printThemeStatus "$$@"; else printf '  %s %s\n' "$$1" "$$2"; fi; }
+
+# Liste der Makefiles unausgewertet über die Umgebung.
+export HELP_FILES = $(value MAKEFILE_LIST)
+
+# help, info und hints laden make.lib.sh von CLITheme (samt cli.lib.sh) über BASH_ENV in jede
+# Rezeptzeile; so ergibt eine Rezeptzeile eine Ausgabezeile. Bash wertet BASH_ENV aus, darum der
+# Verweis auf CLI_LIBS statt des Pfads. Leer, solange CLITheme in .tools/ fehlt: Das gilt auch
+# für die Vorbedingungen require-bash-libs und require-cli-libs.
+help info hints: export BASH_ENV := $${CLI_LIBS:+$${CLI_LIBS}/make.lib.sh}
 
 # ─── Hilfe ───────────────────────────────────────────────────────────────────
 
+# Kopf mit Projektname und Version (readProjectVersion aus BashLib), darunter die Targets. Eine
+# Beschreibung sagt, was nach dem Target anders ist, nicht welche Schritte laufen.
 .PHONY: help
-help: ## Alle verfügbaren Befehle anzeigen
-	@echo
-	@echo "Please use \`make <$(THEME_COLOR_GROUP)target$(RESET)>' where <target> is one of"
-	@echo
-	@echo "Project: $(THEME_COLOR_GROUP)$(PROJECT_NAME)$(RESET)"
-	@echo
-	@grep -hE '^(##@|[a-zA-Z0-9_-]+:.*?##[RD]? )' $(MAKEFILE_LIST) | \
-	  awk 'BEGIN {FS = ":.*##[RD]? "}; \
-	    /^##@/ { printf "\n$(THEME_INDENT_GROUP)$(THEME_COLOR_GROUP)%s$(RESET)\n", substr($$0, 4); next }; \
-	    /##D /  { printf "$(THEME_INDENT_TARGET)$(THEME_COLOR_DANGER)%-22s $(THEME_COLOR_DESC)%s$(RESET)\n", $$1, $$2; next }; \
-	    /##R /  { printf "$(THEME_INDENT_TARGET)$(THEME_COLOR_SERVER)%-22s $(THEME_COLOR_DESC)%s$(RESET)\n", $$1, $$2; next }; \
-	    /## /   { printf "$(THEME_INDENT_TARGET)$(THEME_COLOR_TARGET)%-22s $(THEME_COLOR_DESC)%s$(RESET)\n", $$1, $$2 }'
-	@echo
-	@echo "  $(THEME_COLOR_TARGET)■$(RESET) lokal   $(THEME_COLOR_SERVER)■$(RESET) veröffentlicht in die Registry"
-	@echo
+help: require-bash-libs require-cli-libs ## Alle verfügbaren Befehle anzeigen
+	@showMakeTargets "$${PROJECT_NAME} $$(source "$${BASH_LIBS}/version.lib.sh" && readProjectVersion)" $${HELP_FILES}
 
 .PHONY: info
-info: ## Umgebungsvariablen anzeigen
+info: require-cli-libs ## Umgebung, Pfade und Werkzeugstand anzeigen
 	@echo
-	@echo "    $(YELLOW)PROJECT_NAME$(RESET) = $(BLUE)$(PROJECT_NAME)$(RESET)"
-	@echo "    $(YELLOW)WORKSPACE$(RESET)    = $(BLUE)$(WORKSPACE)$(RESET)"
-	@echo "    $(YELLOW)DEV_MAKE$(RESET)     = $(BLUE)$${DEV_MAKE:-<nicht gesetzt>}$(RESET)"
-	@echo "    $(YELLOW)BASH_LIBS$(RESET)    = $(BLUE)$${BASH_LIBS:-<nicht gesetzt>}$(RESET)"
-	@echo "    $(YELLOW)PROJECT_TOOLS$(RESET)= $(BLUE)$(PROJECT_TOOLS)$(RESET)"
-	@echo "    $(YELLOW)Paket$(RESET)        = $(BLUE)$$(node -p "require('./package.json').name" 2>/dev/null)$(RESET)"
+	@printThemeValue PROJECT_NAME "$${PROJECT_NAME}"
+	@printThemeValue WORKSPACE    "$${WORKSPACE}"
+	@printThemeValue Paket        "$$(node -p 'require("./package.json").name' 2>/dev/null || echo 'node fehlt')"
+	@printThemeValue BASH_LIBS    "$${BASH_LIBS:-nicht gefunden (make setup)}"
+	@printThemeValue CLI_LIBS     "$${CLI_LIBS:-nicht gefunden (make setup)}"
+	@printThemeHeading "Werkzeuge (.dev-tools.conf.sh)"
+	@# devtools status gibt je Werkzeug „  Name  Stand“ aus; Name und Stand gehen einzeln an
+	@# printThemeValue, so stehen sie in den Spalten des Themes.
+	@set -o pipefail; $(DEV_TOOLS) status 2>/dev/null | while read -r name value; do \
+		[[ -z "$$name" ]] || printThemeValue "$$name" "$$value"; done || \
+		printThemeValue "Stand" "nicht abrufbar: make setup"
 	@echo
 
+# Repo-Adresse (https) und letzter Release-Tag (v[0-9]*) über repo-info aus ProjectTools; es
+# lässt nur erlaubte Zeichen durch und gibt sonst einen lesbaren Ersatz aus. Mit = statt := läuft
+# es nur, wenn hints die Werte braucht: make setzt sie erst nach den Vorbedingungen ein, also
+# nach require-tools.
+NO_REPO_INFO := repo-info fehlt: make setup
+REPO_URL     = $(or $(shell $(TOOL_ENV); repo-info --url 2>/dev/null),$(NO_REPO_INFO))
+RELEASE_TAG  = $(or $(shell $(TOOL_ENV); repo-info --release-tag 2>/dev/null),$(NO_REPO_INFO))
+
+# Den Port des Schaufensters nennt hints nicht: Er steht in showcase/vite.config.ts, und das
+# Makefile liest keine Datei selbst aus. dev-ports findet eine Vite-Konfiguration nur im Projekt
+# oder über Procfile.dev; vite selbst nennt die Adresse beim Start.
 .PHONY: hints
-hints: ## Nützliche Links und Hinweise anzeigen
-	@echo
-	@echo "  $(YELLOW)Schaufenster$(RESET)"
-	@echo
-	@printf "    $(BLUE)%-14s$(RESET) $(WHITE)%s$(RESET)\n" "dev"     "http://localhost:5177"
-	@printf "    $(BLUE)%-14s$(RESET) $(WHITE)%s$(RESET)\n" "preview" "http://localhost:4177"
-	@echo
-	@echo "  $(YELLOW)Nachbar-Ports$(RESET)"
-	@echo
-	@printf "    $(BLUE)%-14s$(RESET) $(WHITE)%s$(RESET)\n" "StockInfo"      "http://localhost:5173"
-	@printf "    $(BLUE)%-14s$(RESET) $(WHITE)%s$(RESET)\n" "StockPortfolio" "http://localhost:5175"
-	@echo
-	@echo "  $(YELLOW)Einbinden in eine App$(RESET)"
-	@echo
-	@echo "    $(WHITE)npm i $$(node -p "require('./package.json').name" 2>/dev/null)$(RESET)"
-	@echo
-	@echo "  $(YELLOW)Regeln und Begründungen$(RESET)"
-	@echo
-	@echo "    $(WHITE)ux-conventions-Skill — was hier liegt, ist urteilsfrei; die$(RESET)"
-	@echo "    $(WHITE)Entscheidungen stehen dort.$(RESET)"
+hints: require-cli-libs require-tools ## Links, Aufrufe und Tipps für die tägliche Arbeit
+	@printThemeHeading "Links"
+	@printThemeValue   "Repository"      '$(REPO_URL)'
+	@printThemeValue   "Letzter Release" '$(RELEASE_TAG)'
+	@printThemeValue   "npm"             "https://www.npmjs.com/package/$$(node -p 'require("./package.json").name' 2>/dev/null)"
+	@printThemeHeading "Schaufenster"
+	@printThemeValue   "Starten"         "make dev — Port in showcase/vite.config.ts"
+	@printThemeHeading "Einbinden in eine App"
+	@printThemeValue   "Installieren"    "npm i $$(node -p 'require("./package.json").name' 2>/dev/null)"
+	@printThemeValue   "Regeln"          "Skill ux-conventions — hier liegt nur Urteilsfreies"
+	@printThemeHeading "Im Alltag"
+	@printThemeValue   "Vor dem Commit"  "make check"
+	@printThemeValue   "Veröffentlichen" "make tag-minor MSG=\"…\", dann make publish CONFIRM=yes"
 	@echo
 
-# ─── Precheck ────────────────────────────────────────────────────────────────
+# ─── Voraussetzungen ─────────────────────────────────────────────────────────
 
-precheck: ## Umgebung prüfen — BASH_LIBS gesetzt?
-	@if [[ -z "$${BASH_LIBS+x}" ]]; then \
-		echo ""; \
-		echo "$(RED)Achtung: '$(YELLOW)BASH_LIBS$(RED)' ist nicht gesetzt!$(RESET)"; \
-		echo ""; \
-		exit 1; \
-	fi
+# Ohne Hilfeeintrag: Fehlt BashLib, läuft make setup; fehlt es danach weiter, bricht es mit
+# Grund ab. Als Vorbedingung, damit das Target danach BASH_LIBS neu ermittelt. Die Prüfung
+# nach setup fragt bashlib-path direkt: BASH_LIBS dieses Targets steht schon fest.
+.PHONY: require-bash-libs
+require-bash-libs:
+	@$(STATUS); test -r "$${BASH_LIBS}/version.lib.sh" || { \
+		env -u BASH_ENV $(MAKE) --no-print-directory setup && \
+		test -r "$$("$${WORKSPACE}/.tools/bin/bashlib-path")/version.lib.sh"; } || { \
+		status ✗ "BashLib fehlt auch nach make setup (.tools/bin/bashlib-path)" ERR >&2; exit 1; }
+
+# Ohne Hilfeeintrag: wie require-bash-libs für die Bash-Libs von CLITheme (help, info, hints).
+# Ohne printThemeStatus: Gerade das fehlt dann.
+.PHONY: require-cli-libs
+require-cli-libs:
+	@test -r "$${CLI_LIBS}/make.lib.sh" || { \
+		env -u BASH_ENV $(MAKE) --no-print-directory setup && \
+		test -r "$$("$${WORKSPACE}/.tools/bin/clilib-path")/make.lib.sh"; } || { \
+		echo "  ✗ CLITheme fehlt auch nach make setup (.tools/bin/clilib-path)" >&2; exit 1; }
+
+# Ohne Hilfeeintrag: verlangt ProjectTools in der Version aus .dev-tools.conf.sh. Fehlt es oder
+# ist es zu alt, läuft einmal make setup; reicht das nicht (etwa ein Tag, den es nicht gibt),
+# nennt devtools den Grund. Ohne BASH_ENV, das hints für seine Vorbedingungen mitsetzt.
+.PHONY: require-tools
+require-tools:
+	@$(REQUIRE_STARTER); $(DEV_TOOLS) check projecttools >/dev/null 2>&1 || \
+		{ env -u BASH_ENV $(MAKE) --no-print-directory setup && $(DEV_TOOLS) check projecttools; }
+
+# ─── Setup ───────────────────────────────────────────────────────────────────
 
 ##@ Setup
 
+# Der einzige Einrichtungsweg, auch für agent-lessons (worktree_setup: make setup). Wiederholbar:
+# Die Stempel machen einen eingerichteten Stand zum Nulllauf. Die Werkzeuge kommen nach .tools/
+# im Checkout; außerhalb ändert setup nur den npm-Cache.
 .PHONY: setup
-setup: ## Symlinks (.libs/) + Abhängigkeiten installieren
-	@./scripts/setup-libs.sh --install
-	@npm install --no-audit --no-fund
+setup: ## Bereit zum Entwickeln: npm-Pakete und Werkzeuge in .tools/
+	@$(MAKE) -s --no-print-directory $(SETUP_STAMPS)
+
+# Stempelregeln: nur setup erreicht sie; neu, sobald eine Abhängigkeit sich ändert.
+$(NPM_STAMP): $(NPM_DEPS)
+	@npm ci --no-audit --no-fund
+	@touch "$@"
+
+# Fehlt der Stempel (etwa ohne devtools beim Einlesen), legt diese Regel ihn an.
+$(NPM_DEPS):
+	@$(REQUIRE_STARTER); devtools tstamp "$@" package.json package-lock.json
+
+# Werkzeuge auf Quelle und Tag aus .dev-tools.conf.sh nach .tools/; devtools meldet je Werkzeug
+# eine Zeile. Mit rechnerlokaler Zuordnung von DevTools kommen sie aus den lokalen Repos.
+$(TOOLS_STAMP): .dev-tools.conf.sh
+	@$(REQUIRE_STARTER); $(DEV_TOOLS) install
+	@touch "$@"
+
+# Ohne Hilfeeintrag: Fehlt die Einrichtung oder ist sie veraltet (ein Stempel fehlt oder ist
+# älter als seine Abhängigkeit), läuft make setup; sonst nichts. Braucht kein BashLib, das im
+# frischen Klon erst mit setup kommt.
+.PHONY: require-setup
+require-setup:
+	@$(MAKE) --no-print-directory --question $(SETUP_STAMPS) 2>/dev/null || \
+		$(MAKE) --no-print-directory setup
+
+# Setzt den Checkout zurück; das nächste Target, das die Einrichtung braucht, ruft make setup
+# selbst auf. Die Pfade stehen fest im Rezept, nicht in einer Variable, die ein Make-Argument
+# überschreiben könnte.
+.PHONY: clean
+clean: ## Checkout zurückgesetzt: npm-Pakete, .tools/ und Bauergebnisse weg
+	@rm -rf -- node_modules .tools .stamps dist-showcase .vite .eslintcache showcase/*.tsbuildinfo *.tsbuildinfo
+	@$(STATUS); status ✓ "Checkout zurückgesetzt, neu einrichten: make setup" OK
+
+# ─── Status ──────────────────────────────────────────────────────────────────
 
 ##@ Status
 
-# Die Logik liegt in ProjectTools, nicht hier: Was „Status" heißt, ist über
-# alle Projekte dasselbe. Dieses Makefile setzt nur zusammen, welche Checks
-# dieses Projekt braucht — hier genau einer, weil es ein einzelnes Repo ohne
-# laufende Dienste ist. Kommt ein Netzwerk-Check dazu, steht er als zweite
-# Zeile darunter.
-
+# Was „Status“ heißt, liegt in ProjectTools; .repo-status.conf.sh nennt nur, welche Repos.
 .PHONY: status
-status: ## Projekt-Status — Repo und offene Issues
-	@bash $(PROJECT_TOOLS)/bash/repo-status.sh --show
+status: require-tools ## Git-Status des Repos und offene Issues anzeigen
+	@repo-status --show
+
+# ─── Entwicklung ─────────────────────────────────────────────────────────────
 
 ##@ Entwicklung
 
 .PHONY: dev
-dev: ## Schaufenster starten (Port 5177)
+dev: require-setup ## Schaufenster läuft mit Neuladen (Port in showcase/vite.config.ts)
 	@npm run dev
 
 .PHONY: build
-build: ## Schaufenster bauen (typecheck + vite build)
+build: require-setup ## Schaufenster gebaut nach dist-showcase/, Typen geprüft
 	@npm run build
 
 .PHONY: preview
-preview: ## Gebautes Schaufenster ansehen (Port 4177)
+preview: require-setup ## Gebautes Schaufenster läuft (Port in showcase/vite.config.ts)
 	@npm run preview
 
-.PHONY: lint
-lint: ## ESLint über src/, showcase/
-	@npm run lint
+# Der volle Prüflauf vor jeder Übergabe, auch für agent-lessons (integration_check: make check).
+# Die Reihenfolge geht vom schnellsten Fehler zum langsamsten; das erste rote Ziel bricht ab.
+# Der Kontrast-Check der Paletten läuft in test mit (tests/themeContrast.spec.ts): Ein Wächter,
+# den man von Hand starten muss, läuft irgendwann nicht mehr. Seine selteneren Unterbefehle
+# stehen in python3 scripts/theme-tokens.py --help.
+.PHONY: check
+check: require-setup typecheck lint test ## Voller Prüflauf — Typen, Lint, Tests; rot beim ersten Fehler
 
 .PHONY: typecheck
-typecheck: ## vue-tsc über Fundament und Schaufenster
+typecheck: require-setup ## Typen von Fundament und Schaufenster geprüft (vue-tsc)
 	@npm run typecheck
 
+.PHONY: lint
+lint: require-setup ## src/ und showcase/ ohne ESLint-Befund
+	@npm run lint
+
 .PHONY: test
-test: ## Vitest — einmalig
+test: require-setup ## Alle Tests samt Kontrast-Check gelaufen (Vitest)
 	@npm run test
 
-# Der volle Prüflauf vor jeder Übergabe und der Vorschlag für `integration_check`
-# im Board. Die Reihenfolge geht vom schnellsten Fehler zum langsamsten; das
-# erste rote Ziel bricht ab und setzt den Exit-Code.
-.PHONY: check
-check: typecheck lint test ## Voller Prüflauf — Typen, Lint, Tests; rot beim ersten Fehler
-
 .PHONY: test-watch
-test-watch: ## Vitest — Watch-Modus
+test-watch: require-setup ## Tests laufen bei jeder Änderung neu (Vitest)
 	@npm run test-watch
 
-.PHONY: clean
-clean: ## dist-showcase/, .vite/, Build-Info löschen
-	@rm -rf dist-showcase .vite showcase/*.tsbuildinfo *.tsbuildinfo
-	@echo "$(GREEN)aufgeräumt$(RESET)"
-
-# ─── Themes ──────────────────────────────────────────────────────────────────
-#
-# Hier stand einmal `check-themes`. Der Kontrast-Check ist kein eigenes Target
-# mehr, sondern läuft in `make test` mit — `tests/themeContrast.spec.ts` ruft
-# dasselbe Skript auf und liest seinen Exit-Code. Ein Wächter, den man von Hand
-# starten muss, läuft irgendwann nicht mehr; die Verstöße aus T-14 standen
-# monatelang in der Datei, während der Lauf grün gemeldet hätte.
-#
-# Die selteneren Unterbefehle haben weiterhin kein Target — sie haben eine
-# eigene ordentliche Kommandozeile, und eine Übersetzungsschicht zwischen zwei
-# Optionsnamen ist schlechter als gar keine:
-#
-#   python3 scripts/theme-tokens.py --help
-#   python3 scripts/theme-tokens.py check src/styles/tokens.css --zonen
+# ─── Veröffentlichen ─────────────────────────────────────────────────────────
 
 ##@ Veröffentlichen
 
 .PHONY: publish-dry
-publish-dry: ## Zeigt, was veröffentlicht würde — ohne es zu tun
+publish-dry: require-setup ## Zeigt, was veröffentlicht würde, ohne es zu tun
 	@npm publish --dry-run
 
-# Die Anmeldung steht **vor** dem Sicherheitscheck nicht, sondern dahinter:
-# Erst wenn CONFIRM=yes gesetzt ist, soll überhaupt ein Browser aufgehen.
-#
-# `npm-publish.sh --publish` verantwortet den ganzen Vorgang und ersetzt das
-# blosse `npm publish`: Es meldet an, falls nötig, prüft vorher ungecacht, ob
-# die Version schon oben liegt, und sieht nach einem Fehlschlag nach, ob sie es
-# trotzdem tut. Bei `409` versucht es erneut — die Begründung für jeden dieser
-# Schritte steht im Kopf des Scripts, nicht hier.
-#
-# `NPM_ARGS` geht unverändert an `npm publish` weiter, etwa für eine
-# Zwei-Faktor-Anmeldung:  make publish CONFIRM=yes NPM_ARGS=--otp=123456
+# npm-publish aus ProjectTools verantwortet den ganzen Vorgang: Es meldet an, falls nötig, prüft
+# vorher ungecacht, ob die Version schon oben liegt, und sieht nach einem Fehlschlag nach, ob sie
+# es trotzdem tut. Die Begründung steht im Kopf des Skripts, nicht hier. Erst mit CONFIRM=yes
+# geht überhaupt ein Browser auf. NPM_ARGS wird an Leerzeichen geteilt, nie ausgewertet (set -f
+# gegen Platzhalter): make publish CONFIRM=yes NPM_ARGS=--otp=123456
 .PHONY: publish
-publish: ##R Paket auf npmjs.org veröffentlichen  [CONFIRM=yes]
-	@test "$(CONFIRM)" = "yes" || \
-	  (echo "$(ORANGE)Sicherheitscheck: make $@ CONFIRM=yes$(NC)" && exit 1)
-	@bash $(PROJECT_TOOLS)/bash/npm-publish.sh --publish $(NPM_ARGS)
+publish: require-tools ##R Paket auf npmjs.org veröffentlicht  [CONFIRM=yes]
+	@$(STATUS); [[ "$${CONFIRM:-}" == yes ]] || { \
+		status ✗ "Sicherheitscheck: make publish CONFIRM=yes" WARN >&2; exit 1; }
+	@set -f; npm-publish --publish $${NPM_ARGS:-}
+
+# ─── Versionierung ───────────────────────────────────────────────────────────
+
+# Nach versioning-conventions: Die Version steht in package.json; sie steht im Kopf von make
+# help (readProjectVersion aus BashLib), den letzten Release-Tag nennt make hints. Eigene Targets
+# version und tags gibt es nicht. Erhöht wird über tag-version aus ProjectTools.
 
 ##@ Versionierung
 
-.PHONY: version
-# Gelesen wird über `readProjectVersion`, nicht mit `node -p` aus der
-# package.json. Die Lib kennt die Reihenfolge der Versionsdateien
-# (package.json → pyproject.toml → VERSION) und ist dieselbe Quelle, aus der
-# auch `tag-*` schreibt. Eine eigene Extraktion hier wäre eine zweite Quelle,
-# die genau dann falsch liegt, wenn es darauf ankommt.
-version: ## Aktuelle Version anzeigen (Versionsdatei + git tag)
-	@echo
-	@VER=$$(source "$${BASH_LIBS}/version.lib.sh" 2>/dev/null && readProjectVersion 2>/dev/null); \
-	 [[ -z "$$VER" ]] && VER='nicht gesetzt'; \
-	 TAG=$$(git describe --tags --abbrev=0 2>/dev/null || echo 'kein Tag'); \
-	 echo "    $(YELLOW)version$(RESET)  = $(BLUE)$$VER$(RESET)"; \
-	 echo "    $(YELLOW)git tag$(RESET)  = $(BLUE)$$TAG$(RESET)"
-	@echo
+# Ohne Hilfeeintrag: läuft vor tag-*; verlangt BashLib.
+.PHONY: precheck
+precheck: require-bash-libs
 
-.PHONY: tags
-tags: ## Letzte 10 Tags anzeigen
-	@echo
-	@git tag --sort=-version:refname -n1 | head -10 | \
-	  awk '{printf "    \033[34m%-28s\033[0m \033[32m%s\033[0m\n", $$1, substr($$0, index($$0,$$2))}'
-	@echo
+# CHANGELOG_LANGUAGE setzt die Sprache von CHANGELOG.md unabhängig von der Locale der Shell;
+# englisch wie README und npm-Seite. Übernommen im Kopf, unausgewertet wie MSG. Überschreiben:
+# make … CHANGELOG_LANGUAGE=de
 
-.PHONY: tag-major
-tag-major: precheck ## Version hochzählen — Major (X.y.z → X+1.0.0)  [MSG="..."]
-	source "$${BASH_LIBS}/version.lib.sh" && semVerBump major auto "" "$${MSG:-}"
+.PHONY: changelog
+changelog: require-tools ## CHANGELOG.md aus Release-Tags und Commits erzeugt (ohne Commit)
+	@LANGUAGE="$${CHANGELOG_LANGUAGE}" changelog --generate
 
-.PHONY: tag-minor
-tag-minor: precheck ## Version hochzählen — Minor (x.Y.z → x.Y+1.0)  [MSG="..."]
-	source "$${BASH_LIBS}/version.lib.sh" && semVerBump minor auto "" "$${MSG:-}"
+# Je Target eine Hilfezeile; showMakeTargets liest nur Zeilen mit einem Target.
+.PHONY: tag-major tag-minor tag-patch
+tag-major: ## Major-Release, inkompatible Änderung  [MSG="..."]
+tag-minor: ## Minor-Release, neue Funktion  [MSG="..."]
+tag-patch: ## Patch-Release, Fehlerbehebung  [MSG="..."]
 
-.PHONY: tag-patch
-tag-patch: precheck ## Version hochzählen — Patch (x.y.Z → x.y.Z+1)  [MSG="..."]
-	source "$${BASH_LIBS}/version.lib.sh" && semVerBump patch auto "" "$${MSG:-}"
+# Version heben und lokal taggen, CHANGELOG.md committen, die Stufe develop auf master
+# vorspulen; alles nur lokal, veröffentlicht wird mit git push --follow-tags. Prüfung und Ablauf
+# stehen nur in tag-version (ProjectTools): Es bricht ab, solange develop Commits hat, die noch
+# nicht auf master sind (nicht abgenommene Tickets). changelog nennt bei Erfolg den Pfad der
+# Datei, darum ohne stdout. require-tools vor precheck: ohne ProjectTools bricht ein Release vor
+# dem Bump ab, nicht erst nach dem Tag.
+tag-major tag-minor tag-patch: require-tools precheck
+	@tag-version "$(patsubst tag-%,%,$@)" --message "$${MSG:-}"
+	@LANGUAGE="$${CHANGELOG_LANGUAGE}" changelog --commit >/dev/null
+	@tag-version --fast-forward
