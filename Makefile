@@ -8,10 +8,12 @@ SHELL := bash
 #   MSG       Nachricht für tag-*
 #   CONFIRM   Sicherheitscheck für publish
 #   NPM_ARGS  geht unverändert an npm publish, etwa --otp=123456
+#   CHANGELOG_LANGUAGE  Sprache von CHANGELOG.md (siehe Versionierung), Vorgabe en
 override MSG      := $(value MSG)
 override CONFIRM  := $(value CONFIRM)
 override NPM_ARGS := $(value NPM_ARGS)
-export MSG CONFIRM NPM_ARGS
+override CHANGELOG_LANGUAGE := $(or $(value CHANGELOG_LANGUAGE),en)
+export MSG CONFIRM NPM_ARGS CHANGELOG_LANGUAGE
 
 WORKSPACE    := $(CURDIR)
 WORKSPACE_SQ := '$(subst ','\'',$(WORKSPACE))'
@@ -295,10 +297,9 @@ publish: require-tools ##R Paket auf npmjs.org veröffentlicht  [CONFIRM=yes]
 .PHONY: precheck
 precheck: require-bash-libs
 
-# Sprache von CHANGELOG.md, unabhängig von der Locale der Shell; englisch wie README und
-# npm-Seite. Überschreiben: make … CHANGELOG_LANGUAGE=de
-CHANGELOG_LANGUAGE ?= en
-export CHANGELOG_LANGUAGE
+# CHANGELOG_LANGUAGE setzt die Sprache von CHANGELOG.md unabhängig von der Locale der Shell;
+# englisch wie README und npm-Seite. Übernommen im Kopf, unausgewertet wie MSG. Überschreiben:
+# make … CHANGELOG_LANGUAGE=de
 
 .PHONY: changelog
 changelog: require-tools ## CHANGELOG.md aus Release-Tags und Commits erzeugt (ohne Commit)
