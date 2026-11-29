@@ -15,6 +15,8 @@ export interface DirectGlobalOptions {
    * Wirtsobjekte, über die der Name ebenfalls erreichbar ist.
    *
    * Vorgabe sind die Namen, unter denen das globale Objekt im Browser steht.
+   * Gilt für Skripte; das Template sperrt den Namen an jedem Objekt
+   * (`noDirectGlobalsInTemplates`).
    */
   via?: readonly string[]
 }
@@ -31,7 +33,8 @@ export type RulesRecord = Record<string, unknown>
 export function noDirectGlobals(restrictions: readonly DirectGlobalOptions[]): RulesRecord
 
 /**
- * Dieselben Sperren für die Ausdrücke eines Vue-Templates.
+ * Dieselben Sperren für die Ausdrücke eines Vue-Templates — dort an jedem
+ * Objekt, nicht nur an den Wirten aus `via`.
  *
  * @param restrictions Alle Sperren auf einmal.
  */

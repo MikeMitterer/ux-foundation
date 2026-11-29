@@ -137,6 +137,21 @@ describe('Eine SFC wird ganz gelesen', () => {
     ).toBeGreaterThan(0)
   })
 
+  /*
+   * `window`, `globalThis` und `self` erreicht ein Template-Ausdruck gar nicht:
+   * Er läuft gegen die Komponenteninstanz. Das globale Objekt kommt dort über
+   * andere Wege herein, etwa als `$event.view` (T-22). Die Wege lassen sich
+   * nicht aufzählen — deshalb sperrt das Template den Namen an jedem Wirt.
+   */
+  it('findet den Zugriff im Template auch über das Ereignisobjekt', () => {
+    expect(
+      lintSfc('<template><button @click="$event.view.localStorage.clear()">x</button></template>'),
+    ).toBeGreaterThan(0)
+    expect(
+      lintSfc(`<template><button @click="$event.view['localStorage'].setItem('k', 'v')">x</button></template>`),
+    ).toBeGreaterThan(0)
+  })
+
   it('lässt sichtbaren Text und statische Attribute in Ruhe', () => {
     expect(lintSfc('<template><p title="localStorage">localStorage ist ein Wort</p></template>')).toBe(0)
   })
