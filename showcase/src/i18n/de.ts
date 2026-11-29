@@ -217,12 +217,20 @@ export const de = {
       'Fenster unter 768 px ziehen: Die Beschriftung fällt weg, der Punkt bleibt. Für Vorleseprogramme bleibt sie erhalten — ein Symbol ohne Namen ist ein Knopf ohne Namen.',
     hintHeading: 'Erklärung am Begriff',
     hintHint:
-      'UxInfoHint — zwei, drei Sätze dort, wo die Frage entsteht. Wer einen Begriff liest und stutzt, sucht keine Hilfeseite. Im Hinweis stehen bis zu zwei Verweise in einer Zeile: links die Vertiefung, rechts die Stellschraube. Beide sind echte Adressen aus der App — das Paket kennt weder Routen noch Katalog.',
+      'UxInfoHint — zwei, drei Sätze dort, wo die Frage entsteht. Wer einen Begriff liest und stutzt, sucht keine Hilfeseite. Im Hinweis stehen bis zu zwei Verweise in einer Zeile: links die Vertiefung, rechts die Stellschraube. Beide sind echte Adressen aus der App — das Paket kennt weder Routen noch Katalog. Mehrere gleichrangige Wege stehen besser als kurze Liste: Gegliederter Inhalt kommt über den Slot, `text` ist dann nur der Name des Auslösers.',
     hintTerm: 'Investitionsreserve',
     hintText:
       'Der Anteil, der bewusst nicht investiert wird — als Puffer für Nachkäufe. Er zählt beim Ausgleichen nicht als Position.',
     hintMore: 'Mehr dazu →',
     hintSetting: 'Zur Einstellung →',
+    hintListTerm: 'Einrichtungscode',
+    hintListName: 'Wo finde ich den Einrichtungscode?',
+    hintListIntro: 'Der Code steht im Log der App, in der Zeile „setup code: …“.',
+    hintListUnraidLabel: 'Unraid:',
+    hintListUnraid: 'Reiter „Docker“, auf das Symbol der App klicken, „Logs“ wählen.',
+    hintListDockerLabel: 'Docker:',
+    hintListDocker: 'docker logs mit dem Namen des Containers.',
+    hintListOutro: 'Bei jedem Neustart entsteht ein neuer Code.',
     caretHeading: 'Pfeil für Aufklappbares',
     caretHint:
       'UxCaret — eine Form statt eines Zeichens. Das früher verwendete ⌄ (U+2304) sitzt tief in seinem Em-Quadrat: Der Kasten steht mittig, das Zeichen darin klebt unten — und beim Drehen um 180° kippt es nach oben. Eine feste optische Korrektur trifft deshalb immer nur einen der beiden Zustände. Der Pfad hier liegt symmetrisch um die Kastenmitte, die Drehung verschiebt ihn nicht.',

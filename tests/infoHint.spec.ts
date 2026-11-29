@@ -111,6 +111,61 @@ describe('UxInfoHint', () => {
     wrapper.unmount()
   })
 
+  /*
+   * Eine Erklärung mit mehreren gleichrangigen Wegen liest sich als Liste,
+   * nicht als Satzblock (T-21). Der Inhalt kommt fertig aus der App über den
+   * Slot; `text` bleibt der kurze zugängliche Name des Auslösers.
+   */
+  it('zeigt gegliederten Inhalt aus dem Slot statt des Texts', async () => {
+    const wrapper = mount(UxInfoHint, {
+      props: { text: 'Wo steht der Code?' },
+      slots: {
+        default: '<p>Im Log.</p><ul><li><strong>Unraid:</strong> Logs</li><li>Docker</li></ul>',
+      },
+      global: { stubs: { NTooltip: false } },
+      attachTo: document.body,
+    })
+    await wrapper.find('.ux-hint__trigger').trigger('mouseenter')
+    await new Promise((resolve) => setTimeout(resolve, 250))
+
+    const body = document.querySelector('.ux-hint__body')
+    expect(body?.querySelectorAll('li')).toHaveLength(2)
+    expect(body?.querySelector('strong')?.textContent).toBe('Unraid:')
+    expect(body?.textContent).not.toContain('Wo steht der Code?')
+
+    wrapper.unmount()
+  })
+
+  /*
+   * Den Tooltip erreicht Hilfstechnik nicht. Ohne Slot trägt deshalb das
+   * `aria-label` die ganze Erklärung; mit Slot wäre das ein flacher Satzblock.
+   * Dann heißt der Auslöser nach `text`, und der volle Inhalt kommt als
+   * Beschreibung aus einer versteckten Kopie — versteckt mit `hidden`, damit
+   * Verweise darin nicht ein zweites Mal im Tab-Weg liegen.
+   */
+  it('beschreibt den Auslöser mit dem Slot-Inhalt', () => {
+    const wrapper = mount(UxInfoHint, {
+      props: { text: 'Wo steht der Code?' },
+      slots: { default: '<p>Im Log.</p><ul><li><a href="#/logs">Logs</a></li></ul>' },
+      attachTo: document.body,
+    })
+
+    const trigger = wrapper.get('.ux-hint__trigger')
+    expect(trigger.attributes('aria-label')).toBe('Wo steht der Code?')
+    const description = document.getElementById(trigger.attributes('aria-describedby') ?? '')
+    expect(description?.hasAttribute('hidden')).toBe(true)
+    expect(description?.textContent).toContain('Im Log.')
+    expect(description?.querySelector('a')?.getAttribute('href')).toBe('#/logs')
+
+    wrapper.unmount()
+  })
+
+  it('braucht ohne Slot keine eigene Beschreibung', () => {
+    const wrapper = mount(UxInfoHint, { props: { text: 'Kurz erklärt.' } })
+
+    expect(wrapper.get('.ux-hint__trigger').attributes('aria-describedby')).toBeUndefined()
+  })
+
   it('lässt einen Verweis weg, dessen Beschriftung fehlt', async () => {
     // Ein Paket hat keinen Katalog — ohne Wort aus der App bleibt der Verweis
     // weg, statt ein erfundenes zu zeigen.

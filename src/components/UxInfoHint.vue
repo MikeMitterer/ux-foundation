@@ -15,12 +15,25 @@
  * Paket. Deshalb kommen Adressen und fertige Wörter herein — und weil beides
  * echte Adressen sind, entstehen echte `a`-Elemente: Mittelklick und „in neuem
  * Tab öffnen" funktionieren damit von selbst.
+ *
+ * **Gegliederter Inhalt kommt über den Standard-Slot.** Eine Erklärung mit
+ * mehreren gleichrangigen Wegen liest sich als kurze Liste besser als im
+ * Satzblock — wer den Hinweis öffnet, sucht den einen Weg, der für ihn gilt.
+ * Der Slot ersetzt dann `text` im Hinweis; `text` bleibt der zugängliche Name
+ * des Auslösers und sollte deshalb kurz sein.
  */
+import { useId } from 'vue'
 import { NTooltip } from 'naive-ui'
 
 withDefaults(
   defineProps<{
-    /** Bereits übersetzter Erklärungstext. */
+    /**
+     * Bereits übersetzter Erklärungstext.
+     *
+     * Mit Inhalt im Standard-Slot erscheint er nicht im Hinweis, sondern ist
+     * nur noch der zugängliche Name des Auslösers — dann kurz halten, etwa
+     * als Frage, die der Hinweis beantwortet.
+     */
     text: string
     /**
      * Ziel der Vertiefung — etwa eine Methodenseite samt Sprungmarke.
@@ -54,6 +67,14 @@ withDefaults(
     icon: 'question',
   },
 )
+
+defineSlots<{
+  /** Gegliederter Erklärungstext, bereits übersetzt — Absätze, Listen, Hervorhebungen. */
+  default?: () => unknown
+}>()
+
+/** Verbindet den Auslöser mit der versteckten Kopie des Slot-Inhalts. */
+const descriptionId = useId()
 </script>
 
 <template>
@@ -81,6 +102,7 @@ withDefaults(
         :href="moreHref"
         :type="moreHref ? undefined : 'button'"
         :aria-label="text"
+        :aria-describedby="$slots.default ? descriptionId : undefined"
       >
         <!--
           Das (i) als **Form**, nicht als Buchstabe — dieselbe Falle wie beim
@@ -109,11 +131,33 @@ withDefaults(
         <template v-else>
           ?
         </template>
+        <!--
+          Den Tooltip erreicht Hilfstechnik nicht; ohne Slot trägt deshalb das
+          `aria-label` die ganze Erklärung. Gegliederter Inhalt hätte darin nur
+          als flacher Satzblock Platz. Er kommt stattdessen als Beschreibung
+          aus dieser Kopie: `hidden`, damit Verweise darin nicht ein zweites
+          Mal im Tab-Weg liegen — eine Beschreibung darf auf Verstecktes
+          zeigen. Nach `body` verlegt, weil Absätze und Listen weder in einem
+          Knopf noch in dem Absatz stehen dürfen, in dem der Hinweis sitzt.
+        -->
+        <Teleport
+          v-if="$slots.default"
+          to="body"
+        >
+          <div
+            :id="descriptionId"
+            hidden
+          >
+            <slot />
+          </div>
+        </Teleport>
       </component>
     </template>
 
     <div class="ux-hint__body">
-      {{ text }}
+      <div class="ux-hint__content">
+        <slot>{{ text }}</slot>
+      </div>
 
       <div
         v-if="(moreHref && moreLabel) || (settingHref && settingLabel)"
@@ -188,6 +232,23 @@ withDefaults(
 .ux-hint__body {
   font-size: var(--font-sm);
   line-height: 1.625;
+}
+
+// Gegliederter Inhalt aus dem Slot. Der Reset nimmt Listen ihre Punkte; im
+// Hinweis sind sie gerade das, was die Wege auseinanderhält.
+.ux-hint__content {
+  @include stack(var(--space-1));
+
+  :slotted(ul),
+  :slotted(ol) {
+    padding-left: var(--space-4);
+  }
+
+  :slotted(ul) { list-style: disc; }
+  :slotted(ol) { list-style: decimal; }
+
+  // Dasselbe Gewicht wie die Überschriften im Reset, nicht das fette 700.
+  :slotted(strong) { font-weight: 600; }
 }
 
 .ux-hint__links {
