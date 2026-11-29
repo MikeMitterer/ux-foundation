@@ -92,8 +92,9 @@ make dev       # http://localhost:5177
 ```
 
 `make setup` installs the npm packages and the development tools listed in
-`.dev-tools.conf.sh` into `.tools/`. It needs `devtools` once per machine; if it
-is missing, `make setup` prints the command that installs it.
+`.dev-tools.conf.sh` into `.tools/`, and enables a Git pre-commit hook that
+checks the documentation before each commit. It needs `devtools` once per
+machine; if it is missing, `make setup` prints the command that installs it.
 
 [↑ Contents](#contents)
 
@@ -125,6 +126,8 @@ This is a public scoped package on npmjs.org. `publishConfig.access` is set to
 `public` in `package.json` for future releases.
 
 ```bash
+make build                    # pack the package into dist/
+make build-check              # install it into an empty app and build that app
 make publish-dry              # inspect the package contents
 make publish CONFIRM=yes      # publish a new version
 ```

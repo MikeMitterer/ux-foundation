@@ -22,7 +22,7 @@
   },
   "scripts": {
     "dev": "vite --config showcase/vite.config.ts",
-    "build": "vue-tsc -b showcase/tsconfig.json && vite build --config showcase/vite.config.ts",
+    "build-showcase": "vue-tsc -b showcase/tsconfig.json && vite build --config showcase/vite.config.ts",
     "preview": "vite preview --config showcase/vite.config.ts",
     "lint": "eslint . --ext .vue,.ts --cache",
     "typecheck": "vue-tsc -b showcase/tsconfig.json --force",

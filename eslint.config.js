@@ -33,6 +33,11 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    // Skripte unter scripts/ laufen in Node, nicht im Browser.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['**/*.vue'],
     languageOptions: { parserOptions: { parser: tseslint.parser } },
   },

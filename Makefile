@@ -143,6 +143,7 @@ hints: require-cli-libs require-tools ## Links, Aufrufe und Tipps für die tägl
 	@printThemeValue   "Regeln"          "Skill ux-conventions — hier liegt nur Urteilsfreies"
 	@printThemeHeading "Im Alltag"
 	@printThemeValue   "Vor dem Commit"  "make check"
+	@printThemeValue   "Paket prüfen"    "make build && make build-check"
 	@printThemeValue   "Veröffentlichen" "make tag-minor MSG=\"…\", dann make publish CONFIRM=yes"
 	@echo
 
@@ -181,9 +182,12 @@ require-tools:
 
 # Der einzige Einrichtungsweg, auch für agent-lessons (worktree_setup: make setup). Wiederholbar:
 # Die Stempel machen einen eingerichteten Stand zum Nulllauf. Die Werkzeuge kommen nach .tools/
-# im Checkout; außerhalb ändert setup nur den npm-Cache.
+# im Checkout; außerhalb ändert setup nur den npm-Cache und core.hooksPath. Das steht in der
+# gemeinsamen Git-Konfiguration und gilt damit für alle Worktrees des Repositorys; jeder löst
+# .githooks in seiner eigenen Wurzel auf.
 .PHONY: setup
-setup: ## Bereit zum Entwickeln: npm-Pakete und Werkzeuge in .tools/
+setup: ## Bereit zum Entwickeln: Pakete, .tools/, Doku-Prüfung beim Commit
+	@git config core.hooksPath .githooks
 	@$(MAKE) -s --no-print-directory $(SETUP_STAMPS)
 
 # Stempelregeln: nur setup erreicht sie; neu, sobald eine Abhängigkeit sich ändert.
@@ -214,7 +218,7 @@ require-setup:
 # überschreiben könnte.
 .PHONY: clean
 clean: ## Checkout zurückgesetzt: npm-Pakete, .tools/ und Bauergebnisse weg
-	@rm -rf -- node_modules .tools .stamps dist-showcase .vite .eslintcache showcase/*.tsbuildinfo *.tsbuildinfo
+	@rm -rf -- node_modules .tools .stamps dist dist-showcase .vite .eslintcache showcase/*.tsbuildinfo *.tsbuildinfo
 	@$(STATUS); status ✓ "Checkout zurückgesetzt, neu einrichten: make setup" OK
 
 # ─── Status ──────────────────────────────────────────────────────────────────
@@ -234,9 +238,9 @@ status: require-tools ## Git-Status des Repos und offene Issues anzeigen
 dev: require-setup ## Schaufenster läuft mit Neuladen (Port in showcase/vite.config.ts)
 	@npm run dev
 
-.PHONY: build
-build: require-setup ## Schaufenster gebaut nach dist-showcase/, Typen geprüft
-	@npm run build
+.PHONY: build-showcase
+build-showcase: require-setup ## Schaufenster gebaut nach dist-showcase/, Typen geprüft
+	@npm run build-showcase
 
 .PHONY: preview
 preview: require-setup ## Gebautes Schaufenster läuft (Port in showcase/vite.config.ts)
@@ -248,7 +252,7 @@ preview: require-setup ## Gebautes Schaufenster läuft (Port in showcase/vite.co
 # den man von Hand starten muss, läuft irgendwann nicht mehr. Seine selteneren Unterbefehle
 # stehen in python3 scripts/theme-tokens.py --help.
 .PHONY: check
-check: require-setup typecheck lint test ## Voller Prüflauf — Typen, Lint, Tests; rot beim ersten Fehler
+check: require-setup typecheck lint test ## Voller Prüflauf — Typen, Lint, Doku, Tests; rot beim ersten Fehler
 
 .PHONY: typecheck
 typecheck: require-setup ## Typen von Fundament und Schaufenster geprüft (vue-tsc)
@@ -259,12 +263,41 @@ lint: require-setup ## src/ und showcase/ ohne ESLint-Befund
 	@npm run lint
 
 .PHONY: test
-test: require-setup ## Alle Tests samt Kontrast-Check gelaufen (Vitest)
+test: require-setup docs-check-only ## Doku geprüft, alle Tests samt Kontrast-Check gelaufen (Vitest)
 	@npm run test
+
+# Welche Dokumente wie geprüft werden, steht in .docs-check.conf.sh.
+DOCS_CHECK_RUN = docs-check --run
+
+.PHONY: docs-check docs-check-only
+docs-check: require-setup require-tools ## Doku ohne tote Links, fehlende Pflichtdateien und Interna
+	@$(DOCS_CHECK_RUN)
+
+# Ohne Hilfeeintrag: ohne require-setup, für test und die Kopie des Index im pre-commit-Hook
+# (.githooks/pre-commit), die vorher selbst einrichten.
+docs-check-only: require-tools
+	@$(DOCS_CHECK_RUN)
 
 .PHONY: test-watch
 test-watch: require-setup ## Tests laufen bei jeder Änderung neu (Vitest)
 	@npm run test-watch
+
+# ─── Paket ───────────────────────────────────────────────────────────────────
+
+##@ Paket
+
+# Was eine App über npm bekommt: der Tarball von npm pack, also genau die Dateien aus files in
+# package.json. An den Stempeln von setup, damit es selbst einrichtet, was fehlt.
+.PHONY: build
+build: $(SETUP_STAMPS) ## Paket für Apps ohne Klon als Tarball unter dist/
+	@rm -rf -- dist && mkdir dist
+	@$(STATUS); file=$$(npm pack --silent --pack-destination dist) && status ✓ "dist/$$file" OK
+
+# Wie eine App auf einem fremden Rechner: Tarball in ein leeres Projekt, dort mit Vite bauen.
+# Ablauf und Grenzen im Kopf von scripts/build-check.mjs.
+.PHONY: build-check
+build-check: ## Gebautes Paket lässt sich in einer fremden App installieren und bauen
+	@node scripts/build-check.mjs
 
 # ─── Veröffentlichen ─────────────────────────────────────────────────────────
 
