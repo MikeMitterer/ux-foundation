@@ -15,3 +15,5 @@ coverage/
 
 # IDE
 .idea/
+/_tickets/
+/.worktrees/
