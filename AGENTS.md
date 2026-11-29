@@ -39,10 +39,11 @@ zieht es um — nicht beim dritten Mal.
 
 ```bash
 make dev            # Schaufenster, Port 5177
-make test           # Vitest — der Kontrast-Check der Paletten läuft hier mit
+make test           # Doku-Prüfung, dann Vitest — der Kontrast-Check der Paletten läuft hier mit
 make typecheck      # vue-tsc über Fundament und Schaufenster
 make lint
 make check          # typecheck, lint, test — der volle Lauf vor jeder Übergabe
+make build-check    # nach make build: Tarball in ein leeres Projekt, dort mit Vite bauen
 make help           # der Rest
 ```
 
