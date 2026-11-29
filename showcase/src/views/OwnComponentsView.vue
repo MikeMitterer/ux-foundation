@@ -211,6 +211,21 @@ function setTarget(position: Position, value: number | null): void {
           :setting-label="t('own.hintSetting')"
         />
       </p>
+      <!--
+        Mehrere gleichrangige Wege: als kurze Liste über den Slot. `text` ist
+        dann nur der Name des Auslösers für Hilfstechnik.
+      -->
+      <div class="hintdemo">
+        {{ t('own.hintListTerm') }}
+        <UxInfoHint :text="t('own.hintListName')">
+          <p>{{ t('own.hintListIntro') }}</p>
+          <ul>
+            <li><strong>{{ t('own.hintListUnraidLabel') }}</strong> {{ t('own.hintListUnraid') }}</li>
+            <li><strong>{{ t('own.hintListDockerLabel') }}</strong> {{ t('own.hintListDocker') }}</li>
+          </ul>
+          <p>{{ t('own.hintListOutro') }}</p>
+        </UxInfoHint>
+      </div>
     </ShowcaseBlock>
 
     <ShowcaseBlock

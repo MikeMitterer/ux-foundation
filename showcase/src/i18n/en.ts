@@ -199,12 +199,20 @@ export const en: MessageSchema = {
       'Drag the window below 768 px: the label goes, the item stays. For screen readers it remains — an icon without a name is a button without a name.',
     hintHeading: 'Explanation at the term',
     hintHint:
-      'UxInfoHint — two or three sentences where the question arises. Anyone who reads a term and pauses is not going to look for a help page. A hint holds up to two links in one line: on the left the background, on the right the setting. Both are real addresses from the app — the package knows neither routes nor catalogue.',
+      'UxInfoHint — two or three sentences where the question arises. Anyone who reads a term and pauses is not going to look for a help page. A hint holds up to two links in one line: on the left the background, on the right the setting. Both are real addresses from the app — the package knows neither routes nor catalogue. Several equal paths read better as a short list: structured content comes in through the slot, and `text` is then only the name of the trigger.',
     hintTerm: 'Investment reserve',
     hintText:
       'The share deliberately left uninvested — a buffer for buying more later. It does not count as a position when rebalancing.',
     hintMore: 'More on this →',
     hintSetting: 'To the setting →',
+    hintListTerm: 'Setup code',
+    hintListName: 'Where do I find the setup code?',
+    hintListIntro: 'The code is in the app’s log, on the line “setup code: …”.',
+    hintListUnraidLabel: 'Unraid:',
+    hintListUnraid: '“Docker” tab, click the app’s icon, choose “Logs”.',
+    hintListDockerLabel: 'Docker:',
+    hintListDocker: 'docker logs with the name of the container.',
+    hintListOutro: 'Every restart creates a new code.',
     caretHeading: 'Caret for expandable things',
     caretHint:
       'UxCaret — a shape instead of a character. The ⌄ (U+2304) used before sits low in its em square: the box is centred, the character inside clings to the bottom — and turned by 180° it tips upwards. A fixed optical correction therefore only ever fits one of the two states. The path here lies symmetrically around the centre of the box, so the rotation does not move it.',
