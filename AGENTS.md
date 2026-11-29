@@ -42,6 +42,7 @@ make dev            # Schaufenster, Port 5177
 make test           # Vitest — der Kontrast-Check der Paletten läuft hier mit
 make typecheck      # vue-tsc über Fundament und Schaufenster
 make lint
+make check          # typecheck, lint, test — der volle Lauf vor jeder Übergabe
 make help           # der Rest
 ```
 
