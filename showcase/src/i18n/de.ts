@@ -339,6 +339,12 @@ export const de = {
     website: 'Zum Repository',
   },
 
+  backToTop: {
+    heading: 'Nach oben',
+    hint: 'UxBackToTop — rechts unten, sobald die Seite eine Fensterhöhe weit gescrollt ist. In UxAppShell sitzt er von selbst über der Statuszeile. Er springt sanft an den Anfang, bei abgeschalteter Bewegung ohne Animation, und gibt den Fokus an den Anfang des Inhalts. Zum Ausprobieren ans Seitenende springen, dann den Knopf klicken oder mit Tab erreichen und Enter drücken.',
+    scrollDown: 'Ans Seitenende springen',
+  },
+
   backend: {
     heading: 'Erreichbarkeit',
     hint: 'useBackendHealth — fragt ein Backend im Takt, bricht eine hängende Prüfung nach dem Timeout ab, ruht bei verborgenem Tab und wird nach Fehlschlägen seltener. Schalter aus: Die Statuszeile unten wird rot, und genau ein stehender Toast mit „Erneut prüfen“ erscheint. Schalter an: Beim nächsten Prüfen geht der Toast von selbst, und der Zähler zeigt die gemeldete Rückkehr.',

@@ -324,6 +324,12 @@ export const en: MessageSchema = {
     website: 'To the repository',
   },
 
+  backToTop: {
+    heading: 'Back to top',
+    hint: 'UxBackToTop — bottom right once the page has scrolled one window height. Inside UxAppShell it sits above the status bar by itself. It scrolls smoothly to the top, without animation when motion is reduced, and moves focus to the start of the content. To try it, jump to the end of the page, then click the button or reach it with Tab and press Enter.',
+    scrollDown: 'Jump to the end of the page',
+  },
+
   backend: {
     heading: 'Reachability',
     hint: 'useBackendHealth — polls a backend, aborts a hanging check after the timeout, rests while the tab is hidden, and backs off after failures. Switch off: the status bar below turns red and exactly one sticky toast with “Check again” appears. Switch on: at the next check the toast goes by itself, and the counter shows the reported recovery.',

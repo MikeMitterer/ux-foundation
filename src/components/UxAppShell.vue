@@ -12,14 +12,70 @@
  * Deshalb beides: Diese Spalte ist mindestens so hoch wie das Fenster und
  * lässt den Inhalt wachsen — damit sitzt die Leiste auch auf kurzen Seiten
  * unten. Auf langen Seiten übernimmt dann wieder das Sticky der Leiste selbst.
+ *
+ * Außerdem misst die Hülle, was in ihrem Statuszeilen-Platz steht, und reicht
+ * die Höhe an schwebende Elemente weiter (`UxBackToTop`). Als Statuszeile gilt
+ * nur ein Element **nach** dem Inhaltsbereich — gleich, ob dort `UxStatusBar`
+ * oder eine eigene Leiste der App steht. Erscheint oder verschwindet sie
+ * später (`v-if`), wird sie neu erfasst; ohne Leiste ist die Höhe 0.
  */
+import { onBeforeUnmount, onMounted, provide, ref } from 'vue'
+
+import { STATUSBAR_HEIGHT } from './appShellContext'
+
+const shell = ref<HTMLElement | null>(null)
+const main = ref<HTMLElement | null>(null)
+const statusbarHeight = ref(0)
+provide(STATUSBAR_HEIGHT, statusbarHeight)
+
+/** Die gerade beobachtete Leiste, `null` ohne. */
+let statusbar: HTMLElement | null = null
+let resizeObserver: ResizeObserver | null = null
+let childObserver: MutationObserver | null = null
+
+function measure(): void {
+  statusbarHeight.value = statusbar?.offsetHeight ?? 0
+}
+
+/** Nimmt das Element nach dem Inhaltsbereich als Leiste, oder keines. */
+function attach(): void {
+  const next = main.value?.nextElementSibling
+  const found = next instanceof HTMLElement ? next : null
+  if (found !== statusbar) {
+    if (statusbar) resizeObserver?.unobserve(statusbar)
+    statusbar = found
+    // Bricht die Leiste auf schmalen Fenstern um, wird sie höher.
+    if (statusbar) resizeObserver?.observe(statusbar, { box: 'border-box' })
+  }
+  measure()
+}
+
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(measure)
+  if (shell.value) {
+    childObserver = new MutationObserver(attach)
+    childObserver.observe(shell.value, { childList: true })
+  }
+  attach()
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  childObserver?.disconnect()
+})
 </script>
 
 <template>
-  <div class="ux-shell">
+  <div
+    ref="shell"
+    class="ux-shell"
+  >
     <slot name="topbar" />
 
-    <div class="ux-shell__main">
+    <div
+      ref="main"
+      class="ux-shell__main"
+    >
       <slot />
     </div>
 

@@ -44,6 +44,7 @@ export type NavIconName =
   | 'analysis'
   | 'repository'
   | 'refresh'
+  | 'toTop'
 
 export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
   /* Übersicht — drei aufsteigende Balken. */
@@ -141,6 +142,12 @@ export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
   refresh: {
     viewBox: '0 0 24 24',
     paths: [{ d: 'M4 4v6h6M20 20v-6h-6' }, { d: 'M20 10a8 8 0 0 0-14-4M4 14a8 8 0 0 0 14 4' }],
+  },
+
+  /* Nach oben — Pfeil mit Schaft, für `UxBackToTop`. */
+  toTop: {
+    viewBox: '0 0 24 24',
+    paths: [{ d: 'M12 19V5M5 12l7-7 7 7' }],
   },
 }
 
