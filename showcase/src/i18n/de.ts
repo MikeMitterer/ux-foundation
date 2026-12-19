@@ -17,6 +17,7 @@ export const de = {
     subtitle: 'Was dieses Paket mitbringt',
     intro:
       'Alles auf dieser Seite kommt aus dem Paket und nicht aus der App. Wer den Anstrich oben rechts wechselt, sieht dieselben Bausteine in jedem Theme — genau dafür ist die Seite da.',
+    toTop: 'Zum Seitenanfang',
   },
 
   areas: {

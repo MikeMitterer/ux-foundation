@@ -31,6 +31,7 @@ import {
   useNaiveThemeOverrides,
 } from "@ux/index";
 import ShowcaseTopbar from "@/components/ShowcaseTopbar.vue";
+import ShowcaseBackToTop from "@/components/ShowcaseBackToTop.vue";
 import ComponentsView from "@/views/ComponentsView.vue";
 import IconsView from "@/views/IconsView.vue";
 import MobileView from "@/views/MobileView.vue";
@@ -194,6 +195,7 @@ watch(locale, async () => {
           />
         </template>
       </UxAppShell>
+      <ShowcaseBackToTop />
     </UxNotificationProvider>
   </NConfigProvider>
 </template>
