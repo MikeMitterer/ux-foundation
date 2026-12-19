@@ -3,7 +3,8 @@
  *
  * Belegt wird, was ein Mensch bemerkt: Ein versehentliches Enter nach dem
  * Öffnen bricht ab, statt zu löschen; Escape und ein Klick daneben brechen ab;
- * während die Aktion läuft, schließt nichts; die zerstörende Handlung ist rot.
+ * während die Aktion läuft, schließt nichts; die zerstörende Handlung ist rot;
+ * ein Screenreader hört Frage und Text.
  *
  * Naive teleportiert den Inhalt an den `body` — deshalb `attachTo` und Suche im
  * Dokument statt im Wrapper.
@@ -124,6 +125,18 @@ describe('UxConfirmDialog', () => {
     expect(dialog.emitted('cancel')).toBeUndefined()
     expect(dialog.emitted('confirm')).toBeUndefined()
     expect(find('.ux-confirm__confirm').querySelector('.n-base-loading')).not.toBeNull()
+  })
+
+  it('nennt Hilfstechnik die Frage und den Text, ohne englisches ✕', async () => {
+    await openDialog()
+    const dialog = find('[role="dialog"]')
+
+    const name = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')
+    const description = document.getElementById(dialog.getAttribute('aria-describedby') ?? '')
+    expect(name?.textContent?.trim()).toBe('Papier löschen?')
+    expect(description?.textContent?.trim()).toBe('Die Kurshistorie geht mit verloren.')
+    // Naive beschriftet sein ✕ fest mit „close“ — in einer deutschen Oberfläche falsch.
+    expect(dialog.querySelector('[aria-label="close"]')).toBeNull()
   })
 
   it('färbt die zerstörende Handlung rot, eine andere primär', async () => {

@@ -14,11 +14,16 @@
  *   rot, wenn etwas zerstört wird (`danger`).
  * - **Während `busy` schließt nichts.** Weder Escape noch ein Klick daneben noch
  *   „Abbrechen“ — die Aktion läuft schon, ein Abbruch täuschte etwas vor.
+ * - **Hilfstechnik hört die Frage.** Titel und Text sind über
+ *   `aria-labelledby`/`aria-describedby` mit dem Dialog verbunden; sonst
+ *   landete ein Screenreader auf „Abbrechen“, ohne zu erfahren, wovon.
+ * - **Kein ✕.** Naive beschriftet es fest mit dem englischen „close“; Abbrechen,
+ *   Escape und ein Klick daneben schließen schon.
  *
  * Wann eine Rückfrage kommt, ist ein Urteil und steht im Skill
  * `ux-conventions`. Texte kommen fertig übersetzt herein.
  */
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { NButton, NModal } from 'naive-ui'
 
 const props = withDefaults(
@@ -61,6 +66,10 @@ watch(
   { immediate: true },
 )
 
+/* Je Instanz eindeutig, damit zwei Dialoge auf einer Seite sich nicht kreuzen. */
+const titleId = `ux-confirm-title-${useId()}`
+const textId = `ux-confirm-text-${useId()}`
+
 const cancelButton = ref<InstanceType<typeof NButton> | null>(null)
 
 /** Fokus auf „Abbrechen“ — erst nach der Einblendung steht das Element im Dokument. */
@@ -75,7 +84,7 @@ function cancel(): void {
   emit('cancel')
 }
 
-/** Escape, Klick auf die Fläche und das ✕ laufen hier zusammen. */
+/** Escape und Klick auf die Fläche laufen hier zusammen. */
 function onUpdateShow(value: boolean): void {
   if (!value) cancel()
 }
@@ -90,8 +99,9 @@ function confirm(): void {
   <NModal
     :show="show"
     preset="card"
-    :title="shownTitle"
-    :closable="!busy"
+    :closable="false"
+    :aria-labelledby="titleId"
+    :aria-describedby="textId"
     :mask-closable="!busy"
     :close-on-esc="!busy"
     :auto-focus="false"
@@ -99,7 +109,13 @@ function confirm(): void {
     @update:show="onUpdateShow"
     @after-enter="focusCancel"
   >
-    <div class="ux-confirm">
+    <template #header>
+      <span :id="titleId">{{ shownTitle }}</span>
+    </template>
+    <div
+      :id="textId"
+      class="ux-confirm"
+    >
       <slot>
         <p
           v-if="shownText"
