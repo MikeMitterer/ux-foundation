@@ -123,7 +123,7 @@ watch(locale, async () => {
       erste Toast über dem Theme-Umschalter oben rechts — dem einen
       Bedienelement, das diese App ausmacht.
     -->
-    <UxNotificationProvider>
+    <UxNotificationProvider :close-label="t('app.closeToast')">
       <UxAppShell>
         <template #topbar>
           <ShowcaseTopbar />

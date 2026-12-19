@@ -88,6 +88,15 @@ const overrides = useNaiveThemeOverrides(buildNaiveOverrides, current)
 // <NConfigProvider :theme="isDark ? darkTheme : null" :theme-overrides="overrides">
 ```
 
+Wrap your app in `UxNotificationProvider` instead of Naive's provider. It keeps
+toasts clear of the top bar. Pass `close-label` in your app's language; Naive
+otherwise names the ✕ on every toast “close” for screen readers:
+
+```ts
+// App.vue
+// <UxNotificationProvider :close-label="t('closeMessage')"> … </UxNotificationProvider>
+```
+
 Line charts over time come from the separate `charts` entry. Your app passes the
 formatters for values, dates, and percentages, so numbers follow its language
 and currency. Colors and font come from the active theme:
