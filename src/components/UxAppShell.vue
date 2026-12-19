@@ -12,11 +12,45 @@
  * Deshalb beides: Diese Spalte ist mindestens so hoch wie das Fenster und
  * lässt den Inhalt wachsen — damit sitzt die Leiste auch auf kurzen Seiten
  * unten. Auf langen Seiten übernimmt dann wieder das Sticky der Leiste selbst.
+ *
+ * Außerdem misst die Hülle, was in ihrem Statuszeilen-Platz steht, und reicht
+ * die Höhe an schwebende Elemente weiter (`UxBackToTop`). Gemessen wird das
+ * letzte Element der Hülle, also gleich, ob dort `UxStatusBar` oder eine
+ * eigene Leiste der App steht.
  */
+import { onBeforeUnmount, onMounted, provide, ref, useSlots } from 'vue'
+
+import { STATUSBAR_HEIGHT } from './appShellContext'
+
+const slots = useSlots()
+const shell = ref<HTMLElement | null>(null)
+const statusbarHeight = ref(0)
+provide(STATUSBAR_HEIGHT, statusbarHeight)
+
+let observer: ResizeObserver | null = null
+
+onMounted(() => {
+  const statusbar = slots.statusbar ? shell.value?.lastElementChild : null
+  if (!(statusbar instanceof HTMLElement)) return
+  const measure = (): void => {
+    statusbarHeight.value = statusbar.offsetHeight
+  }
+  measure()
+  // Bricht die Leiste auf schmalen Fenstern um, wird sie höher.
+  if (typeof ResizeObserver !== 'undefined') {
+    observer = new ResizeObserver(measure)
+    observer.observe(statusbar, { box: 'border-box' })
+  }
+})
+
+onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <div class="ux-shell">
+  <div
+    ref="shell"
+    class="ux-shell"
+  >
     <slot name="topbar" />
 
     <div class="ux-shell__main">
