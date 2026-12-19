@@ -31,17 +31,13 @@ export default defineConfig({
   },
 
   /*
-   * Eigene Ports statt der Vite-Vorgaben: Auf 5173 läuft das StockInfo-
+   * Eigener Port statt der Vite-Vorgabe: Auf 5173 läuft das StockInfo-
    * Dashboard, auf 5175 StockPortfolio. `strictPort` bricht den Start ab,
    * statt still auszuweichen — sonst zeigt der Browser die falsche App und man
    * sucht den Fehler in der Anwendung.
+   *
+   * Gebaut wird das Schaufenster nicht: Es ist Werkzeug, kein Teil der
+   * Auslieferung, und läuft nur über `make dev`.
    */
   server: { port: 5177, strictPort: true },
-  preview: { port: 4177, strictPort: true },
-
-  build: {
-    outDir: fileURLToPath(new URL('../dist-showcase', import.meta.url)),
-    emptyOutDir: true,
-    target: 'es2022',
-  },
 })
