@@ -6,8 +6,9 @@
  * die Statuszeile unten. Sie hier ein zweites Mal einzubauen wäre eine
  * Attrappe; stattdessen steht daneben, worauf man achten soll.
  */
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { NButton, NSwitch } from 'naive-ui'
 
 import {
   UxCaret,
@@ -15,6 +16,8 @@ import {
   UxInlineNumber,
   UxNavItem,
   UxSettingsTabs,
+  UxTopProgress,
+  useMinimumDuration,
   type NavIconName,
   type SettingsTabItem,
 } from '@ux/index'
@@ -35,6 +38,7 @@ const BLOECKE = [
   { anchor: 'own-hint', label: 'UxInfoHint' },
   { anchor: 'own-caret', label: 'UxCaret' },
   { anchor: 'own-settings', label: 'UxSettingsTabs' },
+  { anchor: 'own-progress', label: 'UxTopProgress' },
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
 ] as const satisfies readonly IndexItem[]
 
@@ -76,6 +80,59 @@ const settingsTabs = computed<SettingsTabItem<SettingsTab>[]>(() => [
   { key: 'about', label: t('own.settingsTabAbout') },
 ])
 const settingsTab = ref<SettingsTab>('appearance')
+
+/*
+ * Drei nachgestellte Abrufe für die Fortschrittsleiste — ausprobieren statt
+ * abbilden. Der kurze dauert weniger als die Mindestdauer: Mit dem Schalter
+ * sieht man, wie er ohne sie nur aufblitzt.
+ */
+const SHORT_FETCH_MS = 60
+const loading = ref(false)
+const loadingHeld = useMinimumDuration(loading)
+const minimumOn = ref(true)
+const progressPercent = ref<number | null>(null)
+const openFetch = ref(false)
+const progressShown = computed(() => (minimumOn.value ? loadingHeld.value : loading.value))
+
+let ticker: ReturnType<typeof setInterval> | null = null
+
+function stopTicker(): void {
+  if (ticker !== null) clearInterval(ticker)
+  ticker = null
+}
+
+function shortFetch(): void {
+  stopTicker()
+  openFetch.value = false
+  progressPercent.value = null
+  loading.value = true
+  setTimeout(() => {
+    loading.value = false
+  }, SHORT_FETCH_MS)
+}
+
+function measuredFetch(): void {
+  stopTicker()
+  openFetch.value = false
+  progressPercent.value = 0
+  loading.value = true
+  ticker = setInterval(() => {
+    progressPercent.value = Math.min(100, (progressPercent.value ?? 0) + 10)
+    if (progressPercent.value >= 100) {
+      stopTicker()
+      loading.value = false
+    }
+  }, 200)
+}
+
+function toggleOpenFetch(): void {
+  stopTicker()
+  progressPercent.value = null
+  openFetch.value = !openFetch.value
+  loading.value = openFetch.value
+}
+
+onUnmounted(stopTicker)
 
 /** Summe der Ziele — über 100 % ist ungültig und färbt die Zellen. */
 const targetSum = ref(70)
@@ -316,6 +373,33 @@ function setTarget(position: Position, value: number | null): void {
 
     <ShowcaseBlock
       :id="BLOECKE[5].anchor"
+      :title="t('own.progressHeading')"
+      :hint="t('own.progressHint')"
+    >
+      <UxTopProgress
+        :active="progressShown"
+        :percent="progressPercent"
+        :label="t('own.progressLabel')"
+      />
+      <div class="progressdemo">
+        <NButton @click="shortFetch">
+          {{ t('own.progressShort') }}
+        </NButton>
+        <NButton @click="measuredFetch">
+          {{ t('own.progressMeasured') }}
+        </NButton>
+        <NButton @click="toggleOpenFetch">
+          {{ openFetch ? t('own.progressStop') : t('own.progressOpen') }}
+        </NButton>
+        <label class="progressdemo__switch">
+          <NSwitch v-model:value="minimumOn" />
+          {{ t('own.progressMinimum') }}
+        </label>
+      </div>
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="BLOECKE[6].anchor"
       :title="t('own.barsHeading')"
     >
       <ul class="notes">
@@ -330,6 +414,20 @@ function setTarget(position: Position, value: number | null): void {
 
 .hint {
   @include erklaerung;
+}
+
+.progressdemo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+
+  &__switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-sm);
+  }
 }
 
 // Der Begriff mit seinem Fragezeichen — eine Zeile, das „?" hängt daneben.
