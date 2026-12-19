@@ -294,6 +294,21 @@ export const en: MessageSchema = {
     repository: 'Source code on GitHub',
   },
 
+  about: {
+    heading: '“About” page',
+    hint: 'UxAboutPanel — text and links on the left, the provider with logo, address, and website on the right. Two columns from 768 px, stacked below. The switch removes the provider: the right column and its line go with it. Switch the theme: the logo has a light and a dark version.',
+    withProvider: 'With provider',
+    title: 'About this app',
+    intro: 'An example text, as an app would put it here: what it is for and what it does not do.',
+    data: 'The links below lead to real files in this repository; the address is made up.',
+    license: 'Licence (MIT)',
+    readme: 'README',
+    providerName: 'Example Ltd',
+    providerStreet: '1 Sample Street',
+    providerCity: '1010 Vienna, Austria',
+    website: 'To the repository',
+  },
+
   charts: {
     heading: 'Charts',
     hint: 'UxLineChart and UxRangeSelector from the package’s separate “charts” entry — chart.js is an optional peer dependency there, and the main entry never loads it. At the top a price history: amounts on the left, the same span on the right as change since the start. Below, three lines with different weights: measured bold, backtest faint, reference index dashed. Switch the theme: the colours follow.',

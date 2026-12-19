@@ -22,6 +22,7 @@ import {
   type NavIconName,
   type SettingsTabItem,
 } from '@ux/index'
+import AboutDemo from '@/components/AboutDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
@@ -43,6 +44,7 @@ const BLOECKE = [
   { anchor: 'own-progress', label: 'UxTopProgress' },
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
   { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
+  { anchor: 'own-about', label: 'UxAboutPanel' },
 ] as const satisfies readonly IndexItem[]
 
 /** Ein Menüpunkt, der sich anklicken lässt — sonst sieht man den Wechsel nicht. */
@@ -432,6 +434,14 @@ function setTarget(position: Position, value: number | null): void {
       :hint="t('charts.hint')"
     >
       <ChartDemo />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="BLOECKE[8].anchor"
+      :title="t('about.heading')"
+      :hint="t('about.hint')"
+    >
+      <AboutDemo />
     </ShowcaseBlock>
   </ShowcaseSection>
 </template>

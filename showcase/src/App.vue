@@ -42,12 +42,7 @@ import TokensView from "@/views/TokensView.vue";
 import TypographyView from "@/views/TypographyView.vue";
 import { AREAS, useSections } from "@/composables/useSections";
 import { useTheme } from "@/composables/useTheme";
-import packageJson from "../../package.json";
-
-/** Adresse des Repos aus der package.json — dort steht sie ohnehin. */
-const REPOSITORY_URL = packageJson.repository.url
-  .replace(/^git\+/, "")
-  .replace(/\.git$/, "");
+import { REPOSITORY_URL } from "@/repository";
 
 const { t, locale } = useI18n();
 
