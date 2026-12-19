@@ -26,6 +26,7 @@ import {
 import AboutDemo from '@/components/AboutDemo.vue'
 import BackendDemo from '@/components/BackendDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
+import ConfirmDemo from '@/components/ConfirmDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
 import { useLocale } from '@/composables/useLocale'
@@ -51,6 +52,7 @@ const BLOECKE = [
   { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
   { anchor: 'own-about', label: 'UxAboutPanel' },
   { anchor: 'own-language', label: 'UxLanguagePicker' },
+  { anchor: 'own-confirm', label: 'UxConfirmDialog' },
   { anchor: 'own-backend', label: 'useBackendHealth' },
 ] as const satisfies readonly IndexItem[]
 
@@ -478,6 +480,14 @@ function setTarget(position: Position, value: number | null): void {
         :group-label="t('locale.switchLabel')"
         @update:model-value="setLocale"
       />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="anker('own-confirm')"
+      :title="t('confirm.heading')"
+      :hint="t('confirm.hint')"
+    >
+      <ConfirmDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock
