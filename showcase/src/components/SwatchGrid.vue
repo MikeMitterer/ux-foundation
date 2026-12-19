@@ -41,9 +41,9 @@ function luminance(rgb: [number, number, number]): number {
 /** Liest ein Token als RGB-Tripel; `null` wenn es nicht gesetzt ist. */
 function readToken(name: string): [number, number, number] | null {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  const parts = raw.split(/[\s,]+/).filter(Boolean).map(Number)
-  return parts.length >= 3 && parts.every((n) => !Number.isNaN(n))
-    ? [parts[0], parts[1], parts[2]]
+  const [r, g, b] = raw.split(/[\s,]+/).filter(Boolean).map(Number)
+  return r !== undefined && g !== undefined && b !== undefined && ![r, g, b].some(Number.isNaN)
+    ? [r, g, b]
     : null
 }
 
@@ -65,8 +65,11 @@ const swatches = computed<Swatch[]>(() => {
 
     let contrast: string | null = null
     if (rgb && background) {
-      const [high, low] = [luminance(rgb), luminance(background)].sort((a, b) => b - a)
-      contrast = `${((high + 0.05) / (low + 0.05)).toFixed(2)}:1`
+      const front = luminance(rgb)
+      const back = luminance(background)
+      const high = Math.max(front, back)
+      const low = Math.min(front, back)
+      contrast =`${((high + 0.05) / (low + 0.05)).toFixed(2)}:1`
     }
 
     return { name, rgb, hex, contrast }
