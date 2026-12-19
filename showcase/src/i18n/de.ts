@@ -14,7 +14,6 @@ export const de = {
     title: 'UX-Foundation',
     brandLead: 'UX',
     brandAccent: 'Foundation',
-    subtitle: 'Was dieses Paket mitbringt',
     intro:
       'Alles auf dieser Seite kommt aus dem Paket und nicht aus der App. Wer den Anstrich oben rechts wechselt, sieht dieselben Bausteine in jedem Theme — genau dafür ist die Seite da.',
     toTop: 'Zum Seitenanfang',
@@ -47,7 +46,6 @@ export const de = {
      */
     hint: '{count} Paletten. Der Anstrich hängt an `data-theme` am Wurzelelement; die Wahl bleibt im Browser gespeichert. Gleicher Name heißt in jeder App dieselbe Farbe — sonst hat der Name keinen Wert.',
     active: 'aktiv',
-    barTreatment: 'Leisten',
     switchLabel: 'Theme wählen',
   },
 
@@ -299,9 +297,6 @@ export const de = {
     stackTrigger: '{n} Meldungen nacheinander',
     stackHint:
       'Zwei Dinge sieht man nur im Stapel: wo die erste Meldung aufgeht — unter den Bedienelementen der Kopfzeile, nicht auf ihnen —, und was bei mehr Zuständen als Platz passiert. Fünf gegen ein Höchstmaß von drei ist mit Absicht zu viel.',
-    statusbar: 'Statuszeile',
-    statusbarHint:
-      'Links Herkunft und Zustand der Daten, rechts der technische Stand. Der Punkt ist anklickbar — wer ein rotes Licht sieht, will wissen, woran es liegt.',
   },
 
   status: {
@@ -309,7 +304,6 @@ export const de = {
     context: 'Beispiel-Depot, 6 Positionen',
     quotes: 'Kurse gerade eben',
     version: 'v0.1.0',
-    online: 'erreichbar',
     about: 'Über',
     repository: 'Quellcode auf GitHub',
   },
@@ -387,12 +381,6 @@ export const de = {
     valueAria: 'Wertverlauf des Beispieldepots mit Rückblick und Vergleichsindex',
   },
 
-  common: {
-    token: 'Token',
-    valueLabel: 'Wert',
-    copy: 'Kopieren',
-    copied: 'Kopiert',
-  },
 }
 
 /**
