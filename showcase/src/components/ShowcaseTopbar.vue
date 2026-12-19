@@ -26,11 +26,20 @@
  * wie aus einer anderen App. Dieselbe Regel wie bei Symbolen: zwei Sprachen in
  * einer Zeile sieht man sofort, auch wenn man nicht sagen kann, woran es liegt.
  */
-import { computed } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NSelect } from 'naive-ui'
 
-import { THEME_IDS, THEMES, UxIcon, UxTopbar, type ThemeId } from '@ux/index'
+import {
+  THEME_IDS,
+  THEMES,
+  UxIcon,
+  UxRefreshButton,
+  UxTopbar,
+  UxTopProgress,
+  useMinimumDuration,
+  type ThemeId,
+} from '@ux/index'
 import { LOCALE_IDS } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
 import { useLocale } from '@/composables/useLocale'
@@ -42,6 +51,24 @@ const { current: locale, setLocale } = useLocale()
 const { activeArea, openArea } = useSections()
 
 const istAktiv = (area: Area): boolean => area.id === activeArea.value
+
+/** Nachgestellter Abruf für den Aktualisieren-Knopf. */
+const SIMULATED_FETCH_MS = 1500
+const refreshing = ref(false)
+const refreshShown = useMinimumDuration(refreshing)
+let refreshTimer: ReturnType<typeof setTimeout> | null = null
+
+function simulateRefresh(): void {
+  refreshing.value = true
+  refreshTimer = setTimeout(() => {
+    refreshing.value = false
+    refreshTimer = null
+  }, SIMULATED_FETCH_MS)
+}
+
+onUnmounted(() => {
+  if (refreshTimer !== null) clearTimeout(refreshTimer)
+})
 
 /**
  * Auswahlliste mit Farbtupfer je Theme.
@@ -138,6 +165,20 @@ const themeOptions = computed(() =>
     </template>
 
     <template #actions>
+      <!--
+        Zum Ausprobieren: Ein Klick „lädt“ 1,5 s. Der Knopf ist so lange
+        gesperrt und zeigt keinen Spinner; den Fortschritt trägt die Leiste am
+        oberen Rand. Fenster schmaler als 768 px ziehen: Nur das Symbol bleibt.
+      -->
+      <UxRefreshButton
+        :label="t('demo.refresh')"
+        :busy="refreshing"
+        @refresh="simulateRefresh"
+      />
+      <UxTopProgress
+        :active="refreshShown"
+        :label="t('demo.refresh')"
+      />
       <!--
         Die Sprache steht **vor** dem Theme: Sie ändert den Text der Zeile, in
         der sie selbst sitzt. Wer sie zuerst findet, liest den Rest schon in

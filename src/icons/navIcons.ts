@@ -43,6 +43,7 @@ export type NavIconName =
   | 'fx'
   | 'analysis'
   | 'repository'
+  | 'refresh'
 
 export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
   /* Übersicht — drei aufsteigende Balken. */
@@ -130,6 +131,16 @@ export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
         d: 'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3A5.7 5.7 0 0 0 20.2 4a5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a13.4 13.4 0 0 0-7 0C6.1-.4 4.9 0 4.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22',
       },
     ],
+  },
+
+  /*
+   * Aktualisieren — zwei Bögen mit Pfeilspitzen, im Kreis gegeneinander.
+   * Dieselbe Form, die StockPortfolio im Aktualisieren-Knopf einbettete; ein
+   * ↻ als Zeichen hinge an der Schrift und säße je nach Font anders.
+   */
+  refresh: {
+    viewBox: '0 0 24 24',
+    paths: [{ d: 'M4 4v6h6M20 20v-6h-6' }, { d: 'M20 10a8 8 0 0 0-14-4M4 14a8 8 0 0 0 14 4' }],
   },
 }
 
