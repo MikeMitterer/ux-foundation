@@ -342,8 +342,7 @@ export const de = {
 
   backToTop: {
     heading: 'Nach oben',
-    hint: 'UxBackToTop — rechts unten, sobald die Seite eine Fensterhöhe weit gescrollt ist. In UxAppShell sitzt er von selbst über der Statuszeile. Er springt sanft an den Anfang, bei abgeschalteter Bewegung ohne Animation, und gibt den Fokus an den Anfang des Inhalts. Zum Ausprobieren ans Seitenende springen, dann den Knopf klicken oder mit Tab erreichen und Enter drücken.',
-    scrollDown: 'Ans Seitenende springen',
+    hint: 'UxBackToTop — rechts unten, sobald die Seite eine Fensterhöhe weit gescrollt ist. In UxAppShell sitzt er von selbst über der Statuszeile. Er springt sanft an den Anfang, bei abgeschalteter Bewegung ohne Animation, und gibt den Fokus an den Anfang des Inhalts. Hier unten steht er schon: klicken, oder mit Tab erreichen und Enter drücken.',
   },
 
   backend: {

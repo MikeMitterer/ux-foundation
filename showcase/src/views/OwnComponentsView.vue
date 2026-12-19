@@ -60,11 +60,6 @@ const BLOECKE = [
 /** Jeder Block nennt seinen Anker beim Namen — siehe `anchorsOf`. */
 const anker = anchorsOf(BLOECKE)
 
-/** Für den Block „Nach oben“: ans Ende, damit der Knopf erscheint. */
-function scrollToEnd(): void {
-  window.scrollTo({ top: document.documentElement.scrollHeight })
-}
-
 const { current: locale, setLocale } = useLocale()
 
 /*
@@ -508,11 +503,7 @@ function setTarget(position: Position, value: number | null): void {
       :id="anker('own-backtotop')"
       :title="t('backToTop.heading')"
       :hint="t('backToTop.hint')"
-    >
-      <NButton @click="scrollToEnd">
-        {{ t('backToTop.scrollDown') }}
-      </NButton>
-    </ShowcaseBlock>
+    />
   </ShowcaseSection>
 </template>
 

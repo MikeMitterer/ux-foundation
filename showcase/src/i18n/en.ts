@@ -327,8 +327,7 @@ export const en: MessageSchema = {
 
   backToTop: {
     heading: 'Back to top',
-    hint: 'UxBackToTop — bottom right once the page has scrolled one window height. Inside UxAppShell it sits above the status bar by itself. It scrolls smoothly to the top, without animation when motion is reduced, and moves focus to the start of the content. To try it, jump to the end of the page, then click the button or reach it with Tab and press Enter.',
-    scrollDown: 'Jump to the end of the page',
+    hint: 'UxBackToTop — bottom right once the page has scrolled one window height. Inside UxAppShell it sits above the status bar by itself. It scrolls smoothly to the top, without animation when motion is reduced, and moves focus to the start of the content. Down here it is already showing: click it, or reach it with Tab and press Enter.',
   },
 
   backend: {
