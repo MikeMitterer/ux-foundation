@@ -18,7 +18,6 @@ export const en: MessageSchema = {
     title: 'UX-Foundation',
     brandLead: 'UX',
     brandAccent: 'Foundation',
-    subtitle: 'What this package brings',
     intro:
       'Everything on this page comes from the package, not from the app. Switch the coat of paint at the top right and the same building blocks appear in every theme — that is what this page is for.',
   },
@@ -45,7 +44,6 @@ export const en: MessageSchema = {
     heading: 'Themes',
     hint: '{count} palettes. The coat of paint hangs on `data-theme` at the root element; the choice stays in the browser. The same name means the same colour in every app — otherwise the name is worth nothing.',
     active: 'active',
-    barTreatment: 'Bars',
     switchLabel: 'Choose theme',
   },
 
@@ -283,9 +281,6 @@ export const en: MessageSchema = {
     stackTrigger: '{n} messages one after another',
     stackHint:
       'Two things are only visible in a stack: where the first message opens — below the controls of the topbar, not on top of them — and what happens when more states hold than there is room for. Five against a maximum of three is deliberately too many.',
-    statusbar: 'Status bar',
-    statusbarHint:
-      'On the left the origin and state of the data, on the right the technical state. The dot is clickable — anyone who sees a red light wants to know why.',
   },
 
   status: {
@@ -293,7 +288,6 @@ export const en: MessageSchema = {
     context: 'Example portfolio, 6 positions',
     quotes: 'Quotes just now',
     version: 'v0.1.0',
-    online: 'reachable',
     about: 'About',
     repository: 'Source code on GitHub',
   },
@@ -365,10 +359,4 @@ export const en: MessageSchema = {
     valueAria: 'Value history of the example portfolio with backtest and reference index',
   },
 
-  common: {
-    token: 'Token',
-    valueLabel: 'Value',
-    copy: 'Copy',
-    copied: 'Copied',
-  },
 }

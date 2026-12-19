@@ -94,4 +94,29 @@ describe('Token-Datei und Theme-Liste', () => {
       }
     }
   })
+
+  /*
+   * `THEMES[].preview` ist eine Kopie aus dieser Datei — nötig, weil die Token
+   * eines nicht aktiven Themes im Dokument fehlen. Ohne diesen Abgleich zeigte
+   * die Auswahl nach einer Farbänderung in `tokens.css` die alte Farbe.
+   */
+  it('stimmen mit den Vorschaufarben der Theme-Liste überein', () => {
+    const quelle = { page: '--surface-page', card: '--surface-card', ink: '--text-primary', accent: '--accent' }
+    const alsHex = (rgb: string): string =>
+      '#' + rgb.trim().split(/\s+/).map((n) => Number(n).toString(16).padStart(2, '0')).join('')
+
+    const geprueft = new Set<string>()
+    for (const treffer of tokensCss.matchAll(/:root\[data-theme='([\w-]+)'\]\s*\{([^}]*)\}/g)) {
+      const [, name, block] = treffer
+      if (!name || !block?.includes('--surface-page') || !isThemeId(name)) continue
+      geprueft.add(name)
+      for (const [feld, token] of Object.entries(quelle)) {
+        const wert = block.match(new RegExp(`${token}:\\s*([0-9 ]+);`))?.[1]
+        expect(wert, `${name}: ${token} ohne RGB-Wert`).toBeDefined()
+        expect(THEMES[name].preview[feld as keyof typeof quelle], `${name}.preview.${feld}`).toBe(alsHex(wert ?? ''))
+      }
+    }
+    // Findet das Muster nichts mehr, liefe der Test sonst leer durch.
+    expect([...geprueft].sort()).toEqual([...THEME_IDS].sort())
+  })
 })

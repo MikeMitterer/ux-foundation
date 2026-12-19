@@ -60,7 +60,7 @@ Dieses Repo führt bewusst ein paar Tests, die keinen Code prüfen, sondern
 **Übereinstimmung** — sie sind der Ersatz für Disziplin:
 
 - `tests/themes.spec.ts` — `THEME_IDS` gegen `styles/tokens.css`, samt der
-  Token, die jedes Theme setzen muss.
+  Token, die jedes Theme setzen muss, und der Vorschaufarben in `THEMES`.
 - `tests/breakpoints.spec.ts` — `BREAKPOINTS` gegen die `$bp-*` in
   `styles/_shared.scss`. Beide Quellen sind unvermeidlich, SCSS kann kein
   TypeScript lesen; auseinanderlaufen dürfen sie trotzdem nicht.

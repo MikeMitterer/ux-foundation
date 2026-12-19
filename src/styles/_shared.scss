@@ -130,7 +130,7 @@ $bp-xl: 1280px;
 
 /// Steigend grün, fallend rot — als Modifikatoren `--rising` / `--falling`.
 ///
-/// Sechs Komponenten zeigen dieselbe Aussage: Kurse, Delta, Gruppen, Zeiger.
+/// Mehrere Komponenten einer App zeigen dieselbe Aussage: Kurse, Delta, Gruppen, Zeiger.
 /// Sie müssen dieselbe Farbe tragen, sonst bedeutet Grün nicht überall
 /// dasselbe.
 @mixin trend {
