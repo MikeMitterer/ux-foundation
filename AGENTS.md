@@ -50,7 +50,9 @@ make help           # der Rest
 Das Schaufenster unter `showcase/` ist **Werkzeug, kein Bestandteil der
 Auslieferung** (`files` in der `package.json` enthält nur `src/`). Sein Nutzen:
 Ein Fehler in einer Palette fällt dort in Sekunden auf, in einer echten App erst
-Wochen später. Wer etwas hinzufügt, zeigt es dort.
+Wochen später. Wer etwas hinzufügt, zeigt es dort, und zwar **ausprobierbar**:
+bedienbar mit den Zuständen, auf die es ankommt (etwa Laden, Fehler, gesperrt,
+leer), nicht als Standbild.
 
 ## Tests halten die Quellen zusammen
 
