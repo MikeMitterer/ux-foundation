@@ -59,6 +59,16 @@ describe('UxAboutPanel', () => {
     wrapper.unmount()
   })
 
+  it('setzt das schmale Raster mit Logospalte nur, wenn es ein Logo gibt', () => {
+    // Ohne Logo landete die Anschrift sonst in der leeren 8rem-Logospalte.
+    const mitLogo = mount(UxAboutPanel, { props: { provider: PROVIDER } })
+    const ohneLogo = mount(UxAboutPanel, { props: { provider: { ...PROVIDER, logo: undefined } } })
+
+    expect(mitLogo.get('.ux-about__provider').classes()).toContain('ux-about__provider--with-logo')
+    expect(ohneLogo.get('.ux-about__provider').classes()).not.toContain('ux-about__provider--with-logo')
+    expect(ohneLogo.find('img').exists()).toBe(false)
+  })
+
   it('lässt ohne Anbieter die rechte Spalte weg', () => {
     const wrapper = mount(UxAboutPanel, { props: { paragraphs: ['Nur Text.'] } })
 

@@ -21,6 +21,7 @@ import {
   Tooltip,
 } from 'chart.js'
 
+import { useDocumentTheme } from '../composables/useDocumentTheme'
 import {
   buildLineChartConfig,
   readChartPalette,
@@ -64,7 +65,14 @@ const props = withDefaults(
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 let chart: Chart<'line', ChartPoint[]> | null = null
-let themeObserver: MutationObserver | null = null
+
+/*
+ * Das Theme hängt an `data-theme` am Wurzelelement. Auf genau dieses Attribut
+ * zu hören, macht die Komponente unabhängig davon, wie eine App ihr Theme
+ * verwaltet — und unter welchem Schlüssel. Ein Canvas kennt keine
+ * CSS-Variablen; bei jedem Wechsel werden die Farben neu gelesen.
+ */
+const documentTheme = useDocumentTheme()
 
 const empty = computed(() => props.lines.every((line) => line.points.length === 0))
 
@@ -104,21 +112,11 @@ function refresh(): void {
 onMounted(() => {
   if (!canvas.value) return
   chart = new Chart(canvas.value, config())
-
-  /*
-   * Das Theme hängt an `data-theme` am Wurzelelement. Auf genau dieses
-   * Attribut zu hören, macht die Komponente unabhängig davon, wie eine App
-   * ihr Theme verwaltet — und unter welchem Schlüssel.
-   */
-  themeObserver = new MutationObserver(refresh)
-  themeObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  })
 })
 
 watch(
   () => [
+    documentTheme.value,
     props.lines,
     props.percentAxis,
     props.changeLabel,
@@ -133,7 +131,6 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  themeObserver?.disconnect()
   chart?.destroy()
   chart = null
 })

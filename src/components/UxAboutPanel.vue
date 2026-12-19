@@ -9,8 +9,9 @@
  * Das Logo folgt dem Theme. Die Komponente liest dafür `data-theme` am
  * Wurzelelement und hört auf dessen Wechsel; die App muss nichts weiterreichen.
  */
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 
+import { useDocumentTheme } from '../composables/useDocumentTheme'
 import { isThemeId, THEMES } from '../theme/themes'
 
 export interface AboutLink {
@@ -47,24 +48,13 @@ const props = withDefaults(
   { title: '', paragraphs: () => [], links: () => [], provider: undefined },
 )
 
+const documentTheme = useDocumentTheme()
+
 /** Ist das gesetzte Theme dunkel? Ohne gültiges `data-theme`: dunkel. */
-function readDark(): boolean {
-  const theme = document.documentElement.dataset.theme
+const dark = computed(() => {
+  const theme = documentTheme.value
   return isThemeId(theme) ? THEMES[theme].isDark : true
-}
-
-const dark = ref(readDark())
-let observer: MutationObserver | null = null
-
-onMounted(() => {
-  dark.value = readDark()
-  observer = new MutationObserver(() => {
-    dark.value = readDark()
-  })
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 })
-
-onBeforeUnmount(() => observer?.disconnect())
 
 const logoSrc = computed(() => {
   const logo = props.provider?.logo
@@ -102,6 +92,7 @@ const logoSrc = computed(() => {
           :key="link.href"
         >
           <a
+            class="ux-about__link"
             :href="link.href"
             target="_blank"
             rel="noopener noreferrer"
@@ -113,6 +104,7 @@ const logoSrc = computed(() => {
     <div
       v-if="provider"
       class="ux-about__provider"
+      :class="{ 'ux-about__provider--with-logo': logoSrc }"
     >
       <div
         v-if="logoSrc"
@@ -134,7 +126,7 @@ const logoSrc = computed(() => {
       </address>
       <a
         v-if="provider.website"
-        class="ux-about__website"
+        class="ux-about__link"
         :href="provider.website.href"
         target="_blank"
         rel="noopener noreferrer"
@@ -175,15 +167,33 @@ const logoSrc = computed(() => {
   }
 
   /*
+   * Das Reset nimmt Links Farbe und Unterstreichung. Hier sind sie das, was
+   * man anklicken soll — also in der Akzentfarbe, wie in der Statuszeile.
+   */
+  &__link {
+    color: token(--accent);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  /*
    * Schmal: Logo links neben Anschrift und Website. Breit: untereinander, mit
    * einer Linie zum Text — der Anbieter ist eine eigene Angabe, kein Absatz.
+   * Ohne Logo bleibt es auch schmal eine Spalte; sonst landete die Anschrift
+   * in der leeren Logospalte.
    */
   &__provider {
     display: grid;
-    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     column-gap: var(--space-4);
     row-gap: var(--space-2);
+
+    &--with-logo {
+      grid-template-columns: 8rem minmax(0, 1fr);
+    }
 
     @include up(md) {
       display: flex;
