@@ -14,7 +14,15 @@ import './styles/showcase.scss'
 
 import App from './App.vue'
 import DemoNav from './DemoNav.vue'
+import { useTheme } from './composables/useTheme'
 import { i18n } from './i18n'
+
+/*
+ * Vor dem Einhängen: Die Naive-Overrides lesen beim ersten Bild die Farben der
+ * gesetzten Palette. Steht `data-theme` dann noch nicht, malt Naive UI ein
+ * Bild lang in seinen eigenen Farben.
+ */
+useTheme().init()
 
 /*
  * `?demo=nav` rendert nur die Kopfzeile. Der Mobil-Abschnitt bettet die Seite
