@@ -23,6 +23,7 @@ import {
 } from 'naive-ui'
 
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
+import { anchorsOf } from '@/composables/blockAnchors'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
 
 const { t } = useI18n()
@@ -37,6 +38,9 @@ const BLOECKE = [
   { anchor: 'naive-feedback', label: 'Tag · Alert' },
   { anchor: 'naive-table', label: 'DataTable' },
 ] as const satisfies readonly IndexItem[]
+
+/** Jeder Block nennt seinen Anker beim Namen — siehe `anchorsOf`. */
+const anker = anchorsOf(BLOECKE)
 
 const dialogOpen = ref(false)
 const textValue = ref('')
@@ -105,7 +109,7 @@ const rows: Row[] = [
     />
 
     <NCard
-      :id="BLOECKE[0].anchor"
+      :id="anker('naive-buttons')"
       class="card"
     >
       <template #header>
@@ -131,7 +135,7 @@ const rows: Row[] = [
     </NCard>
 
     <NCard
-      :id="BLOECKE[1].anchor"
+      :id="anker('naive-inputs')"
       class="card"
     >
       <template #header>
@@ -155,7 +159,7 @@ const rows: Row[] = [
     </NCard>
 
     <NCard
-      :id="BLOECKE[2].anchor"
+      :id="anker('naive-feedback')"
       class="card"
     >
       <template #header>
@@ -185,7 +189,7 @@ const rows: Row[] = [
     </NCard>
 
     <NCard
-      :id="BLOECKE[3].anchor"
+      :id="anker('naive-table')"
       class="card"
     >
       <template #header>

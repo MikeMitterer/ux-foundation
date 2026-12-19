@@ -24,6 +24,7 @@ import {
 } from '@ux/index'
 import ChartDemo from '@/components/ChartDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
+import { anchorsOf } from '@/composables/blockAnchors'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
 
@@ -44,6 +45,9 @@ const BLOECKE = [
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
   { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
 ] as const satisfies readonly IndexItem[]
+
+/** Jeder Block nennt seinen Anker beim Namen — siehe `anchorsOf`. */
+const anker = anchorsOf(BLOECKE)
 
 /** Ein Menüpunkt, der sich anklicken lässt — sonst sieht man den Wechsel nicht. */
 const navPunkte: { name: NavIconName; key: string }[] = [
@@ -173,7 +177,7 @@ function setTarget(position: Position, value: number | null): void {
     />
 
     <ShowcaseBlock
-      :id="BLOECKE[0].anchor"
+      :id="anker('own-inline')"
       :title="t('own.inlineHeading')"
       :hint="t('own.inlineHint')"
     >
@@ -248,7 +252,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[1].anchor"
+      :id="anker('own-nav')"
       :title="t('own.navHeading')"
       :hint="t('own.navHint')"
     >
@@ -273,7 +277,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[2].anchor"
+      :id="anker('own-hint')"
       :title="t('own.hintHeading')"
       :hint="t('own.hintHint')"
     >
@@ -309,7 +313,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[3].anchor"
+      :id="anker('own-caret')"
       :title="t('own.caretHeading')"
       :hint="t('own.caretHint')"
     >
@@ -352,7 +356,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[4].anchor"
+      :id="anker('own-settings')"
       :title="t('own.settingsHeading')"
       :hint="t('own.settingsHint')"
     >
@@ -375,7 +379,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[5].anchor"
+      :id="anker('own-progress')"
       :title="t('own.progressHeading')"
       :hint="t('own.progressHint')"
     >
@@ -410,7 +414,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[6].anchor"
+      :id="anker('own-bars')"
       :title="t('own.barsHeading')"
     >
       <ul class="notes">
@@ -427,7 +431,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[7].anchor"
+      :id="anker('own-charts')"
       :title="t('charts.heading')"
       :hint="t('charts.hint')"
     >
