@@ -164,10 +164,14 @@ function formatPercent(value: number): string {
         >
           {{ t('charts.onlyMeasured') }}
         </NButton>
-        <label class="chartdemo__switch">
-          <NSwitch v-model:value="showReference" />
-          {{ t('charts.reference') }}
-        </label>
+        <!-- Kein <label>: NSwitch ist ein div mit role="switch" (L-457). -->
+        <span class="chartdemo__switch">
+          <NSwitch
+            v-model:value="showReference"
+            aria-labelledby="chart-reference-label"
+          />
+          <span id="chart-reference-label">{{ t('charts.reference') }}</span>
+        </span>
       </UxRangeSelector>
       <UxLineChart
         :lines="valueLines"

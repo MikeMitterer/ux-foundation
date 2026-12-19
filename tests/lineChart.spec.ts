@@ -104,6 +104,14 @@ describe('buildLineChartConfig', () => {
     expect((callbacks.afterLabel as (i: unknown) => string)(item)).toBe('seit Beginn: +10.0 %')
   })
 
+  it('sammelt den Tooltip nach dem Zeitpunkt, nicht nach der Position im Array', () => {
+    // Mit 'index' stünden bei verschieden langen Linien Werte verschiedener
+    // Tage unter einem Datum — etwa Rückblick vor den ersten Messwerten.
+    const interaction = buildLineChartConfig(input(), PALETTE).options!.interaction
+
+    expect(interaction).toEqual({ mode: 'nearest', axis: 'x', intersect: false })
+  })
+
   it('lässt die Zeitachse genau mit den Daten beginnen und enden', () => {
     // Eine lineare Achse rundet ihre Grenzen sonst auf „schöne“ Werte — bei
     // Zeitstempeln in Millisekunden ein breiter leerer Streifen links.

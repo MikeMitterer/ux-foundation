@@ -222,7 +222,13 @@ export function buildLineChartConfig(
       responsive: true,
       maintainAspectRatio: false,
       animation: input.reducedMotion ? false : undefined,
-      interaction: { mode: 'index', intersect: false },
+      /*
+       * Nach dem Zeitpunkt sammeln, nicht nach der Position im Array: Linien
+       * sind verschieden lang (etwa Rückblick vor den ersten Messwerten), und
+       * 'index' stellte Werte verschiedener Tage unter ein Datum. Eine Linie
+       * ohne Punkt an dieser Stelle fehlt im Tooltip — richtig so.
+       */
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
       plugins: {
         legend: {
           display: input.legend ?? false,
