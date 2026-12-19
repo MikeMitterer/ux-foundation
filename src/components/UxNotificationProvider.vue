@@ -24,9 +24,10 @@
  * </UxNotificationProvider>
  * ```
  */
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { NNotificationProvider } from 'naive-ui'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /**
      * Wie viele Meldungen höchstens gleichzeitig stehen.
@@ -35,9 +36,61 @@ withDefaults(
      * keine Stapel-Lawine werden, die den halben Bildschirm deckt.
      */
     max?: number
+    /**
+     * Name des ✕ an jeder Meldung für Hilfstechnik, fertig übersetzt —
+     * etwa „Meldung schließen“.
+     *
+     * Naive beschriftet das ✕ fest mit dem englischen „close“; ohne diese
+     * Angabe bleibt es dabei. Optional, damit Apps, die den Provider schon
+     * verwenden, beim Update nicht brechen.
+     */
+    closeLabel?: string
   }>(),
-  { max: 3 },
+  { max: 3, closeLabel: undefined },
 )
+
+/*
+ * Ein eigener Ankerpunkt für die Meldungen statt des `body`: Naive legt seinen
+ * Container erst an, wenn die erste Meldung kommt, und teleportiert ihn. Unter
+ * einem eigenen Element lässt sich gezielt beobachten, was dort erscheint,
+ * statt jede Änderung im ganzen Dokument mitzulesen.
+ *
+ * Angelegt wird er schon beim Aufbau und nicht erst in `onMounted`: Kinder
+ * werden vor den Eltern eingehängt, und `useStateNotification` kann dort
+ * bereits eine Meldung zeigen.
+ */
+const anchor = typeof document === 'undefined' ? null : document.createElement('div')
+if (anchor) {
+  anchor.className = 'ux-toast-anchor'
+  document.body.appendChild(anchor)
+}
+
+/** Setzt den Namen des ✕ an allen Meldungen unter dem Anker. */
+function labelCloseButtons(): void {
+  if (!anchor || !props.closeLabel) return
+  for (const button of anchor.querySelectorAll<HTMLElement>('.n-base-close')) {
+    if (button.getAttribute('aria-label') !== props.closeLabel) {
+      button.setAttribute('aria-label', props.closeLabel)
+    }
+  }
+}
+
+let observer: MutationObserver | null = null
+
+onMounted(() => {
+  if (!anchor) return
+  observer = new MutationObserver(labelCloseButtons)
+  observer.observe(anchor, { childList: true, subtree: true })
+  labelCloseButtons()
+})
+
+// Ein Sprachwechsel ohne Neuladen benennt stehende Meldungen gleich mit um.
+watch(() => props.closeLabel, labelCloseButtons)
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  anchor?.remove()
+})
 
 /*
  * Als CSS-Variable und nicht als ausgerechneter Wert: Der Container hängt am
@@ -51,6 +104,7 @@ const CONTAINER_STYLE = { top: 'var(--toast-top)' }
   <NNotificationProvider
     :max="max"
     :container-style="CONTAINER_STYLE"
+    :to="anchor ?? undefined"
   >
     <slot />
   </NNotificationProvider>

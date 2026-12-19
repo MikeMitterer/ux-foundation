@@ -18,6 +18,8 @@ import { join, relative, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { useNotification } from 'naive-ui'
+import { defineComponent, h, nextTick, onMounted } from 'vue'
 
 import { UxNotificationProvider } from '@ux/index'
 
@@ -109,6 +111,35 @@ describe('UxNotificationProvider', () => {
     const wrapper = mount(UxNotificationProvider, { slots: { default: '<p>Inhalt</p>' } })
 
     expect(wrapper.text()).toContain('Inhalt')
+  })
+
+  it('benennt das ✕ jeder Meldung in der Sprache der App und folgt einem Wechsel', async () => {
+    // Naive schreibt sonst fest „close“ — mitten in einer deutschen Oberfläche.
+    const Melder = defineComponent(() => {
+      const notification = useNotification()
+      onMounted(() => notification.create({ title: 'Backend nicht erreichbar', closable: true }))
+      return () => null
+    })
+    const anker = () => document.querySelectorAll('.ux-toast-anchor').length
+    const vorher = anker()
+    const wrapper = mount(UxNotificationProvider, {
+      props: { closeLabel: 'Meldung schließen' },
+      slots: { default: () => h(Melder) },
+      attachTo: document.body,
+    })
+    const schliessen = async () => {
+      await nextTick()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      return document.querySelector('.n-notification .n-base-close')
+    }
+
+    expect((await schliessen())?.getAttribute('aria-label')).toBe('Meldung schließen')
+
+    await wrapper.setProps({ closeLabel: 'Close message' })
+    expect((await schliessen())?.getAttribute('aria-label')).toBe('Close message')
+
+    wrapper.unmount()
+    expect(anker(), 'Anker bleibt nach dem Abbau zurück').toBe(vorher)
   })
 })
 
