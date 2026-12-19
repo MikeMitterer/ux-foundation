@@ -24,6 +24,13 @@ Vue and Naive UI are peer dependencies, and both are required: components such
 as the info hint and the notification provider use Naive UI. npm installs
 missing peer dependencies along with the package.
 
+chart.js is an optional peer dependency. Install it only if you use the charts
+from `@mmit/ux-foundation/charts`; the main entry never loads it:
+
+```bash
+npm install chart.js
+```
+
 [↑ Contents](#contents)
 
 ---
@@ -81,6 +88,16 @@ const overrides = useNaiveThemeOverrides(buildNaiveOverrides, current)
 // <NConfigProvider :theme="isDark ? darkTheme : null" :theme-overrides="overrides">
 ```
 
+Line charts over time come from the separate `charts` entry. Your app passes the
+formatters for values, dates, and percentages, so numbers follow its language
+and currency. Colors and font come from the active theme:
+
+```ts
+import { UxLineChart, UxRangeSelector } from '@mmit/ux-foundation/charts'
+// <UxLineChart :lines="lines" :format-value="money" :format-date="date"
+//              :format-percent="percent" percent-axis chart-label="Price history" />
+```
+
 [↑ Contents](#contents)
 
 ---
@@ -96,6 +113,7 @@ const overrides = useNaiveThemeOverrides(buildNaiveOverrides, current)
 | `src/theme/` | Theme IDs and token-based Naive UI overrides |
 | `src/icons/` | Navigation icons |
 | `src/components/` | App shell, bars, navigation, settings frame, theme picker, progress bar, and display helpers |
+| `src/charts/` | Line chart and range selector on chart.js, exported from `@mmit/ux-foundation/charts` |
 | `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, and a minimum display duration for loading states |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript

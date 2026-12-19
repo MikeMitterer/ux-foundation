@@ -294,6 +294,24 @@ export const en: MessageSchema = {
     repository: 'Source code on GitHub',
   },
 
+  charts: {
+    heading: 'Charts',
+    hint: 'UxLineChart and UxRangeSelector from the package’s separate “charts” entry — chart.js is an optional peer dependency there, and the main entry never loads it. At the top a price history: amounts on the left, the same span on the right as change since the start. Below, three lines with different weights: measured bold, backtest faint, reference index dashed. Switch the theme: the colours follow.',
+    rangeLabel: 'Period',
+    range1m: '1 M',
+    range3m: '3 M',
+    range1y: '1 Y',
+    rangemax: 'Max',
+    price: 'Price',
+    priceAria: 'Price history of the example security',
+    sinceStart: 'since start',
+    measured: 'Measured',
+    backtest: 'Backtest',
+    reference: 'Reference index',
+    onlyMeasured: 'Measured only',
+    valueAria: 'Value history of the example portfolio with backtest and reference index',
+  },
+
   common: {
     token: 'Token',
     valueLabel: 'Value',

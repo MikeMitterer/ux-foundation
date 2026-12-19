@@ -14,6 +14,11 @@
  * es nicht. Vue und Naive UI installiert die App nicht selbst: Beide sind feste
  * Peer-Dependencies, npm holt sie mit dem Paket. Fehlt eine davon in den
  * peerDependencies oder gilt sie dort als optional, scheitert der Bau hier.
+ *
+ * chart.js ist dagegen eine **optionale** Peer-Dependency, npm installiert sie
+ * nicht mit. Der erste Bau läuft deshalb ohne chart.js: Lädt der Haupteinstieg
+ * es doch, scheitert er hier. Erst danach kommt chart.js dazu, und ein zweiter
+ * Bau importiert auch den Einstieg `charts`.
  */
 
 import { spawnSync } from 'node:child_process'
@@ -66,20 +71,33 @@ function findTarball(argument) {
   return resolve('dist', tarballs[0])
 }
 
-function appFiles(packageName) {
+/**
+ * Der Einstieg der Prüf-App.
+ *
+ * @param packageName Name des Pakets.
+ * @param withCharts Auch den Einstieg `charts` importieren (braucht chart.js).
+ */
+function mainSource(packageName, withCharts) {
   const { exports } = JSON.parse(readFileSync('package.json', 'utf8'))
   const stylesheets = Object.keys(exports)
     .filter((entry) => entry.endsWith('.css'))
     .map((entry) => `import '${packageName}${entry.slice(1)}'`)
+  return [
+    ...stylesheets,
+    `import * as foundation from '${packageName}'`,
+    'console.log(Object.keys(foundation))',
+    ...(withCharts
+      ? [`import * as charts from '${packageName}/charts'`, 'console.log(Object.keys(charts))']
+      : []),
+    '',
+  ].join('\n')
+}
+
+function appFiles(packageName) {
   return {
     'package.json': JSON.stringify({ name: 'build-check-app', private: true, type: 'module' }),
     'index.html': '<script type="module" src="/main.js"></script>\n',
-    'main.js': [
-      ...stylesheets,
-      `import * as foundation from '${packageName}'`,
-      'console.log(Object.keys(foundation))',
-      '',
-    ].join('\n'),
+    'main.js': mainSource(packageName, false),
     // Wie in der README beschrieben: SCSS-Helfer in jede Komponente, kein Vorbündeln.
     'vite.config.mjs': `import vue from '@vitejs/plugin-vue'
 export default {
@@ -109,7 +127,17 @@ function main(args) {
     run(app, 'npm', ['install', '--no-audit', '--no-fund', '--loglevel=error', tarball, ...tools])
     console.log(`  ✓ ${name} in ein leeres Projekt installiert`)
     run(app, join(app, 'node_modules', '.bin', 'vite'), ['build'])
-    console.log('  ✓ App mit allen Exporten und Stylesheets gebaut (Vite)')
+    console.log('  ✓ App mit Haupteinstieg und Stylesheets gebaut, ohne chart.js (Vite)')
+    run(app, 'npm', [
+      'install',
+      '--no-audit',
+      '--no-fund',
+      '--loglevel=error',
+      `chart.js@${devDependencies['chart.js']}`,
+    ])
+    writeFileSync(join(app, 'main.js'), mainSource(name, true))
+    run(app, join(app, 'node_modules', '.bin', 'vite'), ['build'])
+    console.log(`  ✓ ${name}/charts mit chart.js gebaut (Vite)`)
     run(app, process.execPath, ['--input-type=module', '-e', `await import('${name}/eslint')`])
     console.log(`  ✓ ${name}/eslint lädt in Node`)
   } finally {
