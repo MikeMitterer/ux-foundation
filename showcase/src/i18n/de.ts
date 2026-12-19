@@ -263,6 +263,9 @@ export const de = {
     progressOpen: 'Abruf ohne Fortschritt starten',
     progressStop: 'Abruf beenden',
     progressMinimum: 'Mindestdauer',
+    languageHeading: 'Sprachwahl',
+    languageHint:
+      'UxLanguagePicker — die Sprachen als Gruppe, die aktive hervorgehoben und für Vorleseprogramme als gewählt markiert. Echt verdrahtet: Ein Klick schaltet das ganze Schaufenster um, wie der Umschalter in der Kopfzeile. Jede Sprache steht unter ihrem eigenen Namen.',
   },
 
   patterns: {
