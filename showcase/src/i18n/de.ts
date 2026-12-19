@@ -243,6 +243,15 @@ export const de = {
       'Die Kopfzeile oben ist UxTopbar: Plakette mit festem Markenverlauf, Wortmarke als HTML-Text in --font-display, rechts nur, was keine Navigation ist.',
     statusbarNote:
       'Die Statuszeile unten ist UxStatusBar: links Herkunft und Zustand der Daten, rechts der technische Stand. Der Punkt ist anklickbar — wer ein rotes Licht sieht, will wissen, woran es liegt.',
+    settingsHeading: 'Einstellungsrahmen',
+    settingsHint:
+      'UxSettingsTabs — Reiter am Desktop, unter 768 px eine Auswahlliste. Beide bedienen denselben Wert, der Inhalt jedes Reiters kommt über seinen Slot. Der letzte Reiter steht hier abgesetzt. Sprache umschalten: Der Strich unter dem aktiven Reiter wandert mit, statt neben ihm stehen zu bleiben.',
+    settingsSelect: 'Bereich der Einstellungen',
+    settingsTabAppearance: 'Darstellung',
+    settingsTabLanguage: 'Sprache',
+    settingsTabNotifications: 'Benachrichtigungen',
+    settingsTabAbout: 'Über',
+    settingsBody: 'Inhalt des Reiters „{tab}“.',
   },
 
   patterns: {

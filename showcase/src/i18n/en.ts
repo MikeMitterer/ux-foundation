@@ -226,6 +226,15 @@ export const en: MessageSchema = {
       'The bar at the top is UxTopbar: badge with a fixed brand gradient, wordmark as HTML text in --font-display, and on the right only what is not navigation.',
     statusbarNote:
       'The bar at the bottom is UxStatusBar: on the left the origin and state of the data, on the right the technical state. The dot is clickable — anyone who sees a red light wants to know why.',
+    settingsHeading: 'Settings frame',
+    settingsHint:
+      'UxSettingsTabs — tabs on the desktop, a select below 768 px. Both control the same value, and each tab’s content comes through its slot. Here the last tab is set apart. Switch the language: the line under the active tab moves along instead of staying beside it.',
+    settingsSelect: 'Settings section',
+    settingsTabAppearance: 'Appearance',
+    settingsTabLanguage: 'Language',
+    settingsTabNotifications: 'Notifications',
+    settingsTabAbout: 'About',
+    settingsBody: 'Content of the “{tab}” tab.',
   },
 
   patterns: {

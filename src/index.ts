@@ -56,6 +56,8 @@ export { default as UxThemePicker } from './components/UxThemePicker.vue'
 export { default as UxNotificationProvider } from './components/UxNotificationProvider.vue'
 export { default as UxStatusBar } from './components/UxStatusBar.vue'
 export { default as UxInlineNumber } from './components/UxInlineNumber.vue'
+export { default as UxSettingsTabs } from './components/UxSettingsTabs.vue'
+export type { SettingsTabItem } from './components/UxSettingsTabs.vue'
 export type { BackendState } from './components/UxStatusBar.vue'
 
 export {
