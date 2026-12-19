@@ -6,7 +6,7 @@
  * die Statuszeile unten. Sie hier ein zweites Mal einzubauen wäre eine
  * Attrappe; stattdessen steht daneben, worauf man achten soll.
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -14,8 +14,10 @@ import {
   UxInfoHint,
   UxInlineNumber,
   UxNavItem,
+  UxSettingsTabs,
   UxStatusBar,
   type NavIconName,
+  type SettingsTabItem,
 } from '@ux/index'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
@@ -33,6 +35,7 @@ const BLOECKE = [
   { anchor: 'own-nav', label: 'UxNavItem' },
   { anchor: 'own-hint', label: 'UxInfoHint' },
   { anchor: 'own-caret', label: 'UxCaret' },
+  { anchor: 'own-settings', label: 'UxSettingsTabs' },
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
 ] as const satisfies readonly IndexItem[]
 
@@ -63,6 +66,17 @@ const positions = ref<Position[]>([
   { symbol: 'EQQQ.DE', name: 'Invesco Nasdaq-100', units: 50, target: 15 },
   { symbol: '4GLD.DE', name: 'Xetra-Gold', units: 100, target: 10 },
 ])
+
+type SettingsTab = 'appearance' | 'language' | 'notifications' | 'about'
+
+/** `computed`, damit die Beschriftungen beim Sprachwechsel mitgehen. */
+const settingsTabs = computed<SettingsTabItem<SettingsTab>[]>(() => [
+  { key: 'appearance', label: t('own.settingsTabAppearance') },
+  { key: 'language', label: t('own.settingsTabLanguage') },
+  { key: 'notifications', label: t('own.settingsTabNotifications') },
+  { key: 'about', label: t('own.settingsTabAbout') },
+])
+const settingsTab = ref<SettingsTab>('appearance')
 
 /** Summe der Ziele — über 100 % ist ungültig und färbt die Zellen. */
 const targetSum = ref(70)
@@ -280,6 +294,29 @@ function setTarget(position: Position, value: number | null): void {
 
     <ShowcaseBlock
       :id="BLOECKE[4].anchor"
+      :title="t('own.settingsHeading')"
+      :hint="t('own.settingsHint')"
+    >
+      <UxSettingsTabs
+        v-model:tab="settingsTab"
+        :tabs="settingsTabs"
+        :select-label="t('own.settingsSelect')"
+        separate-last
+      >
+        <template
+          v-for="item in settingsTabs"
+          :key="item.key"
+          #[item.key]
+        >
+          <p class="hint">
+            {{ t('own.settingsBody', { tab: item.label }) }}
+          </p>
+        </template>
+      </UxSettingsTabs>
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="BLOECKE[5].anchor"
       :title="t('own.barsHeading')"
     >
       <ul class="notes">
