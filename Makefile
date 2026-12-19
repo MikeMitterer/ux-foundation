@@ -218,7 +218,7 @@ require-setup:
 # überschreiben könnte.
 .PHONY: clean
 clean: ## Checkout zurückgesetzt: npm-Pakete, .tools/ und Bauergebnisse weg
-	@rm -rf -- node_modules .tools .stamps dist dist-showcase .vite .eslintcache showcase/*.tsbuildinfo *.tsbuildinfo
+	@rm -rf -- node_modules .tools .stamps dist .vite .eslintcache showcase/*.tsbuildinfo *.tsbuildinfo
 	@$(STATUS); status ✓ "Checkout zurückgesetzt, neu einrichten: make setup" OK
 
 # ─── Status ──────────────────────────────────────────────────────────────────
@@ -237,14 +237,6 @@ status: require-tools ## Git-Status des Repos und offene Issues anzeigen
 .PHONY: dev
 dev: require-setup ## Schaufenster läuft mit Neuladen (Port in showcase/vite.config.ts)
 	@npm run dev
-
-.PHONY: build-showcase
-build-showcase: require-setup ## Schaufenster gebaut nach dist-showcase/, Typen geprüft
-	@npm run build-showcase
-
-.PHONY: preview
-preview: require-setup ## Gebautes Schaufenster läuft (Port in showcase/vite.config.ts)
-	@npm run preview
 
 # Der volle Prüflauf vor jeder Übergabe, auch für agent-lessons (integration_check: make check).
 # Die Reihenfolge geht vom schnellsten Fehler zum langsamsten; das erste rote Ziel bricht ab.
