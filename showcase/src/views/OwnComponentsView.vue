@@ -441,7 +441,7 @@ function setTarget(position: Position, value: number | null): void {
     </ShowcaseBlock>
 
     <ShowcaseBlock
-      :id="BLOECKE[8].anchor"
+      :id="anker('own-about')"
       :title="t('about.heading')"
       :hint="t('about.hint')"
     >
