@@ -42,6 +42,7 @@ export type NavIconName =
   | 'exchanges'
   | 'fx'
   | 'analysis'
+  | 'repository'
 
 export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
   /* Übersicht — drei aufsteigende Balken. */
@@ -113,6 +114,21 @@ export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
     paths: [
       { circle: { cx: 11, cy: 11, r: 7 } },
       { d: 'M21 21l-4.35-4.35M11 8v3l2 2' },
+    ],
+  },
+
+  /*
+   * Quellcode — der Verweis auf das Repository, etwa in der Statuszeile.
+   * Nach der Rolle benannt, gezeichnet als GitHub-Katze: Dort liegen die
+   * Repos, und das Zeichen erkennt man ohne Beschriftung. Strichfassung aus
+   * Feather Icons (MIT), dieselbe, die die Apps bis dahin selbst einbetteten.
+   */
+  repository: {
+    viewBox: '0 0 24 24',
+    paths: [
+      {
+        d: 'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-1-2.7c3.3-.4 6.7-1.6 6.7-7.3A5.7 5.7 0 0 0 20.2 4a5.3 5.3 0 0 0-.1-4s-1.2-.4-4.1 1.5a13.4 13.4 0 0 0-7 0C6.1-.4 4.9 0 4.9 0a5.3 5.3 0 0 0-.1 4 5.7 5.7 0 0 0-1.5 4c0 5.7 3.4 6.9 6.7 7.3a3.4 3.4 0 0 0-1 2.7V22',
+      },
     ],
   },
 }
