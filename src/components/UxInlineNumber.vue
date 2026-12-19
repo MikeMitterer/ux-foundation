@@ -176,30 +176,15 @@ function onKeydown(event: KeyboardEvent): void {
 
 <template>
   <!--
-    Umschließender Rahmen nur zur Verankerung des Löschkreuzes: Es liegt
-    absolut über der Zelle, damit weder Zeilenhöhe noch Spaltenbreite davon
-    abhängen, ob gerade ein Wert drinsteht.
+    Umschließender Rahmen über die ganze Zelle: Anzeige und Eingabefeld liegen
+    absolut darin, damit weder Zeilenhöhe noch Spaltenbreite davon abhängen,
+    ob gerade bearbeitet wird. Das Löschkreuz hängt am Rahmen um den
+    Platzhalter weiter unten.
   -->
   <div
     class="inline-number"
     :class="{ 'inline-number--clearable': clearable && !editing }"
   >
-    <!--
-      Hält Breite und Höhe der Zelle — in beiden Zuständen dieselbe.
-
-      Ohne ihn schrumpft der Rahmen auf seinen Inhalt, und ein
-      `input[type=number]` bringt eine andere Eigenbreite mit als der Text
-      daneben: Beim Klick in die Zelle sprang die ganze Spalte. `appearance:
-      textfield` behebt das nicht — es nimmt nur die Spinner-Pfeile.
-
-      Anzeige und Eingabefeld liegen deshalb absolut darüber und tragen selbst
-      nichts zur Größe bei.
-    -->
-    <span
-      class="inline-number__sizer tabular-nums"
-      aria-hidden="true"
-    >{{ display }}</span>
-
     <!--
       Kein Kasten um die Eingabe: nur eine Linie unter der Zahl. Der Wert bleibt
       dort stehen, wo er auch im Ruhezustand steht — die Zeile springt nicht.
@@ -231,26 +216,55 @@ function onKeydown(event: KeyboardEvent): void {
       {{ display }}
     </button>
 
-    <!--
-      Links neben der rechtsbündigen Zahl. Blass, bis die Maus über der Zelle
-      steht — sonst stünde in jeder Zeile ein Kreuz und die Tabelle sähe aus
-      wie ein Formular.
 
-      „Links, wo die Zahl nicht hinreicht" stimmte nicht: Der Platzhalter baut
-      genau so breit wie der Text, links bleibt also nichts übrig. Das Kreuz lag
-      damit **auf** der ersten Ziffer. Deshalb macht `--clearable` oben eine
-      Gasse dafür auf.
+    <!--
+      So breit wie die Zahl samt Gasse und rechts angeschlagen — der Anker für
+      das Löschkreuz. Liegt nach Anzeige und Eingabefeld, damit das Kreuz über
+      ihnen liegt; selbst lässt er Klicks durch zur Anzeige darunter, die über
+      die ganze Zelle reicht.
     -->
-    <button
-      v-if="clearable && !editing"
-      type="button"
-      class="inline-number__clear"
-      :title="clearLabel"
-      :aria-label="clearLabel"
-      @click.stop="clear"
-    >
-      &times;
-    </button>
+    <span class="inline-number__frame">
+      <!--
+        Hält Breite und Höhe der Zelle — in beiden Zuständen dieselbe.
+
+        Ohne ihn schrumpft der Rahmen auf seinen Inhalt, und ein
+        `input[type=number]` bringt eine andere Eigenbreite mit als der Text
+        daneben: Beim Klick in die Zelle sprang die ganze Spalte. `appearance:
+        textfield` behebt das nicht — es nimmt nur die Spinner-Pfeile.
+
+        Anzeige und Eingabefeld liegen deshalb absolut darüber und tragen selbst
+        nichts zur Größe bei.
+      -->
+      <span
+        class="inline-number__sizer tabular-nums"
+        aria-hidden="true"
+      >{{ display }}</span>
+
+      <!--
+        Links neben der rechtsbündigen Zahl. Blass, bis die Maus über der Zelle
+        steht — sonst stünde in jeder Zeile ein Kreuz und die Tabelle sähe aus
+        wie ein Formular.
+
+        „Links, wo die Zahl nicht hinreicht" stimmte nicht: Der Platzhalter baut
+        genau so breit wie der Text, links bleibt also nichts übrig. Das Kreuz lag
+        damit **auf** der ersten Ziffer. Deshalb macht `--clearable` oben eine
+        Gasse dafür auf.
+
+        Es hängt am Rahmen um den Platzhalter, nicht an der Zelle: In einer
+        breiten Spalte stand es sonst an der linken Zellkante, 180 px vor der
+        Zahl.
+      -->
+      <button
+        v-if="clearable && !editing"
+        type="button"
+        class="inline-number__clear"
+        :title="clearLabel"
+        :aria-label="clearLabel"
+        @click.stop="clear"
+      >
+        &times;
+      </button>
+    </span>
   </div>
 </template>
 
@@ -298,6 +312,14 @@ function onKeydown(event: KeyboardEvent): void {
   &--clearable &__field,
   &--clearable &__display {
     padding-left: calc(0.375rem + var(--clear-width));
+  }
+
+  &__frame {
+    position: relative;
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    pointer-events: none;
   }
 
   &__sizer {
@@ -360,6 +382,7 @@ function onKeydown(event: KeyboardEvent): void {
 
   &__clear {
     position: absolute;
+    pointer-events: auto;
     top: 50%;
     left: 0;
     width: var(--clear-width);

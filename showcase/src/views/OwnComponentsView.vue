@@ -562,7 +562,10 @@ function setTarget(position: Position, value: number | null): void {
     color: rgb(var(--text-muted));
   }
 
-  &__num {
+  /* `.grid .grid__num`, nicht nur `.grid__num`: Sonst gewinnt `th, td` oben
+     mit `text-align: left`, und Köpfe und Summe stehen links über rechtsbündigen
+     Zahlen. */
+  & &__num {
     text-align: right;
     font-variant-numeric: tabular-nums;
 
