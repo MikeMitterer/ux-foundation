@@ -43,6 +43,10 @@ import TypographyView from "@/views/TypographyView.vue";
 import { AREAS, useSections } from "@/composables/useSections";
 import { useTheme } from "@/composables/useTheme";
 import { REPOSITORY_URL } from "@/repository";
+import { useDemoBackend } from "@/composables/useDemoBackend";
+
+/** Das nachgestellte Backend — die Statuszeile zeigt seinen echten Zustand. */
+const demoBackend = useDemoBackend();
 
 const { t, locale } = useI18n();
 
@@ -183,9 +187,10 @@ watch(locale, async () => {
             :data-age="t('status.quotes')"
             :version="t('status.version')"
             backend-host="stockinfo.int.mikemitterer.at"
-            backend-state="online"
-            backend-version="0.5.0"
-            :backend-state-label="t('status.online')"
+            :backend-state="demoBackend.health.state.value"
+            :backend-version="demoBackend.health.version.value"
+            :backend-state-label="t(`backend.state_${demoBackend.health.state.value}`)"
+            @backend-click="demoBackend.health.checkNow()"
           />
         </template>
       </UxAppShell>

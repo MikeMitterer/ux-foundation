@@ -114,7 +114,7 @@ import { UxLineChart, UxRangeSelector } from '@mmit/ux-foundation/charts'
 | `src/icons/` | Navigation icons |
 | `src/components/` | App shell, bars, navigation, settings frame, about page, theme and language pickers, progress bar, refresh button, and display helpers |
 | `src/charts/` | Line chart and range selector on chart.js, exported from `@mmit/ux-foundation/charts` |
-| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, and a minimum display duration for loading states |
+| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, a minimum display duration for loading states, and a backend reachability check |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript
 exports. Stylesheets are available through the paths shown above.

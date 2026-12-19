@@ -24,7 +24,7 @@
  */
 
 import { h, onMounted, onUnmounted, watch, type Ref, type VNodeChild } from 'vue'
-import type { NotificationApi, NotificationReactive } from 'naive-ui'
+import { NButton, type NotificationApi, type NotificationReactive } from 'naive-ui'
 
 /**
  * Die Farbe des Balkens je Art — dieselbe Bedeutung wie das Symbol daneben.
@@ -73,6 +73,17 @@ export interface StateNotificationOptions {
    *                  Wird **einmal** beim Anlegen aufgerufen, nicht je Sekunde.
    */
   countdownLabel: (remaining: number) => string
+  /**
+   * Ein Knopf im Toast, etwa „Erneut prüfen“. Die Beschriftung als Funktion,
+   * damit sie einem Sprachwechsel folgt. Der Toast bleibt nach dem Klick
+   * stehen — er geht erst, wenn die Ursache weg ist.
+   */
+  action?: StateNotificationAction
+}
+
+export interface StateNotificationAction {
+  label: () => string
+  onClick: () => void
 }
 
 /**
@@ -147,6 +158,13 @@ export function useStateNotification(
       })
   }
 
+  /** Der Knopf im Toast, falls die App einen will — als Textknopf in der Akzentfarbe. */
+  function actionButton(): (() => VNodeChild) | undefined {
+    const action = options.action
+    if (!action) return undefined
+    return () => h(NButton, { text: true, type: 'primary', onClick: action.onClick }, () => action.label())
+  }
+
   /*
    * Erst nach dem Aufbau der Komponente beobachten.
    *
@@ -192,6 +210,7 @@ export function useStateNotification(
            * sichtbar erst ab der zweiten, die sich dann über die erste legt.
            */
           meta: progressBar(Math.round(options.seconds.value)),
+          action: actionButton(),
           // Kein `duration`: Das Ausblenden hängt am Balken, und der lässt
           // sich in den Einstellungen abschalten.
           closable: true,
