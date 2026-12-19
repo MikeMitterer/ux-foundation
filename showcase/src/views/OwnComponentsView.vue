@@ -14,6 +14,7 @@ import {
   UxCaret,
   UxInfoHint,
   UxInlineNumber,
+  UxLanguagePicker,
   UxNavItem,
   UxSettingsTabs,
   UxStatusBar,
@@ -26,6 +27,8 @@ import AboutDemo from '@/components/AboutDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
+import { useLocale } from '@/composables/useLocale'
+import { LOCALE_IDS } from '@/i18n'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
 
@@ -46,10 +49,23 @@ const BLOECKE = [
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
   { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
   { anchor: 'own-about', label: 'UxAboutPanel' },
+  { anchor: 'own-language', label: 'UxLanguagePicker' },
 ] as const satisfies readonly IndexItem[]
 
 /** Jeder Block nennt seinen Anker beim Namen — siehe `anchorsOf`. */
 const anker = anchorsOf(BLOECKE)
+
+const { current: locale, setLocale } = useLocale()
+
+/*
+ * Jede Sprache unter ihrem eigenen Namen („Deutsch“, „English“), aus
+ * `Intl.DisplayNames` — eine Namensliste im Katalog wäre eine zweite Quelle
+ * neben `LOCALE_IDS`.
+ */
+const languages = LOCALE_IDS.map((id) => {
+  const name = new Intl.DisplayNames([id], { type: 'language' }).of(id) ?? id
+  return { value: id, label: name.charAt(0).toLocaleUpperCase(id) + name.slice(1) }
+})
 
 /** Ein Menüpunkt, der sich anklicken lässt — sonst sieht man den Wechsel nicht. */
 const navPunkte: { name: NavIconName; key: string }[] = [
@@ -446,6 +462,20 @@ function setTarget(position: Position, value: number | null): void {
       :hint="t('about.hint')"
     >
       <AboutDemo />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="anker('own-language')"
+      :title="t('own.languageHeading')"
+      :hint="t('own.languageHint')"
+    >
+      <!-- Echt verdrahtet: Die Wahl hier schaltet das ganze Schaufenster um. -->
+      <UxLanguagePicker
+        :model-value="locale"
+        :languages="languages"
+        :group-label="t('locale.switchLabel')"
+        @update:model-value="setLocale"
+      />
     </ShowcaseBlock>
   </ShowcaseSection>
 </template>

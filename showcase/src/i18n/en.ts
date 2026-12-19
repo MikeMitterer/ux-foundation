@@ -246,6 +246,9 @@ export const en: MessageSchema = {
     progressOpen: 'Start fetch without progress',
     progressStop: 'Stop fetch',
     progressMinimum: 'Minimum duration',
+    languageHeading: 'Language picker',
+    languageHint:
+      'UxLanguagePicker — the languages as a group, the active one highlighted and marked as selected for screen readers. Wired for real: a click switches the whole showcase, like the switcher in the topbar. Each language appears under its own name.',
   },
 
   patterns: {
