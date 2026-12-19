@@ -14,7 +14,7 @@
  * Ob der letzte Reiter („Über") abgesetzt steht, ist eine Gestaltungsregel und
  * steht im Skill `ux-conventions`; hier liegt nur die Mechanik dafür.
  */
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { NSelect, NTabPane, NTabs } from 'naive-ui'
 
 export interface SettingsTabItem<T extends string = string> {
@@ -63,6 +63,34 @@ watch(labels, async () => {
  * daneben trifft. Über Naives eigenen Weg, nicht über CSS an der Komponente.
  */
 const selectOverrides = { peers: { InternalSelection: { heightLarge: '44px' } } }
+
+/*
+ * Der Name der Auswahlliste gehört an das Element, das den Fokus bekommt.
+ *
+ * Ein `aria-label` an `NSelect` landet auf dessen Wurzel — einem `div` ohne
+ * Rolle und ohne `tabindex`. Fokussiert wird ein inneres Element, das weder
+ * Namen noch Rolle hat; ein Screenreader läse beim Fokus nur den gewählten
+ * Wert. Naive bietet für dieses Element keine Prop, deshalb setzt die
+ * Komponente Rolle, Namen und Aufklappzustand nach dem Einhängen selbst.
+ * Gesucht wird über `tabindex`, nicht über Naives Klassennamen; ändert Naive
+ * den Aufbau, schlägt der Test dazu an.
+ */
+const selectBox = ref<HTMLElement | null>(null)
+const selectOpen = ref(false)
+
+function nameFocusTarget(): void {
+  const target = selectBox.value?.querySelector<HTMLElement>('[tabindex="0"]')
+  if (!target) return
+  target.setAttribute('role', 'combobox')
+  target.setAttribute('aria-label', props.selectLabel)
+  target.setAttribute('aria-expanded', String(selectOpen.value))
+}
+
+onMounted(nameFocusTarget)
+watch([() => props.selectLabel, selectOpen, tab], async () => {
+  await nextTick()
+  nameFocusTarget()
+})
 </script>
 
 <template>
@@ -70,13 +98,16 @@ const selectOverrides = { peers: { InternalSelection: { heightLarge: '44px' } } 
     class="ux-settings-tabs"
     :class="{ 'ux-settings-tabs--separate-last': separateLast }"
   >
-    <div class="ux-settings-tabs__select">
+    <div
+      ref="selectBox"
+      class="ux-settings-tabs__select"
+    >
       <NSelect
         v-model:value="tab"
         size="large"
         :options="options"
-        :aria-label="selectLabel"
         :theme-overrides="selectOverrides"
+        @update:show="selectOpen = $event"
       />
     </div>
     <NTabs

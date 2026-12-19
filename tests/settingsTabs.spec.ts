@@ -63,7 +63,7 @@ describe('UxSettingsTabs', () => {
     expect(wrapper.emitted('update:tab')).toEqual([['about'], ['language']])
   })
 
-  it('beschriftet die Auswahlliste für Hilfstechnik und bietet jeden Reiter an', () => {
+  it('bietet in der Auswahlliste jeden Reiter an', () => {
     const select = mountTabs().findComponent(NSelect)
 
     expect(select.props('options')).toEqual([
@@ -71,7 +71,23 @@ describe('UxSettingsTabs', () => {
       { value: 'language', label: 'Sprache' },
       { value: 'about', label: 'Über' },
     ])
-    expect(select.attributes('aria-label')).toBe('Bereich der Einstellungen')
+  })
+
+  it('nennt die Auswahlliste dort, wo der Fokus landet', async () => {
+    // Am Wurzelelement von Naive hört ein Screenreader den Namen nicht: Es ist
+    // nicht fokussierbar und hat keine Rolle. Belegt wird deshalb das Element,
+    // das die Tastatur tatsächlich erreicht.
+    const wrapper = mountTabs()
+    await nextTick()
+    const fokus = wrapper.get('.ux-settings-tabs__select [tabindex="0"]')
+
+    expect(fokus.attributes('role')).toBe('combobox')
+    expect(fokus.attributes('aria-label')).toBe('Bereich der Einstellungen')
+    expect(fokus.attributes('aria-expanded')).toBe('false')
+
+    await wrapper.findComponent(NSelect).vm.$emit('update:show', true)
+    await nextTick()
+    expect(fokus.attributes('aria-expanded')).toBe('true')
   })
 
   it('misst den Reiterbalken nach einem Sprachwechsel nach', async () => {
