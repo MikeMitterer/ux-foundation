@@ -19,6 +19,7 @@ import {
   type NavIconName,
   type SettingsTabItem,
 } from '@ux/index'
+import ChartDemo from '@/components/ChartDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
@@ -37,6 +38,7 @@ const BLOECKE = [
   { anchor: 'own-caret', label: 'UxCaret' },
   { anchor: 'own-settings', label: 'UxSettingsTabs' },
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
+  { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
 ] as const satisfies readonly IndexItem[]
 
 /** Ein Menüpunkt, der sich anklicken lässt — sonst sieht man den Wechsel nicht. */
@@ -330,6 +332,14 @@ function setTarget(position: Position, value: number | null): void {
         fehlende Angaben samt Trennpunkt wegfallen.
       -->
       <UxStatusBar :app-name="t('app.title')" />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="BLOECKE[6].anchor"
+      :title="t('charts.heading')"
+      :hint="t('charts.hint')"
+    >
+      <ChartDemo />
     </ShowcaseBlock>
   </ShowcaseSection>
 </template>

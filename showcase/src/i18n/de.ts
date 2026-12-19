@@ -300,6 +300,24 @@ export const de = {
     repository: 'Quellcode auf GitHub',
   },
 
+  charts: {
+    heading: 'Diagramme',
+    hint: 'UxLineChart und UxRangeSelector aus dem eigenen Einstieg „charts“ des Pakets — chart.js ist dort eine optionale Peer-Dependency, der Haupteinstieg lädt es nie. Oben ein Kursverlauf: links Beträge, rechts dieselbe Spanne als Veränderung seit Beginn. Unten drei Linien mit verschiedenem Gewicht: gemessen kräftig, Rückblick blass, Vergleichsindex gestrichelt. Theme wechseln: Die Farben gehen mit.',
+    rangeLabel: 'Zeitraum',
+    range1m: '1 M',
+    range3m: '3 M',
+    range1y: '1 J',
+    rangemax: 'Max',
+    price: 'Kurs',
+    priceAria: 'Kursverlauf des Beispielpapiers',
+    sinceStart: 'seit Beginn',
+    measured: 'Gemessen',
+    backtest: 'Rückblick',
+    reference: 'Vergleichsindex',
+    onlyMeasured: 'Nur gemessen',
+    valueAria: 'Wertverlauf des Beispieldepots mit Rückblick und Vergleichsindex',
+  },
+
   common: {
     token: 'Token',
     valueLabel: 'Wert',
