@@ -72,7 +72,7 @@ optimizeDeps: { exclude: ['@mmit/ux-foundation'] },
 | `src/styles/_shared.scss` | SCSS functions and mixins; emits no CSS on its own |
 | `src/theme/` | Theme IDs and token-based Naive UI overrides |
 | `src/icons/` | Navigation icons |
-| `src/components/` | App shell, bars, navigation, theme picker, and display helpers |
+| `src/components/` | App shell, bars, navigation, settings frame, theme picker, and display helpers |
 | `src/composables/` | Breakpoints, locale detection, storage, notifications, and relative time |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript
