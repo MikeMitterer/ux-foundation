@@ -69,8 +69,15 @@ export type { BackendState } from './components/UxStatusBar.vue'
 
 export {
   useStateNotification,
+  type StateNotificationAction,
   type StateNotificationOptions,
 } from './composables/useStateNotification'
+export {
+  useBackendHealth,
+  type BackendHealth,
+  type BackendHealthOptions,
+  type BackendHealthResult,
+} from './composables/useBackendHealth'
 export { useNotifier, type Notifier, type NotifyOptions } from './composables/useNotifier'
 export { minutesSince, useMinutesSince } from './composables/useRelativeTime'
 export { MIN_VISIBLE_MS, useMinimumDuration } from './composables/useMinimumDuration'

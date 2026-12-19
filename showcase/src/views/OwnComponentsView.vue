@@ -24,6 +24,7 @@ import {
   type SettingsTabItem,
 } from '@ux/index'
 import AboutDemo from '@/components/AboutDemo.vue'
+import BackendDemo from '@/components/BackendDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
 import ConfirmDemo from '@/components/ConfirmDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
@@ -52,6 +53,7 @@ const BLOECKE = [
   { anchor: 'own-about', label: 'UxAboutPanel' },
   { anchor: 'own-language', label: 'UxLanguagePicker' },
   { anchor: 'own-confirm', label: 'UxConfirmDialog' },
+  { anchor: 'own-backend', label: 'useBackendHealth' },
 ] as const satisfies readonly IndexItem[]
 
 /** Jeder Block nennt seinen Anker beim Namen — siehe `anchorsOf`. */
@@ -486,6 +488,14 @@ function setTarget(position: Position, value: number | null): void {
       :hint="t('confirm.hint')"
     >
       <ConfirmDemo />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="anker('own-backend')"
+      :title="t('backend.heading')"
+      :hint="t('backend.hint')"
+    >
+      <BackendDemo />
     </ShowcaseBlock>
   </ShowcaseSection>
 </template>

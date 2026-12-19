@@ -344,6 +344,24 @@ export const de = {
     website: 'Zum Repository',
   },
 
+  backend: {
+    heading: 'Erreichbarkeit',
+    hint: 'useBackendHealth — fragt ein Backend im Takt, bricht eine hängende Prüfung nach dem Timeout ab, ruht bei verborgenem Tab und wird nach Fehlschlägen seltener. Schalter aus: Die Statuszeile unten wird rot, und genau ein stehender Toast mit „Erneut prüfen“ erscheint. Schalter an: Beim nächsten Prüfen geht der Toast von selbst, und der Zähler zeigt die gemeldete Rückkehr.',
+    reachable: 'Backend erreichbar',
+    checkNow: 'Jetzt prüfen',
+    stateLabel: 'Zustand',
+    versionLabel: 'Version',
+    reloadsLabel: 'Neu geladen nach Rückkehr',
+    state_unknown: 'unbekannt',
+    state_checking: 'wird geprüft',
+    state_online: 'erreichbar',
+    state_offline: 'nicht erreichbar',
+    downTitle: 'Backend nicht erreichbar',
+    downText: 'Die Daten sind womöglich veraltet. Sobald das Backend wieder antwortet, verschwindet diese Meldung.',
+    retry: 'Erneut prüfen',
+    closesIn: 'schließt in {n} s',
+  },
+
   charts: {
     heading: 'Diagramme',
     hint: 'UxLineChart und UxRangeSelector aus dem eigenen Einstieg „charts“ des Pakets — chart.js ist dort eine optionale Peer-Dependency, der Haupteinstieg lädt es nie. Oben ein Kursverlauf: links Beträge, rechts dieselbe Spanne als Veränderung seit Beginn. Unten drei Linien mit verschiedenem Gewicht: gemessen kräftig, Rückblick blass, Vergleichsindex gestrichelt. Theme wechseln: Die Farben gehen mit.',

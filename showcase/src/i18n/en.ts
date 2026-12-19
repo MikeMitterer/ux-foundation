@@ -329,6 +329,24 @@ export const en: MessageSchema = {
     website: 'To the repository',
   },
 
+  backend: {
+    heading: 'Reachability',
+    hint: 'useBackendHealth — polls a backend, aborts a hanging check after the timeout, rests while the tab is hidden, and backs off after failures. Switch off: the status bar below turns red and exactly one sticky toast with “Check again” appears. Switch on: at the next check the toast goes by itself, and the counter shows the reported recovery.',
+    reachable: 'Backend reachable',
+    checkNow: 'Check now',
+    stateLabel: 'State',
+    versionLabel: 'Version',
+    reloadsLabel: 'Reloaded after recovery',
+    state_unknown: 'unknown',
+    state_checking: 'checking',
+    state_online: 'reachable',
+    state_offline: 'unreachable',
+    downTitle: 'Backend unreachable',
+    downText: 'The data may be out of date. As soon as the backend responds again, this message disappears.',
+    retry: 'Check again',
+    closesIn: 'closes in {n} s',
+  },
+
   charts: {
     heading: 'Charts',
     hint: 'UxLineChart and UxRangeSelector from the package’s separate “charts” entry — chart.js is an optional peer dependency there, and the main entry never loads it. At the top a price history: amounts on the left, the same span on the right as change since the start. Below, three lines with different weights: measured bold, backtest faint, reference index dashed. Switch the theme: the colours follow.',

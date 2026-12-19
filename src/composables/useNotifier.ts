@@ -13,7 +13,7 @@
 import { useNotification } from 'naive-ui'
 import type { Ref } from 'vue'
 
-import { useStateNotification } from './useStateNotification'
+import { useStateNotification, type StateNotificationAction } from './useStateNotification'
 
 export interface NotifyOptions {
   /**
@@ -27,6 +27,8 @@ export interface NotifyOptions {
   title: string | (() => string)
   content: () => string
   type: 'error' | 'warning' | 'info'
+  /** Ein Knopf im Toast, etwa „Erneut prüfen“; der Toast bleibt danach stehen. */
+  action?: StateNotificationAction
 }
 
 export interface Notifier {
