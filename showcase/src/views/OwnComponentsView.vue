@@ -23,6 +23,7 @@ import {
   type NavIconName,
   type SettingsTabItem,
 } from '@ux/index'
+import AboutDemo from '@/components/AboutDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
@@ -47,6 +48,7 @@ const BLOECKE = [
   { anchor: 'own-progress', label: 'UxTopProgress' },
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
   { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
+  { anchor: 'own-about', label: 'UxAboutPanel' },
   { anchor: 'own-language', label: 'UxLanguagePicker' },
 ] as const satisfies readonly IndexItem[]
 
@@ -452,6 +454,14 @@ function setTarget(position: Position, value: number | null): void {
       :hint="t('charts.hint')"
     >
       <ChartDemo />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="anker('own-about')"
+      :title="t('about.heading')"
+      :hint="t('about.hint')"
+    >
+      <AboutDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock

@@ -312,6 +312,21 @@ export const de = {
     repository: 'Quellcode auf GitHub',
   },
 
+  about: {
+    heading: 'Seite „Über“',
+    hint: 'UxAboutPanel — links Text und Verweise, rechts der Anbieter mit Logo, Anschrift und Website. Ab 768 px zweispaltig, darunter untereinander. Der Schalter nimmt den Anbieter weg: Dann fällt die rechte Spalte samt Linie weg. Theme wechseln: Das Logo hat eine helle und eine dunkle Fassung.',
+    withProvider: 'Mit Anbieter',
+    title: 'Über diese App',
+    intro: 'Ein Beispieltext, wie ihn eine App hier einsetzt: wozu sie da ist und was sie nicht tut.',
+    data: 'Die Verweise darunter führen auf echte Dateien dieses Repos; die Anschrift ist erfunden.',
+    license: 'Lizenz (MIT)',
+    readme: 'README',
+    providerName: 'Beispiel GmbH',
+    providerStreet: 'Musterstraße 1',
+    providerCity: '1010 Wien, Österreich',
+    website: 'Zum Repository',
+  },
+
   charts: {
     heading: 'Diagramme',
     hint: 'UxLineChart und UxRangeSelector aus dem eigenen Einstieg „charts“ des Pakets — chart.js ist dort eine optionale Peer-Dependency, der Haupteinstieg lädt es nie. Oben ein Kursverlauf: links Beträge, rechts dieselbe Spanne als Veränderung seit Beginn. Unten drei Linien mit verschiedenem Gewicht: gemessen kräftig, Rückblick blass, Vergleichsindex gestrichelt. Theme wechseln: Die Farben gehen mit.',
