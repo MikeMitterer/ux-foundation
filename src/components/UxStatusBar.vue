@@ -7,6 +7,8 @@
  */
 import { computed } from 'vue'
 
+import UxIcon from '../icons/UxIcon.vue'
+
 /** Zustand der Gegenstelle. Farbe allein trägt die Aussage nicht. */
 export type BackendState = 'unknown' | 'checking' | 'online' | 'offline'
 
@@ -19,6 +21,19 @@ const props = withDefaults(
     /** Herkunft, in der Akzentfarbe verlinkt. */
     originName?: string
     originHref?: string
+    /** Adresse der Seite „Über" in der App; ohne sie kein Verweis. */
+    aboutHref?: string
+    /** Beschriftung des Verweises, bereits übersetzt. */
+    aboutLabel?: string
+    /** Adresse des Quellcodes; ohne sie kein Verweis. */
+    repositoryHref?: string
+    /** Name des Verweises für Hilfstechnik — sichtbar ist nur das Symbol. */
+    repositoryLabel?: string
+    /**
+     * „Über" und Quellcode unterhalb `sm` ausblenden, damit die Zeile auf dem
+     * Telefon einzeilig bleibt. Ob das sein soll, entscheidet die App.
+     */
+    compactLinks?: boolean
     /** Der aktive Kontext samt Größe („Beispiel-Depot, 6 Positionen"). */
     context?: string
     /** Alter der Daten, fertig formuliert („Kurse vor 4 Std"). */
@@ -38,6 +53,11 @@ const props = withDefaults(
     poweredByLabel: '',
     originName: '',
     originHref: '',
+    aboutHref: '',
+    aboutLabel: '',
+    repositoryHref: '',
+    repositoryLabel: '',
+    compactLinks: false,
     context: '',
     dataAge: '',
     failures: '',
@@ -55,6 +75,10 @@ const emit = defineEmits<{
 }>()
 
 /** Trennpunkte nur zwischen tatsächlich vorhandenen Angaben. */
+const hasAbout = computed(() => props.aboutHref.length > 0 && props.aboutLabel.length > 0)
+const hasRepository = computed(
+  () => props.repositoryHref.length > 0 && props.repositoryLabel.length > 0,
+)
 const hasContext = computed(() => props.context.length > 0)
 const hasDataAge = computed(() => props.dataAge.length > 0)
 /**
@@ -100,9 +124,48 @@ const hasBackend = computed(
           Verschwindet ein Element, muss auch sein Trennzeichen verschwinden.
           Sonst steht ein verwaister Mittelpunkt am Zeilenanfang.
         -->
+        <template v-if="hasAbout">
+          <span
+            class="ux-statusbar__sep"
+            aria-hidden="true"
+            :class="{ 'ux-statusbar__compact': compactLinks }"
+          >·</span>
+          <a
+            class="ux-statusbar__link"
+            :class="{ 'ux-statusbar__compact': compactLinks }"
+            :href="aboutHref"
+          >{{ aboutLabel }}</a>
+        </template>
+
+        <!--
+          Nur das Symbol ist sichtbar; Name und Tooltip kommen aus dem Label.
+          Ein Symbol ohne zugänglichen Namen wäre ein Verweis ohne Namen.
+        -->
+        <template v-if="hasRepository">
+          <span
+            class="ux-statusbar__sep"
+            aria-hidden="true"
+            :class="{ 'ux-statusbar__compact': compactLinks }"
+          >·</span>
+          <a
+            class="ux-statusbar__link ux-statusbar__repository"
+            :class="{ 'ux-statusbar__compact': compactLinks }"
+            :href="repositoryHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="repositoryLabel"
+            :title="repositoryLabel"
+          >
+            <UxIcon
+              name="repository"
+              :size="16"
+            />
+          </a>
+        </template>
         <span
           v-if="hasContext"
           class="ux-statusbar__sep"
+          aria-hidden="true"
         >·</span>
         <span
           v-if="hasContext"
@@ -112,6 +175,7 @@ const hasBackend = computed(
         <span
           v-if="hasDataAge"
           class="ux-statusbar__sep"
+          aria-hidden="true"
         >·</span>
         <span v-if="hasDataAge">{{ dataAge }}</span>
 
@@ -226,6 +290,27 @@ const hasBackend = computed(
 
     &:hover {
       text-decoration: underline;
+    }
+  }
+
+  /* Verweise der Leiste — derselbe Akzent wie die Herkunft. */
+  &__link {
+    color: rgb(var(--text-bar-accent));
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__repository {
+    display: inline-flex;
+  }
+
+  /* Nur wenn die App es will: Auf dem Telefon bleibt die Zeile einzeilig. */
+  &__compact {
+    @include below(sm) {
+      display: none;
     }
   }
 

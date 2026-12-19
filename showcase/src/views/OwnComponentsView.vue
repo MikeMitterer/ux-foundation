@@ -16,6 +16,7 @@ import {
   UxInlineNumber,
   UxNavItem,
   UxSettingsTabs,
+  UxStatusBar,
   UxTopProgress,
   useMinimumDuration,
   type NavIconName,
@@ -405,7 +406,14 @@ function setTarget(position: Position, value: number | null): void {
       <ul class="notes">
         <li>{{ t('own.topbarNote') }}</li>
         <li>{{ t('own.statusbarNote') }}</li>
+        <li>{{ t('own.statusbarBareNote') }}</li>
       </ul>
+      <!--
+        Keine Attrappe der Leiste unten, sondern ihr Gegenstück: dieselbe
+        Komponente nur mit dem Pflichtwert. Erst der Vergleich zeigt, dass
+        fehlende Angaben samt Trennpunkt wegfallen.
+      -->
+      <UxStatusBar :app-name="t('app.title')" />
     </ShowcaseBlock>
   </ShowcaseSection>
 </template>

@@ -56,3 +56,65 @@ describe('UxStatusBar', () => {
     expect(wrapper.emitted('backend-click')).toHaveLength(1)
   })
 })
+
+/*
+ * „Über" und der Quellcode standen in zwei Apps als nachgebauter linker Teil
+ * der Leiste — samt kopiertem Symbol. Dabei blieben `context` und `dataAge`
+ * ungenutzt, weil die Verweise davor stehen mussten.
+ */
+describe('UxStatusBar — Über und Quellcode', () => {
+  const LINKS = {
+    aboutHref: '#/settings?tab=about',
+    aboutLabel: 'Über',
+    repositoryHref: 'https://github.com/example/app',
+    repositoryLabel: 'Quellcode auf GitHub',
+  }
+
+  it('lässt fehlende Verweise samt Trennpunkt weg', () => {
+    const ohne = mount(UxStatusBar, { props: { appName: 'Test' } })
+    const nurUeber = mount(UxStatusBar, {
+      props: { appName: 'Test', aboutHref: LINKS.aboutHref, aboutLabel: LINKS.aboutLabel },
+    })
+
+    expect(ohne.findAll('.ux-statusbar__sep')).toHaveLength(0)
+    expect(ohne.findAll('a')).toHaveLength(0)
+    expect(nurUeber.findAll('.ux-statusbar__sep')).toHaveLength(1)
+    expect(nurUeber.get('a').attributes('href')).toBe(LINKS.aboutHref)
+  })
+
+  it('öffnet den Quellcode in neuem Tab und nennt ihn für Hilfstechnik', () => {
+    const wrapper = mount(UxStatusBar, { props: { appName: 'Test', ...LINKS } })
+    const repo = wrapper.get(`a[href="${LINKS.repositoryHref}"]`)
+
+    expect(repo.attributes('target')).toBe('_blank')
+    expect(repo.attributes('rel')).toBe('noopener noreferrer')
+    expect(repo.attributes('aria-label')).toBe(LINKS.repositoryLabel)
+    expect(repo.find('svg').exists()).toBe(true)
+  })
+
+  it('stellt Über und Quellcode vor Kontext und Datenalter', () => {
+    const wrapper = mount(UxStatusBar, {
+      props: { appName: 'Test', ...LINKS, context: 'Depot A', dataAge: 'Kurse vor 4 Min' },
+    })
+    const text = wrapper.text()
+
+    expect(text.indexOf('Über')).toBeLessThan(text.indexOf('Depot A'))
+    const left = wrapper.get('.ux-statusbar__left').element
+    const repo = left.querySelector('.ux-statusbar__repository') as Element
+    const context = left.querySelector('.ux-statusbar__strong') as Element
+    // DOCUMENT_POSITION_FOLLOWING: der Kontext steht nach dem Quellcode-Verweis.
+    expect(repo.compareDocumentPosition(context) & 4).toBe(4)
+    expect(text).toContain('Kurse vor 4 Min')
+  })
+
+  it('verbirgt die Trennpunkte vor Hilfstechnik', () => {
+    // Ein Screenreader läse sonst zwischen jeder Angabe „Punkt" vor.
+    const wrapper = mount(UxStatusBar, {
+      props: { appName: 'Test', ...LINKS, context: 'Depot A', dataAge: 'Kurse vor 4 Min' },
+    })
+    const trenner = wrapper.findAll('.ux-statusbar__sep')
+
+    expect(trenner).toHaveLength(4)
+    for (const sep of trenner) expect(sep.attributes('aria-hidden')).toBe('true')
+  })
+})

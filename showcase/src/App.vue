@@ -42,6 +42,12 @@ import TokensView from "@/views/TokensView.vue";
 import TypographyView from "@/views/TypographyView.vue";
 import { AREAS, useSections } from "@/composables/useSections";
 import { useTheme } from "@/composables/useTheme";
+import packageJson from "../../package.json";
+
+/** Adresse des Repos aus der package.json — dort steht sie ohnehin. */
+const REPOSITORY_URL = packageJson.repository.url
+  .replace(/^git\+/, "")
+  .replace(/\.git$/, "");
 
 const { t, locale } = useI18n();
 
@@ -174,6 +180,10 @@ watch(locale, async () => {
             :powered-by-label="t('status.poweredBy')"
             origin-name="MangoLila"
             origin-href="https://www.mangolila.at/"
+            about-href="#/own"
+            :about-label="t('status.about')"
+            :repository-href="REPOSITORY_URL"
+            :repository-label="t('status.repository')"
             :context="t('status.context')"
             :data-age="t('status.quotes')"
             :version="t('status.version')"
