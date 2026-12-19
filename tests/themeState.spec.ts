@@ -1,0 +1,208 @@
+/**
+ * Theme-Zustand und Naive-Overrides.
+ *
+ * Belegt wird, was ein Mensch bemerkt: welche Palette beim ersten Start
+ * erscheint, dass eine gespeicherte Wahl bleibt, dass eine verschwundene
+ * Palette nicht zu einer farblosen App führt — und dass Naive UI schon im
+ * ersten Bild die Farben der Palette trägt statt seiner eigenen.
+ */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+
+import {
+  buildNaiveOverrides,
+  DEFAULT_DARK_THEME,
+  DEFAULT_LIGHT_THEME,
+  THEME_IDS,
+  THEMES,
+  useNaiveThemeOverrides,
+  useThemeState,
+  type ThemeId,
+} from '@ux/index'
+
+/** Jeder Test bekommt einen eigenen Schlüssel — der Zustand ist je Schlüssel geteilt. */
+let counter = 0
+function freshKey(): string {
+  counter += 1
+  return `test.theme.${counter}`
+}
+
+/** Simuliert die Systemeinstellung; `undefined` heißt: kein `matchMedia`. */
+function systemPrefers(scheme: 'dark' | 'light' | undefined): void {
+  if (scheme === undefined) {
+    vi.stubGlobal('matchMedia', undefined)
+    return
+  }
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === `(prefers-color-scheme: ${scheme})`,
+  }))
+}
+
+/** Eine helle und eine dunkle Palette, die nicht die Vorgaben sind. */
+const otherDark = THEME_IDS.find((id) => THEMES[id].isDark && id !== DEFAULT_DARK_THEME) as ThemeId
+const otherLight = THEME_IDS.find(
+  (id) => !THEMES[id].isDark && id !== DEFAULT_LIGHT_THEME,
+) as ThemeId
+
+/** Ein leerer Speicher je Test; happy-dom bringt hier keinen brauchbaren mit. */
+function fakeStorage(): Storage {
+  const values = new Map<string, string>()
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => void values.set(key, value),
+    removeItem: (key) => void values.delete(key),
+    clear: () => values.clear(),
+    key: (index) => [...values.keys()][index] ?? null,
+    get length() {
+      return values.size
+    },
+  } as Storage
+}
+
+beforeEach(() => {
+  Object.defineProperty(window, 'localStorage', { value: fakeStorage(), configurable: true })
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  delete document.documentElement.dataset.theme
+  document.documentElement.style.colorScheme = ''
+})
+
+describe('useThemeState — erster Start', () => {
+  it('folgt ohne eigene Wahl dem System: hell → helle, dunkel → dunkle Vorgabe', () => {
+    systemPrefers('light')
+    const light = useThemeState({ storageKey: freshKey() })
+    light.init()
+    expect(light.current.value).toBe(DEFAULT_LIGHT_THEME)
+    expect(document.documentElement.dataset.theme).toBe(DEFAULT_LIGHT_THEME)
+    expect(document.documentElement.style.colorScheme).toBe('light')
+
+    systemPrefers('dark')
+    const dark = useThemeState({ storageKey: freshKey() })
+    dark.init()
+    expect(dark.current.value).toBe(DEFAULT_DARK_THEME)
+    expect(document.documentElement.style.colorScheme).toBe('dark')
+  })
+
+  it('nimmt ohne matchMedia die dunkle Vorgabe', () => {
+    systemPrefers(undefined)
+    const state = useThemeState({ storageKey: freshKey() })
+    state.init()
+    expect(state.current.value).toBe(DEFAULT_DARK_THEME)
+  })
+
+  it('schreibt beim Start nichts — wer nie gewählt hat, folgt weiter dem System', () => {
+    systemPrefers('light')
+    const key = freshKey()
+    useThemeState({ storageKey: key }).init()
+    expect(localStorage.getItem(key)).toBeNull()
+  })
+})
+
+describe('useThemeState — gespeicherte Wahl', () => {
+  it('übernimmt eine gespeicherte Palette beim Start', () => {
+    systemPrefers('light')
+    const key = freshKey()
+    localStorage.setItem(key, otherDark)
+    const state = useThemeState({ storageKey: key })
+    state.init()
+    expect(state.current.value).toBe(otherDark)
+    expect(document.documentElement.dataset.theme).toBe(otherDark)
+  })
+
+  it('fällt bei einer verschwundenen Palette auf die Systemvorgabe', () => {
+    systemPrefers('dark')
+    const key = freshKey()
+    localStorage.setItem(key, 'sunset')
+    const state = useThemeState({ storageKey: key })
+    state.init()
+    expect(state.current.value).toBe(DEFAULT_DARK_THEME)
+    expect(document.documentElement.dataset.theme).toBe(DEFAULT_DARK_THEME)
+  })
+
+  it('übersetzt Altwerte, die die App nennt — und nur diese', () => {
+    systemPrefers('dark')
+    const legacy = { light: DEFAULT_LIGHT_THEME }
+
+    const known = freshKey()
+    localStorage.setItem(known, 'light')
+    const translated = useThemeState({ storageKey: known, legacy })
+    translated.init()
+    expect(translated.current.value).toBe(DEFAULT_LIGHT_THEME)
+
+    // Ein Name aus dem Prototyp ist kein Altwert.
+    const proto = freshKey()
+    localStorage.setItem(proto, 'constructor')
+    const fallback = useThemeState({ storageKey: proto, legacy })
+    fallback.init()
+    expect(fallback.current.value).toBe(DEFAULT_DARK_THEME)
+  })
+
+  it('setTheme setzt, merkt und gilt für alle Aufrufer desselben Schlüssels', () => {
+    systemPrefers('dark')
+    const key = freshKey()
+    const header = useThemeState({ storageKey: key })
+    const settings = useThemeState({ storageKey: key })
+    header.init()
+
+    settings.setTheme(otherLight)
+
+    expect(header.current.value).toBe(otherLight)
+    expect(header.isDark.value).toBe(false)
+    expect(document.documentElement.dataset.theme).toBe(otherLight)
+    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(localStorage.getItem(key)).toBe(otherLight)
+  })
+})
+
+describe('useNaiveThemeOverrides', () => {
+  /*
+   * Die echten Token, damit die echte Brücke echte Werte liest: Der Beleg soll
+   * sein, dass im ersten Wert die Akzentfarbe der Palette steht — nicht nur,
+   * dass irgendeine Funktion aufgerufen wurde.
+   */
+  beforeAll(() => {
+    const style = document.createElement('style')
+    style.textContent = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8')
+    document.head.append(style)
+  })
+
+  /** Erwartete Akzentfarbe einer Palette, so wie die Brücke sie schreibt. */
+  function accentOf(theme: ThemeId): string {
+    const before = document.documentElement.dataset.theme
+    document.documentElement.dataset.theme = theme
+    const color = buildNaiveOverrides().common?.primaryColor
+    document.documentElement.dataset.theme = before
+    return color as string
+  }
+
+  it('trägt schon im ersten Wert die Akzentfarbe der gesetzten Palette', () => {
+    systemPrefers('dark')
+    const key = freshKey()
+    localStorage.setItem(key, otherLight)
+    const state = useThemeState({ storageKey: key })
+    state.init()
+
+    const overrides = useNaiveThemeOverrides(buildNaiveOverrides, state.current)
+
+    expect(overrides.value.common?.primaryColor).toBe(accentOf(otherLight))
+    // Die Paletten unterscheiden sich im Akzent; sonst bewiese der Vergleich nichts.
+    expect(accentOf(otherLight)).not.toBe(accentOf(otherDark))
+  })
+
+  it('baut nach einem Wechsel mit den Farben der neuen Palette neu', async () => {
+    systemPrefers('dark')
+    const state = useThemeState({ storageKey: freshKey() })
+    state.init()
+    const overrides = useNaiveThemeOverrides(buildNaiveOverrides, state.current)
+
+    state.setTheme(otherLight)
+    await nextTick()
+
+    expect(overrides.value.common?.primaryColor).toBe(accentOf(otherLight))
+  })
+})

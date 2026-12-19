@@ -6,34 +6,24 @@
  * Symbolen wie überall. Ein Nachbau würde genau das nicht beweisen, worum es
  * geht.
  */
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NConfigProvider, darkTheme, type GlobalThemeOverrides } from 'naive-ui'
+import { NConfigProvider, darkTheme } from 'naive-ui'
 
 import {
   buildNaiveOverrides,
-  THEMES,
   UxIcon,
   UxNavItem,
   UxTopbar,
+  useNaiveThemeOverrides,
   type NavIconName,
 } from '@ux/index'
 import { useTheme } from '@/composables/useTheme'
 
 const { t } = useI18n()
-const { current } = useTheme()
+const { current, isDark } = useTheme()
 
-const isDark = computed(() => THEMES[current.value].isDark)
-const naiveOverrides = ref<GlobalThemeOverrides>({})
-
-watch(
-  current,
-  async () => {
-    await nextTick()
-    naiveOverrides.value = buildNaiveOverrides()
-  },
-  { immediate: true },
-)
+const naiveOverrides = useNaiveThemeOverrides(buildNaiveOverrides, current)
 
 /**
  * Vier Punkte — der Richtwert des Skills liegt bei drei bis fünf.

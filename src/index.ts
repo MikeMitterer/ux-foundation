@@ -67,6 +67,15 @@ export { minutesSince, useMinutesSince } from './composables/useRelativeTime'
 export { browserLocale, detectLocale, persistLocale } from './composables/localeDetection'
 export { safeStorage } from './composables/safeStorage'
 export {
+  applyTheme,
+  readStoredTheme,
+  systemTheme,
+  useThemeState,
+  type ThemeState,
+  type ThemeStateOptions,
+} from './composables/themeState'
+export { useNaiveThemeOverrides } from './composables/useNaiveThemeOverrides'
+export {
   BREAKPOINTS,
   COMPACT_BREAKPOINT_PX,
   useIsCompact,

@@ -21,15 +21,14 @@ import {
   dateEnGB,
   deDE,
   enGB,
-  type GlobalThemeOverrides,
 } from "naive-ui";
 
 import {
   buildNaiveOverrides,
-  THEMES,
   UxAppShell,
   UxNotificationProvider,
   UxStatusBar,
+  useNaiveThemeOverrides,
 } from "@ux/index";
 import ShowcaseTopbar from "@/components/ShowcaseTopbar.vue";
 import ComponentsView from "@/views/ComponentsView.vue";
@@ -58,7 +57,7 @@ const ANSICHTEN = {
   mobile: MobileView,
   patterns: PatternsView,
 };
-const { current } = useTheme();
+const { current, isDark } = useTheme();
 
 const { section, setSection, activeArea } = useSections();
 
@@ -67,8 +66,8 @@ const sichtbareAbschnitte = computed(
   () => AREAS.find((area) => area.id === activeArea.value)?.sections ?? [],
 );
 
-const isDark = computed(() => THEMES[current.value].isDark);
-const naiveOverrides = ref<GlobalThemeOverrides>({});
+// Synchron im ersten Bild, danach bei jedem Wechsel — siehe useNaiveThemeOverrides.
+const naiveOverrides = useNaiveThemeOverrides(buildNaiveOverrides, current);
 
 /*
  * Naive UI bringt seinen eigenen Katalog mit — „Confirm" und „Cancel" stehen
@@ -99,20 +98,6 @@ watch(locale, async () => {
   await nextTick();
   tabs.value?.syncBarPosition();
 });
-
-/*
- * Die Overrides werden aus den *gesetzten* CSS-Variablen gelesen. Deshalb erst
- * nach dem Neuzeichnen: Vorher steht am Wurzelelement noch das alte
- * `data-theme`, und Naive UI bekäme die Farben des vorherigen Anstrichs.
- */
-watch(
-  current,
-  async () => {
-    await nextTick();
-    naiveOverrides.value = buildNaiveOverrides();
-  },
-  { immediate: true },
-);
 </script>
 
 <template>
