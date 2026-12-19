@@ -314,6 +314,22 @@ export const de = {
     repository: 'Quellcode auf GitHub',
   },
 
+  confirm: {
+    heading: 'Rückfrage',
+    hint: 'UxConfirmDialog — vor einer Aktion, die sich nicht rückgängig machen lässt. Der Knopf nennt die Handlung und ist rot, wenn etwas zerstört wird. Nach dem Öffnen liegt der Fokus auf „Abbrechen“: Ein Enter bricht ab. Escape und ein Klick daneben auch. Bestätigen läuft 1,5 s; so lange schließt nichts.',
+    openDelete: 'Papier löschen …',
+    openExport: 'Export starten …',
+    deleteTitle: 'Papier löschen?',
+    deleteText: 'Das Papier und seine Kurshistorie werden entfernt. Das lässt sich nicht rückgängig machen.',
+    deleteVerb: 'Löschen',
+    exportTitle: 'Export starten?',
+    exportText: 'Die Daten werden an den Dienst übertragen. Das dauert einen Moment.',
+    exportVerb: 'Exportieren',
+    cancel: 'Abbrechen',
+    outcome_confirmed: 'Ausgeführt.',
+    outcome_cancelled: 'Abgebrochen.',
+  },
+
   about: {
     heading: 'Seite „Über“',
     hint: 'UxAboutPanel — links Text und Verweise, rechts der Anbieter mit Logo, Anschrift und Website. Ab 768 px zweispaltig, darunter untereinander. Der Schalter nimmt den Anbieter weg: Dann fällt die rechte Spalte samt Linie weg. Theme wechseln: Das Logo hat eine helle und eine dunkle Fassung.',

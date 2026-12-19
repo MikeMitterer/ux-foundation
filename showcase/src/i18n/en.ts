@@ -299,6 +299,22 @@ export const en: MessageSchema = {
     repository: 'Source code on GitHub',
   },
 
+  confirm: {
+    heading: 'Confirmation',
+    hint: 'UxConfirmDialog — before an action that cannot be undone. The button names the action and is red when something is destroyed. After opening, focus is on “Cancel”: pressing Enter cancels. Escape and a click outside do too. Confirming runs for 1.5 s; nothing closes meanwhile.',
+    openDelete: 'Delete security …',
+    openExport: 'Start export …',
+    deleteTitle: 'Delete security?',
+    deleteText: 'The security and its price history will be removed. This cannot be undone.',
+    deleteVerb: 'Delete',
+    exportTitle: 'Start export?',
+    exportText: 'The data will be sent to the service. This takes a moment.',
+    exportVerb: 'Export',
+    cancel: 'Cancel',
+    outcome_confirmed: 'Done.',
+    outcome_cancelled: 'Cancelled.',
+  },
+
   about: {
     heading: '“About” page',
     hint: 'UxAboutPanel — text and links on the left, the provider with logo, address, and website on the right. Two columns from 768 px, stacked below. The switch removes the provider: the right column and its line go with it. Switch the theme: the logo has a light and a dark version.',
