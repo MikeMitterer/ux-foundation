@@ -71,11 +71,17 @@ export function systemTheme(): ThemeId {
 export function readStoredTheme(options: ThemeStateOptions): ThemeId {
   const stored = safeStorage.read(options.storageKey)
   if (isThemeId(stored)) return stored
-  // `hasOwn`, damit ein gespeichertes „constructor" nicht den Prototyp trifft.
-  if (stored !== null && options.legacy && Object.hasOwn(options.legacy, stored)) {
-    return options.legacy[stored]
-  }
-  return systemTheme()
+  /*
+   * `hasOwn`, damit ein gespeichertes „constructor" nicht den Prototyp trifft.
+   * Der Wert wird danach trotzdem auf `undefined` geprüft: Apps mit
+   * `noUncheckedIndexedAccess` lesen diese Quelle mit ihren Einstellungen, und
+   * dort ist jeder Indexzugriff möglicherweise leer.
+   */
+  const legacy =
+    stored !== null && options.legacy && Object.hasOwn(options.legacy, stored)
+      ? options.legacy[stored]
+      : undefined
+  return legacy ?? systemTheme()
 }
 
 /**

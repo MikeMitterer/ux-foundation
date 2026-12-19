@@ -64,7 +64,8 @@ export function useSections(): {
 
   /** Ein Klick auf den Bereich führt auf dessen ersten Abschnitt. */
   function openArea(area: Area): void {
-    setSection(area.sections[0])
+    const first = area.sections[0]
+    if (first !== undefined) setSection(first)
   }
 
   return { section, setSection, activeArea, openArea }

@@ -79,6 +79,12 @@ Wer die Werte im Zusammenhang lesen will, erzeugt sie sich mit
 - **Das Paket liefert Quellen aus, kein Bündel.** Deshalb braucht jede
   einbindende App `optimizeDeps: { exclude: [...] }` — sonst versucht Vite
   vorzubündeln und stolpert über die `.vue`-Dateien.
+- **Jede App prüft `src/` mit ihren eigenen Compiler-Einstellungen.** Weil
+  Quellen ausgeliefert werden, läuft `vue-tsc` der App über den Code dieses
+  Pakets. Was hier durchgeht, kann dort rot sein. Deshalb prüft
+  `showcase/tsconfig.json` (der Typcheck des Pakets) strenger als die
+  Vorgaben, etwa mit `noUncheckedIndexedAccess`. Nicht lockern, ohne die Apps
+  anzusehen.
 - **`_shared.scss` darf kein CSS erzeugen.** Es wird über `additionalData` in
   jede Komponente eingespielt; jede Regel darin läge sonst einmal je Komponente
   im Bündel.
