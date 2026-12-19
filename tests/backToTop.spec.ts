@@ -8,7 +8,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { UxAppShell, UxBackToTop } from '@ux/index'
 
@@ -97,6 +97,38 @@ describe('UxBackToTop', () => {
     scrollTo(2000)
     await nextTick()
     expect(button()!.style.bottom).toBe('16px')
+  })
+
+  it('erfasst eine Statuszeile, die erst später erscheint oder wieder verschwindet', async () => {
+    // Belegter Slot, der beim Einhängen nichts rendert (`v-if`): Die Hülle darf
+    // dann nicht den Inhaltsbereich für die Leiste halten.
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('leiste')) return 34
+      if (this.classList.contains('ux-shell__main')) return 3000
+      return 0
+    })
+    const zeigen = ref(false)
+    const App = defineComponent(() => () =>
+      h(UxAppShell, null, {
+        default: () => [h('main', 'Inhalt'), h(UxBackToTop, { label: 'Nach oben' })],
+        statusbar: () => (zeigen.value ? h('footer', { class: 'leiste' }, 'Statuszeile') : null),
+      }),
+    )
+    wrapper = mount(App, { attachTo: document.body })
+    scrollTo(2000)
+    await nextTick()
+    const abstand = async () => {
+      await nextTick()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      return button()!.style.bottom
+    }
+    expect(await abstand()).toBe('16px')
+
+    zeigen.value = true
+    expect(await abstand()).toBe('50px')
+
+    zeigen.value = false
+    expect(await abstand()).toBe('16px')
   })
 
   it('gibt den Fokus an den Anfang des Inhalts und übersteht ein fehlendes Ziel', async () => {
