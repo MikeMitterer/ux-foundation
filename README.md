@@ -95,8 +95,8 @@ const overrides = useNaiveThemeOverrides(buildNaiveOverrides, current)
 | `src/styles/_shared.scss` | SCSS functions and mixins; emits no CSS on its own |
 | `src/theme/` | Theme IDs and token-based Naive UI overrides |
 | `src/icons/` | Navigation icons |
-| `src/components/` | App shell, bars, navigation, settings frame, theme picker, and display helpers |
-| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, and relative time |
+| `src/components/` | App shell, bars, navigation, settings frame, theme picker, progress bar, and display helpers |
+| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, and a minimum display duration for loading states |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript
 exports. Stylesheets are available through the paths shown above.
