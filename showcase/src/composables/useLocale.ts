@@ -1,8 +1,8 @@
 /**
  * Aktive Sprache der Schaufenster-App.
  *
- * Dasselbe Muster wie `useTheme`: Der Zustand liegt hier, Komponenten stellen
- * nur dar. Gehalten wird er nicht doppelt — die Quelle ist die Locale der
+ * Dasselbe Muster wie beim Theme (`useThemeState` im Paket): Der Zustand liegt
+ * an einer Stelle, Komponenten stellen nur dar. Gehalten wird er nicht doppelt — die Quelle ist die Locale der
  * i18n-Instanz; ein zweiter Ref daneben wäre eine zweite Wahrheit, und eine
  * davon liefe irgendwann nach.
  *
