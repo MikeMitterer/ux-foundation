@@ -20,6 +20,7 @@ export const en: MessageSchema = {
     brandAccent: 'Foundation',
     intro:
       'Everything on this page comes from the package, not from the app. Switch the coat of paint at the top right and the same building blocks appear in every theme — that is what this page is for.',
+    toTop: 'Back to top',
   },
 
   areas: {
