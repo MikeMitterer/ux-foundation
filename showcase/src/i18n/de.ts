@@ -254,6 +254,15 @@ export const de = {
     settingsTabNotifications: 'Benachrichtigungen',
     settingsTabAbout: 'Über',
     settingsBody: 'Inhalt des Reiters „{tab}“.',
+    progressHeading: 'Fortschrittsleiste',
+    progressHint:
+      'UxTopProgress — ein schmaler Balken ganz oben, über der Kopfzeile. Mit Prozentwert füllt er sich, ohne einen läuft er durch. Der kurze Abruf dauert 60 ms: Mit Mindestdauer bleibt die Leiste 200 ms stehen, ohne blitzt sie nur auf. Bei abgeschalteter Bewegung im System steht der Balken still.',
+    progressLabel: 'Daten werden geladen',
+    progressShort: 'Kurzer Abruf',
+    progressMeasured: 'Abruf mit Fortschritt',
+    progressOpen: 'Abruf ohne Fortschritt starten',
+    progressStop: 'Abruf beenden',
+    progressMinimum: 'Mindestdauer',
   },
 
   patterns: {

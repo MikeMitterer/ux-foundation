@@ -237,6 +237,15 @@ export const en: MessageSchema = {
     settingsTabNotifications: 'Notifications',
     settingsTabAbout: 'About',
     settingsBody: 'Content of the “{tab}” tab.',
+    progressHeading: 'Progress bar',
+    progressHint:
+      'UxTopProgress — a thin bar at the very top, above the topbar. With a percentage it fills up, without one it runs across. The short fetch takes 60 ms: with the minimum duration the bar stays for 200 ms, without it it only flickers. With reduced motion turned on in the system, the bar stands still.',
+    progressLabel: 'Loading data',
+    progressShort: 'Short fetch',
+    progressMeasured: 'Fetch with progress',
+    progressOpen: 'Start fetch without progress',
+    progressStop: 'Stop fetch',
+    progressMinimum: 'Minimum duration',
   },
 
   patterns: {
