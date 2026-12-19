@@ -270,6 +270,8 @@ export const en: MessageSchema = {
     quotes: 'Quotes just now',
     version: 'v0.1.0',
     online: 'reachable',
+    about: 'About',
+    repository: 'Source code on GitHub',
   },
 
   common: {

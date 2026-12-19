@@ -285,6 +285,8 @@ export const de = {
     quotes: 'Kurse gerade eben',
     version: 'v0.1.0',
     online: 'erreichbar',
+    about: 'Über',
+    repository: 'Quellcode auf GitHub',
   },
 
   common: {
