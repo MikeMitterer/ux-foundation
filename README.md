@@ -58,6 +58,29 @@ it from Vite dependency prebundling so Vite can process the Vue files:
 optimizeDeps: { exclude: ['@mmit/ux-foundation'] },
 ```
 
+The active theme is set on the root element as `data-theme`. `useThemeState`
+picks the stored choice or the system default and remembers the user's choice
+under your app's storage key. Call `init()` before mounting, so the first frame
+already shows the right palette:
+
+```ts
+// main.ts
+import { useThemeState } from '@mmit/ux-foundation'
+
+useThemeState({ storageKey: 'my-app.theme' }).init()
+createApp(App).mount('#app')
+```
+
+`useNaiveThemeOverrides` builds the Naive UI overrides from the tokens on the
+first frame and rebuilds them on every theme change:
+
+```ts
+// App.vue
+const { current, isDark } = useThemeState({ storageKey: 'my-app.theme' })
+const overrides = useNaiveThemeOverrides(buildNaiveOverrides, current)
+// <NConfigProvider :theme="isDark ? darkTheme : null" :theme-overrides="overrides">
+```
+
 [↑ Contents](#contents)
 
 ---
@@ -73,7 +96,7 @@ optimizeDeps: { exclude: ['@mmit/ux-foundation'] },
 | `src/theme/` | Theme IDs and token-based Naive UI overrides |
 | `src/icons/` | Navigation icons |
 | `src/components/` | App shell, bars, navigation, theme picker, and display helpers |
-| `src/composables/` | Breakpoints, locale detection, storage, notifications, and relative time |
+| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, and relative time |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript
 exports. Stylesheets are available through the paths shown above.
