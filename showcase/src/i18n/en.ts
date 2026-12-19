@@ -226,6 +226,8 @@ export const en: MessageSchema = {
       'The bar at the top is UxTopbar: badge with a fixed brand gradient, wordmark as HTML text in --font-display, and on the right only what is not navigation.',
     statusbarNote:
       'The bar at the bottom is UxStatusBar: on the left the origin and state of the data, on the right the technical state. The dot is clickable — anyone who sees a red light wants to know why.',
+    statusbarBareNote:
+      'Below it, the same status bar with only the app name: whatever is missing drops out together with its separator — no orphaned dot, no empty link.',
   },
 
   patterns: {

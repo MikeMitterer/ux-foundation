@@ -9,7 +9,14 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { UxCaret, UxInfoHint, UxInlineNumber, UxNavItem, type NavIconName } from '@ux/index'
+import {
+  UxCaret,
+  UxInfoHint,
+  UxInlineNumber,
+  UxNavItem,
+  UxStatusBar,
+  type NavIconName,
+} from '@ux/index'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
@@ -278,7 +285,14 @@ function setTarget(position: Position, value: number | null): void {
       <ul class="notes">
         <li>{{ t('own.topbarNote') }}</li>
         <li>{{ t('own.statusbarNote') }}</li>
+        <li>{{ t('own.statusbarBareNote') }}</li>
       </ul>
+      <!--
+        Keine Attrappe der Leiste unten, sondern ihr Gegenstück: dieselbe
+        Komponente nur mit dem Pflichtwert. Erst der Vergleich zeigt, dass
+        fehlende Angaben samt Trennpunkt wegfallen.
+      -->
+      <UxStatusBar :app-name="t('app.title')" />
     </ShowcaseBlock>
   </ShowcaseSection>
 </template>

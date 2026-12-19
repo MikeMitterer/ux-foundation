@@ -127,6 +127,7 @@ const hasBackend = computed(
         <template v-if="hasAbout">
           <span
             class="ux-statusbar__sep"
+            aria-hidden="true"
             :class="{ 'ux-statusbar__compact': compactLinks }"
           >·</span>
           <a
@@ -143,6 +144,7 @@ const hasBackend = computed(
         <template v-if="hasRepository">
           <span
             class="ux-statusbar__sep"
+            aria-hidden="true"
             :class="{ 'ux-statusbar__compact': compactLinks }"
           >·</span>
           <a
@@ -163,6 +165,7 @@ const hasBackend = computed(
         <span
           v-if="hasContext"
           class="ux-statusbar__sep"
+          aria-hidden="true"
         >·</span>
         <span
           v-if="hasContext"
@@ -172,6 +175,7 @@ const hasBackend = computed(
         <span
           v-if="hasDataAge"
           class="ux-statusbar__sep"
+          aria-hidden="true"
         >·</span>
         <span v-if="hasDataAge">{{ dataAge }}</span>
 

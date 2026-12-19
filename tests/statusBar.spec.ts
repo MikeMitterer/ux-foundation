@@ -106,4 +106,15 @@ describe('UxStatusBar — Über und Quellcode', () => {
     expect(repo.compareDocumentPosition(context) & 4).toBe(4)
     expect(text).toContain('Kurse vor 4 Min')
   })
+
+  it('verbirgt die Trennpunkte vor Hilfstechnik', () => {
+    // Ein Screenreader läse sonst zwischen jeder Angabe „Punkt" vor.
+    const wrapper = mount(UxStatusBar, {
+      props: { appName: 'Test', ...LINKS, context: 'Depot A', dataAge: 'Kurse vor 4 Min' },
+    })
+    const trenner = wrapper.findAll('.ux-statusbar__sep')
+
+    expect(trenner).toHaveLength(4)
+    for (const sep of trenner) expect(sep.attributes('aria-hidden')).toBe('true')
+  })
 })
