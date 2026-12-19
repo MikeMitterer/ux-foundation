@@ -392,10 +392,18 @@ function setTarget(position: Position, value: number | null): void {
         <NButton @click="toggleOpenFetch">
           {{ openFetch ? t('own.progressStop') : t('own.progressOpen') }}
         </NButton>
-        <label class="progressdemo__switch">
-          <NSwitch v-model:value="minimumOn" />
-          {{ t('own.progressMinimum') }}
-        </label>
+        <!--
+          Kein <label>: NSwitch ist ein div mit role="switch", ein natives
+          Label beschriftet es nicht und schaltet es beim Klick nicht. Den
+          Namen bekommt der Schalter über aria-labelledby.
+        -->
+        <span class="progressdemo__switch">
+          <NSwitch
+            v-model:value="minimumOn"
+            aria-labelledby="progress-minimum-label"
+          />
+          <span id="progress-minimum-label">{{ t('own.progressMinimum') }}</span>
+        </span>
       </div>
     </ShowcaseBlock>
 
