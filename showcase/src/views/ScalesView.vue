@@ -8,7 +8,7 @@ const { t } = useI18n()
 
 const SPACES = ['--space-1', '--space-2', '--space-3', '--space-4', '--space-6', '--space-8']
 const RADII = ['--radius-xs', '--radius-sm', '--radius-lg', '--radius-full']
-const FONT_SIZES = ['--font-xs', '--font-sm', '--font-base', '--font-lg', '--font-xl']
+const FONT_SIZES = ['--font-xs', '--font-sm', '--font-base', '--font-lg', '--font-xl', '--font-2xl']
 
 /*
  * Die Schattenstufen samt dem, wofür sie gedacht sind. Gezeigt wird nicht der

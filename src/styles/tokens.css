@@ -162,8 +162,8 @@
   --surface-bar-raised: var(--text-bar);
 
   /*
-   * Der Akzent **auf** der Leiste — der Verweis auf die Herkunft in der
-   * Statuszeile ist der einzige heute.
+   * Der Akzent **auf** der Leiste — etwa der Verweis auf die Herkunft in
+   * der Statuszeile.
    *
    * Ohne dieses Token griff er auf `--accent`, und der ist für die
    * Inhaltsfläche gewählt: Ein Blau, auf dem weiße Schrift trägt, ist als
@@ -375,7 +375,7 @@
   --status-out: 220 38 38;
 }
 
-/* ─── classic — dunkel, neutralgrau (Vorgabe) ────────────────────────────── */
+/* ─── classic — dunkel, neutralgrau ──────────────────────────────────────── */
 
 :root[data-theme='classic'] {
   --surface-page: 10 10 10;

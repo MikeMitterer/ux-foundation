@@ -125,7 +125,7 @@ export const THEMES: Record<ThemeId, ThemeInfo> = {
  * Vorgabe, solange der Nutzer nichts gewählt hat.
  *
  * Zwei statt einer: Welche gilt, entscheidet die Systemeinstellung — siehe
- * `systemTheme()` im Theme-Store.
+ * `systemTheme()` in `composables/themeState.ts`.
  */
 export const DEFAULT_DARK_THEME: ThemeId = 'mangolila'
 export const DEFAULT_LIGHT_THEME: ThemeId = 'paper'

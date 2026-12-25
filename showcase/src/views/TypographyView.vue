@@ -149,7 +149,8 @@ const ROLES = [
 
   th { font-size: var(--font-xs); text-transform: uppercase; color: rgb(var(--text-muted)); }
 
-  &__num { text-align: right; font-variant-numeric: tabular-nums; }
+  /* `& &__num`: Mit nur einer Klasse gewänne `.roles td` und die Zahl stünde links. */
+  & &__num { text-align: right; font-variant-numeric: tabular-nums; }
   &__num--tabular { font-size: var(--font-base); }
   &__note { color: rgb(var(--text-secondary)); }
 }

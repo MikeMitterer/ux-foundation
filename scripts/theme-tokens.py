@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Themes prüfen, reparieren, erzeugen und veröffentlichen.
 
-Vier Unterbefehle:
+Die Unterbefehle:
 
   check   Misst jedes Theme einer Token-Datei gegen die Grenzwerte in
           `REGELN` weiter unten. Beantwortet „hält das noch?", ohne dass
           jemand jede Palette von Hand durchrechnet.
 
-  repair  Hebt die leisen Textstufen bestehender Themes auf 4.5:1 an, ohne
-          Farbton und Sättigung anzutasten.
+  repair  Hebt die leisen Textstufen bestehender Themes auf 4.5:1 an und
+          verschiebt den Akzent, bis seine Schrift darauf 4.5:1 hält. Farbton
+          und Sättigung bleiben.
 
   build   Erzeugt einen Token-Block aus einer HSL-Vorgabe und *löst* dabei die
           Werte, an denen ein Grenzwert hängt, statt sie zu raten.
+
+  beispiel  Schreibt ein Beispiel-Rezept für `build` auf die Standardausgabe.
 
   export  Gibt alle Paletten als Markdown auf die Standardausgabe — zum
           Nebeneinanderlesen, wenn einen die Werte im Zusammenhang
@@ -382,11 +385,10 @@ def naechster_wert(c: Farbe, gruende: list[Farbe], ziel: float) -> Farbe:
 def _flaechen_fuer(token: dict[str, Farbe], leisten_token: str) -> list[Farbe]:
     """Flächen, gegen die eine leise Textstufe beim Reparieren bestehen muss.
 
-    `--surface-raised` fehlt hier bewusst: Beim Reparieren steht
-    `--text-secondary` fest, nur `--text-muted` bewegt sich, und der Abstand
-    zwischen beiden kann dadurch nur schrumpfen. Gemessen sank er beim Lösen
-    gegen `raised` auf 8 % (forest) und rund 4 % (slate) — dann gibt es keine
-    leise Stufe mehr. Menüs sind kurzlebig, eine Tabelle liest man minutenlang.
+    `--surface-raised` fehlt hier bewusst: `--text-secondary` hält 4.5:1 meist
+    schon, dann bewegt sich nur `--text-muted`, und der Abstand zwischen beiden
+    schrumpft. Gemessen sank er beim Lösen gegen `raised` auf 8 % (forest) und
+    rund 4 % (slate) — dann gibt es keine leise Stufe mehr. Menüs sind kurzlebig, eine Tabelle liest man minutenlang.
 
     Die Leisten zählen nur mit, wenn das Theme dort keinen eigenen Wert hat:
     Bei hellem Inhalt zwischen dunklen Leisten kann keine einzelne Farbe beides.
@@ -569,9 +571,10 @@ def befehl_build(pfad: Path) -> int:
     zeilen.append("}")
 
     print("\n".join(zeilen))
-    print(f"\n{faerbe('Vorschau für themes.ts:', FETT)}")
+    # Nach stderr: Die Standardausgabe wird mit `>>` an `tokens.css` gehängt.
+    print(f"\n{faerbe('Vorschau für themes.ts:', FETT)}", file=sys.stderr)
     print(f"  page {als_hex(flaechen['page'])}  card {als_hex(flaechen['card'])}"
-          f"  ink {als_hex(text['primary'])}  accent {als_hex(akzent)}")
+          f"  ink {als_hex(text['primary'])}  accent {als_hex(akzent)}", file=sys.stderr)
     return 0
 
 
@@ -608,8 +611,8 @@ def main() -> int:
             "taugt es als Make-Target oder Vor-dem-Commit-Prüfung.\n\n"
             "`build` und `repair` unterscheiden sich absichtlich: Beim Erzeugen werden\n"
             "beide leisen Textstufen gegen die hellste Fläche gelöst (6:1 und 4.5:1),\n"
-            "beim Reparieren steht --text-secondary schon fest und nur --text-muted\n"
-            "bewegt sich. Gegen --surface-raised zu lösen würde die beiden Stufen dort\n"
+            "beim Reparieren nur gegen die Karte (je 4.5:1).\n"
+            "Gegen --surface-raised zu lösen würde die beiden Stufen dort\n"
             "ineinanderlaufen lassen; das bleibt deshalb ein weicher Hinweis."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -621,7 +624,7 @@ def main() -> int:
     p_check.add_argument("--zonen", action="store_true",
                          help="zusätzlich die Trennung von Kopf, Inhalt und Fuß ausgeben")
 
-    p_repair = unter.add_parser("repair", help="leise Stufen bestehender Themes auf 4.5:1 anheben")
+    p_repair = unter.add_parser("repair", help="leise Stufen und Akzent bestehender Themes auf 4.5:1 bringen")
     p_repair.add_argument("datei", type=Path, help="SCSS- oder CSS-Datei mit den Token")
     p_repair.add_argument("--schreiben", action="store_true",
                           help="Änderungen anwenden statt nur anzeigen")

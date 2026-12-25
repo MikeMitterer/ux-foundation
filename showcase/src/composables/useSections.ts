@@ -1,9 +1,9 @@
 /**
  * Die Gliederung des Schaufensters: Bereiche oben, Abschnitte darin.
  *
- * Warum nicht acht Menüpunkte: Der Richtwert liegt bei drei bis fünf. Wird es
- * mehr, ist meistens etwas dabei, das dort nicht hingehört — hier sind es
- * Kapitel einer Seite und keine Arbeitsbereiche. Drei Bereiche mit Reitern
+ * Warum nicht jeder Abschnitt ein Menüpunkt ist: Der Richtwert liegt bei drei
+ * bis fünf. Wird es mehr, ist meistens etwas dabei, das dort nicht hingehört —
+ * hier sind es Kapitel einer Seite und keine Arbeitsbereiche. Drei Bereiche mit Reitern
  * darin ist die Form, die der Skill für so etwas vorsieht.
  *
  * Eine Quelle für beides: Welcher Bereich aktiv ist, leitet sich aus dem
@@ -35,9 +35,9 @@ export interface Area {
   /**
    * Symbol aus dem Fundament.
    *
-   * Ausgeliehen: Die vier Symbole stehen für Übersicht, Ausgleichen, Papiere
-   * und Einstellungen — Rollen, die es in einer Schaufenster-App nicht gibt.
-   * Ein fünftes zu erfinden wäre genau der Wildwuchs, den das Paket verhindern
+   * Ausgeliehen: Die Symbole stehen für Übersicht, Papiere und
+   * Einstellungen — Rollen, die es in einer Schaufenster-App nicht gibt.
+   * Eigene zu erfinden wäre genau der Wildwuchs, den das Paket verhindern
    * soll, deshalb lieber geliehen als neu gezeichnet.
    */
   icon: NavIconName

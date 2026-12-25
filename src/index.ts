@@ -3,8 +3,9 @@
  *
  * Hier liegt, was **kein Urteil** enthält und deshalb in keiner App ein
  * zweites Mal entstehen darf: die Farb-Token aller Themes, die Skalen, der
- * Reset, die Schrifteinbindung, die wiederkehrenden Navigationssymbole und
- * die Brücke, die aus den Token die Naive-UI-Overrides baut.
+ * Reset, die Schrifteinbindung, die wiederkehrenden Navigationssymbole,
+ * die Brücke, die aus den Token die Naive-UI-Overrides baut, dazu die
+ * gemeinsamen Komponenten und Composables.
  *
  * Was hier **nicht** liegt: Entscheidungen. Warum die Einstellungen links
  * stehen, warum es keinen Hamburger gibt, wie sich ein Dialog verhält — das
