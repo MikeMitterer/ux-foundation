@@ -10,9 +10,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
+import { NButton, NCheckbox, NConfigProvider } from 'naive-ui'
+import { h, nextTick } from 'vue'
 
 import {
+  buildBarNaiveOverrides,
   buildNaiveOverrides,
   DEFAULT_DARK_THEME,
   DEFAULT_LIGHT_THEME,
@@ -204,5 +207,36 @@ describe('useNaiveThemeOverrides', () => {
     await nextTick()
 
     expect(overrides.value.common?.primaryColor).toBe(accentOf(otherLight))
+  })
+
+  it('lässt ein Kästchen in jeder Größe eckig, auch in einer Leiste, und die Knöpfe rund wie bisher', () => {
+    const sizes = ['small', 'medium', 'large'] as const
+    const wrapper = mount(NConfigProvider, {
+      props: { themeOverrides: buildNaiveOverrides() },
+      slots: {
+        default: () => [
+          ...sizes.map((size) => h(NCheckbox, { size })),
+          h(NConfigProvider, { themeOverrides: buildBarNaiveOverrides() }, () => h(NCheckbox)),
+          h(NButton, { size: 'small' }),
+        ],
+      },
+    })
+    const cssVar = (element: Element, name: string) =>
+      (element as HTMLElement).style.getPropertyValue(name)
+
+    const boxes = wrapper.findAll('.n-checkbox').map(({ element }) => element)
+    expect(boxes).toHaveLength(4)
+    for (const box of boxes) {
+      const radius = parseFloat(cssVar(box, '--n-border-radius'))
+      expect(radius).toBeGreaterThan(0)
+      // Ab der halben Kantenlänge ist es ein Kreis; bis zu einem Drittel bleiben gerade Kanten.
+      expect(radius).toBeLessThanOrEqual(parseFloat(cssVar(box, '--n-size')) / 3)
+    }
+
+    const button = wrapper.get('.n-button').element
+    expect(cssVar(button, '--n-border-radius')).toBe(
+      getComputedStyle(document.documentElement).getPropertyValue('--radius-sm').trim(),
+    )
+    wrapper.unmount()
   })
 })
