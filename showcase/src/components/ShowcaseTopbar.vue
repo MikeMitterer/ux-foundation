@@ -5,7 +5,7 @@
  * Bewusst nicht nachgebaut: Eine Schaufenster-App, die ihre eigene Kopfzeile
  * zeichnet, beweist nichts über die Komponente, die sie zeigen soll.
  *
- * Drei Bereiche statt neun Abschnitte: Der Richtwert liegt bei drei bis fünf
+ * Bereiche statt einzelner Abschnitte: Der Richtwert liegt bei drei bis fünf
  * Menüpunkten. Die Abschnitte stecken darunter in Reitern — genau die Form,
  * die der Skill für so etwas vorsieht.
  *
@@ -107,7 +107,7 @@ const themeOptions = computed(() =>
         unterste am breitesten. Dort trägt die Datei die Kachel selbst, hier
         liefert sie das Fundament.
 
-        Bewusst **kein** Navigationssymbol: Die vier Motive der Menüpunkte sind
+        Bewusst **kein** Navigationssymbol: Die Motive der Menüpunkte sind
         vergeben, und die Kopfzeile trüge sonst dasselbe Zeichen zweimal.
       -->
       <svg

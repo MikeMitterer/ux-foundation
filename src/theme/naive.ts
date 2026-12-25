@@ -12,8 +12,9 @@ import type { GlobalThemeOverrides } from 'naive-ui'
 /**
  * Liest eine CSS-Variable und macht daraus eine gültige Farbangabe.
  *
- * Die Tokens stehen als RGB-Tripel (`23 23 23`), damit Tailwinds
- * Deckkraft-Zusätze greifen. Naive UI erwartet dagegen eine fertige Farbe.
+ * Die Tokens stehen als RGB-Tripel (`23 23 23`), damit sich die
+ * Deckkraft beim Verwenden angeben lässt. Naive UI erwartet dagegen eine
+ * fertige Farbe.
  *
  * @param name  Variablenname inklusive `--`.
  * @param alpha Optionale Deckkraft zwischen 0 und 1.

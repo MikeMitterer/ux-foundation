@@ -46,8 +46,12 @@ import '@mmit/ux-foundation/styles/tokens.css'
 import '@mmit/ux-foundation/styles/reset.css'
 ```
 
-To make the SCSS helpers available in Vue components, add the shared module
-to your Vite configuration:
+The components use the package's SCSS helpers, so your app needs `sass` and the
+shared module in its Vite configuration. Without this entry the build fails:
+
+```bash
+npm install --save-dev sass
+```
 
 ```ts
 // vite.config.ts
@@ -127,6 +131,7 @@ them in UTC. All other values follow local time.
 | `src/icons/` | Navigation icons |
 | `src/components/` | App shell, bars, navigation, settings frame, about page, theme and language pickers, progress bar, refresh button, back-to-top button, confirmation dialog, and display helpers |
 | `src/charts/` | Line chart and range selector on chart.js, exported from `@mmit/ux-foundation/charts` |
+| `src/eslint/` | ESLint rules that keep `localStorage` access behind `safeStorage`, exported from `@mmit/ux-foundation/eslint` |
 | `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, a minimum display duration for loading states, and a backend reachability check |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript

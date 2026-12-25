@@ -168,12 +168,9 @@ export const de = {
   demo: {
     refresh: 'Aktualisieren',
     dashboard: 'Übersicht',
-    rebalancing: 'Ausgleichen',
     instruments: 'Papiere',
     settings: 'Einstellungen',
-    exchanges: 'Börsen',
     fx: 'Devisen',
-    analysis: 'Analyse',
   },
 
   mobile: {
