@@ -23,8 +23,9 @@ oder Lint-Regel ist eine Konvention.
 - Das Diagramm hat einen eigenen Einstieg (`src/charts/index.ts`), weil
   `chart.js` eine optionale Peer-Dependency ist. Der Haupteinstieg
   `src/index.ts` führt es deshalb nicht.
-- Auf den `localStorage` greift nur `src/composables/safeStorage.ts` zu; ESLint
-  sperrt den direkten Zugriff überall sonst in `src/` und `showcase/src/`.
+- Auf den `localStorage` greift nur `src/composables/safeStorage.ts` zu.
+  Welche Dateien ESLint darauf prüft, legt `eslint.config.js` fest.
+  Die erkannten Zugriffsformen beschreibt `src/eslint/index.js`.
 - Gebaut wird, was der Auftrag braucht. Neue Eigenschaften einer Komponente sind
   optional und behalten ohne Angabe das bisherige Verhalten.
 
