@@ -78,10 +78,7 @@ const stateLabel = computed(() => t(`backend.state_${health.state.value}`))
   }
 
   &__switch {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--font-sm);
+    @include schalter;
   }
 
   &__facts {

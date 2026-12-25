@@ -16,12 +16,12 @@ import {
   NInput,
   NInputNumber,
   NModal,
-  NSelect,
   NSwitch,
   NTag,
   type DataTableColumns,
 } from 'naive-ui'
 
+import NamedSelect from '@/components/NamedSelect.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
@@ -154,13 +154,20 @@ const rows: Row[] = [
           v-model:value="textValue"
           :placeholder="t('components.inputPlaceholder')"
         />
-        <NInputNumber v-model:value="numberValue" />
-        <NSelect
+        <NInputNumber
+          v-model:value="numberValue"
+          :input-props="{ 'aria-label': t('components.numberLabel') }"
+        />
+        <NamedSelect
           v-model:value="selectValue"
+          :label="t('components.selectLabel')"
           :options="selectOptions"
           class="row__select"
         />
-        <NSwitch v-model:value="switchValue" />
+        <NSwitch
+          v-model:value="switchValue"
+          :aria-label="t('components.switchLabel')"
+        />
       </div>
     </NCard>
 
@@ -211,9 +218,11 @@ const rows: Row[] = [
       />
     </NCard>
 
+    <!-- Ohne ✕: Naive nennt es fest „close“, auch in der deutschen Ansicht. Abbrechen, Escape und der Klick daneben schließen. -->
     <NModal
       v-model:show="dialogOpen"
       preset="dialog"
+      :closable="false"
       :title="t('components.dialogTitle')"
       :positive-text="t('components.confirm')"
       :negative-text="t('components.cancel')"

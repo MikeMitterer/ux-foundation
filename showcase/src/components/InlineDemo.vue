@@ -4,7 +4,7 @@
  * Korrektur lassen sich ändern, die Summe der Ziele rechnet mit. Der Schalter
  * darunter sperrt alle Zellen.
  */
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NSwitch } from 'naive-ui'
 
@@ -29,12 +29,19 @@ const positions = ref<Position[]>([
 
 const locked = ref(false)
 
-/** Summe der Ziele — über 100 % ist ungültig und färbt die Zellen. */
-const targetSum = ref(70)
+/** Nachkommastellen der Ziele: So genau wird eingegeben, angezeigt und geprüft. */
+const TARGET_PRECISION = 1
 
-function recalcSum(): void {
-  targetSum.value = positions.value.reduce((sum, entry) => sum + entry.target, 0)
-}
+/**
+ * Summe der Ziele — über 100 % ist ungültig und färbt die Zellen.
+ *
+ * Gerundet auf die Genauigkeit der Eingabe: 30,1 + 34,2 + 35,7 ergibt als
+ * Gleitkommazahl etwas mehr als 100, und die Zellen wären rot, obwohl die
+ * Zeile darunter „100 %“ zeigt.
+ */
+const targetSum = computed(() =>
+  Number(positions.value.reduce((sum, entry) => sum + entry.target, 0).toFixed(TARGET_PRECISION)),
+)
 
 /*
  * `null` kann hier nicht auftreten — Bestand hat keinen Leerwert, Ziel einen
@@ -47,9 +54,7 @@ function setUnits(position: Position, value: number | null): void {
 }
 
 function setTarget(position: Position, value: number | null): void {
-  if (value === null) return
-  position.target = value
-  recalcSum()
+  if (value !== null) position.target = value
 }
 </script>
 
@@ -99,7 +104,7 @@ function setTarget(position: Position, value: number | null): void {
           <UxInlineNumber
             :value="position.target"
             :display="`${n(position.target)} %`"
-            :precision="1"
+            :precision="TARGET_PRECISION"
             :min="0"
             :max="100"
             :empty-value="0"
@@ -202,10 +207,7 @@ function setTarget(position: Position, value: number | null): void {
 }
 
 .lock {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+  @include schalter;
   margin-top: var(--space-3);
-  font-size: var(--font-sm);
 }
 </style>

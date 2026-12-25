@@ -28,29 +28,28 @@
  */
 import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NSelect } from 'naive-ui'
 
 import {
   THEME_IDS,
   THEMES,
   UxIcon,
+  UxNavItem,
   UxRefreshButton,
   UxTopbar,
   UxTopProgress,
   useMinimumDuration,
   type ThemeId,
 } from '@ux/index'
+import NamedSelect from '@/components/NamedSelect.vue'
 import { LOCALE_IDS } from '@/i18n'
 import { useTheme } from '@/composables/useTheme'
 import { useLocale } from '@/composables/useLocale'
-import { AREAS, useSections, type Area } from '@/composables/useSections'
+import { AREAS, useSections } from '@/composables/useSections'
 
 const { t } = useI18n()
 const { current, setTheme } = useTheme()
 const { current: locale, setLocale } = useLocale()
 const { activeArea, openArea } = useSections()
-
-const istAktiv = (area: Area): boolean => area.id === activeArea.value
 
 /** Nachgestellter Abruf für den Aktualisieren-Knopf. */
 const SIMULATED_FETCH_MS = 1500
@@ -143,25 +142,14 @@ const themeOptions = computed(() =>
     </template>
 
     <template #nav>
-      <button
+      <UxNavItem
         v-for="area in AREAS"
         :key="area.id"
-        type="button"
-        class="item"
-        :class="{ 'item--active': istAktiv(area) }"
-        @click="openArea(area)"
-      >
-        <UxIcon :name="area.icon" />
-        <!-- Unterhalb md fällt die Beschriftung weg, nicht der Punkt. -->
-        <span class="item__label">{{ t(`areas.${area.id}`) }}</span>
-        <!-- Für Hilfstechnik bleibt sie stehen: ein Symbol ohne Namen ist ein
-             Knopf ohne Namen. -->
-        <span class="visually-hidden">{{ t(`areas.${area.id}`) }}</span>
-        <span
-          v-if="istAktiv(area)"
-          class="item__underline"
-        />
-      </button>
+        :icon="area.icon"
+        :label="t(`areas.${area.id}`)"
+        :active="area.id === activeArea"
+        @select="openArea(area)"
+      />
     </template>
 
     <template #actions>
@@ -222,13 +210,13 @@ const themeOptions = computed(() =>
         </template>
       </div>
 
-      <NSelect
+      <NamedSelect
         :value="current"
         :options="themeOptions"
         :consistent-menu-width="false"
         size="small"
         class="theme-select"
-        :aria-label="t('themes.switchLabel')"
+        :label="t('themes.switchLabel')"
         @update:value="setTheme($event as ThemeId)"
       >
         <template #arrow>
@@ -237,56 +225,12 @@ const themeOptions = computed(() =>
             :size="14"
           />
         </template>
-      </NSelect>
+      </NamedSelect>
     </template>
   </UxTopbar>
 </template>
 
 <style scoped lang="scss">
-.item {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem var(--space-3);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font: inherit;
-  font-size: var(--font-sm);
-  color: rgb(var(--text-bar-secondary));
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:hover {
-    color: rgb(var(--text-bar));
-    background: rgb(var(--surface-raised) / 0.5);
-  }
-
-  &--active {
-    color: rgb(var(--text-bar));
-  }
-
-  &__label {
-    display: none;
-
-    @include up(md) {
-      display: inline;
-    }
-  }
-
-  /* Ein Strich, kein Kasten — der konkurriert nicht mit den Karten darunter. */
-  &__underline {
-    position: absolute;
-    right: var(--space-2);
-    bottom: -4px;
-    left: var(--space-2);
-    height: 2px;
-    border-radius: var(--radius-full);
-    background: rgb(var(--accent));
-  }
-}
-
 .locale {
   display: inline-flex;
   align-items: center;
@@ -315,24 +259,22 @@ const themeOptions = computed(() =>
 
     &:hover {
       color: rgb(var(--text-bar));
-      background: rgb(var(--surface-raised) / 0.5);
+      background: token(--surface-bar-raised, 0.12);
     }
 
     /*
-     * Die aktive Kennung trägt zusätzlich eine Fläche.
+     * Die aktive Kennung trägt zusätzlich eine Fläche: Die Helligkeit allein
+     * trennt die beiden Zustände in manchen Themes kaum, und Farbe soll eine
+     * Aussage nie allein tragen. Ein Gewichtswechsel verschöbe bei zwei
+     * Buchstaben die Nachbarn.
      *
-     * Die Helligkeit allein trug den Unterschied zu leise — gemessen 1.76:1
-     * zwischen den beiden Zuständen, während jeder für sich gut auf der Leiste
-     * steht (10.67 und 6.07). Die inaktive weiter abzudunkeln käme der
-     * Textgrenze von 4.5:1 zu nahe; ein Gewichtswechsel verschöbe bei zwei
-     * Buchstaben die Nachbarn und ließe die Zeile bei jedem Wechsel zucken.
-     *
-     * Eine Fläche kostet nichts von beidem und trägt den Zustand zudem in der
-     * **Form** — Farbe soll eine Aussage nie allein tragen.
+     * Die Fläche kommt aus dem Bar-Token, wie bei `UxNavItem`: Die Flächen des
+     * Inhalts sind in Themes mit umgekehrten Leisten hell, und die Schrift der
+     * Leiste ist es dort auch.
      */
     &--active {
       color: rgb(var(--text-bar));
-      background: rgb(var(--surface-raised) / 0.7);
+      background: token(--surface-bar-raised, 0.12);
     }
 
     /* Finger, nicht Mauszeiger — am Schreibtisch bliebe der Knopf schlank. */

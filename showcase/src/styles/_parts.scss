@@ -18,3 +18,23 @@
   color: rgb(var(--text-secondary));
   line-height: 1.6;
 }
+
+/// Aufzählung erklärender Regeln unter einem Baustein.
+@mixin regelliste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  max-width: 80ch;
+  color: rgb(var(--text-secondary));
+  line-height: 1.6;
+  list-style: disc;
+}
+
+/// Schalter mit seiner Beschriftung daneben, in einer Zeile.
+@mixin schalter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+}

@@ -1,5 +1,9 @@
 <script setup lang="ts">
-/** Alle Farb-Token gruppiert, mit gemessenem Wert und Kontrast. */
+/**
+ * Alle Farb-Token gruppiert, mit gemessenem Wert und Kontrast.
+ *
+ * Dass keines fehlt, prüft `tests/showcaseViews.spec.ts` gegen `tokens.css`.
+ */
 import { useI18n } from 'vue-i18n'
 
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
@@ -10,9 +14,10 @@ const { t } = useI18n()
 const { current } = useTheme()
 
 const SURFACES = ['--surface-page', '--surface-card', '--surface-raised', '--surface-sunken']
-const BARS = ['--surface-header', '--surface-statusbar', '--border-bar']
+const BARS = ['--surface-header', '--surface-statusbar', '--surface-bar-raised', '--border-bar']
+const BAR_TEXT = ['--text-bar', '--text-bar-secondary', '--text-bar-muted', '--text-bar-accent']
 const TEXT = ['--text-primary', '--text-secondary', '--text-muted']
-const BORDERS = ['--border-default', '--border-subtle']
+const BORDERS = ['--border-default', '--border-subtle', '--focus-ring']
 const ACCENT = ['--accent', '--accent-contrast']
 const STATUS = ['--status-ok', '--status-near', '--status-out']
 const ASSETS = [
@@ -39,6 +44,14 @@ const BRAND = ['--brand-from', '--brand-to', '--brand-contrast', '--brand-word']
     <SwatchGrid
       :label="t('tokens.bars')"
       :tokens="BARS"
+      :revision="current"
+    />
+    <SwatchGrid
+      :label="t('tokens.barText')"
+      :tokens="BAR_TEXT"
+      contrast-against="--surface-statusbar"
+      as-text
+      :glyph-sample="t('typography.glyphSample')"
       :revision="current"
     />
     <SwatchGrid

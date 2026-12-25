@@ -26,6 +26,11 @@ const seconds = ref(6)
  */
 const { notify } = useNotifier(seconds, (n) => t('patterns.closesIn', { n }))
 
+/*
+ * Ein geleertes Zahlenfeld liefert `null`. Bis eine neue Zahl dasteht, gilt die
+ * letzte (`?? missingCount` im Template) — sonst stünde im Toast ein Satz ohne
+ * Zahl und neben der Dauer eine, die nicht gilt.
+ */
 const quotesMissing = ref(false)
 const targetsExceeded = ref(false)
 const missingCount = ref(3)
@@ -123,34 +128,49 @@ onBeforeUnmount(stapelZuruecksetzen)
     :title="t('patterns.heading')"
     :hint="t('patterns.hint')"
   >
+    <!-- Schalter ohne <label>: NSwitch ist ein div mit role="switch" (L-457). -->
     <div class="controls">
-      <label class="control">
-        <span class="control__label">{{ t('patterns.quotesMissingTitle') }}</span>
-        <NSwitch v-model:value="quotesMissing" />
-      </label>
+      <div class="control">
+        <span
+          id="patterns-quotes-label"
+          class="control__label"
+        >{{ t('patterns.quotesMissingTitle') }}</span>
+        <NSwitch
+          v-model:value="quotesMissing"
+          aria-labelledby="patterns-quotes-label"
+        />
+      </div>
 
       <label class="control">
         <span class="control__label">{{ t('patterns.missingCount') }}</span>
         <NInputNumber
-          v-model:value="missingCount"
+          :value="missingCount"
           :min="1"
           :max="99"
           size="small"
+          @update:value="missingCount = $event ?? missingCount"
         />
       </label>
 
-      <label class="control">
-        <span class="control__label">{{ t('patterns.targetsTitle') }}</span>
-        <NSwitch v-model:value="targetsExceeded" />
-      </label>
+      <div class="control">
+        <span
+          id="patterns-targets-label"
+          class="control__label"
+        >{{ t('patterns.targetsTitle') }}</span>
+        <NSwitch
+          v-model:value="targetsExceeded"
+          aria-labelledby="patterns-targets-label"
+        />
+      </div>
 
       <label class="control">
         <span class="control__label">{{ t('patterns.seconds') }}</span>
         <NInputNumber
-          v-model:value="seconds"
+          :value="seconds"
           :min="0"
           :max="60"
           size="small"
+          @update:value="seconds = $event ?? seconds"
         />
         <span class="control__hint">{{ secondsHint }}</span>
       </label>
@@ -202,6 +222,7 @@ onBeforeUnmount(stapelZuruecksetzen)
 .control {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
 
   &__label {
@@ -218,14 +239,7 @@ onBeforeUnmount(stapelZuruecksetzen)
 }
 
 .rules {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-left: var(--space-4);
-  max-width: 80ch;
-  color: rgb(var(--text-secondary));
-  line-height: 1.6;
-  list-style: disc;
+  @include regelliste;
 }
 
 .actions {
