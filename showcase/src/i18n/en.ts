@@ -355,7 +355,7 @@ export const en: MessageSchema = {
 
   charts: {
     heading: 'Charts',
-    hint: 'UxLineChart and UxRangeSelector from the package’s separate “charts” entry — chart.js is an optional peer dependency there, and the main entry never loads it. At the top a price history: amounts on the left, the same span on the right as change since the start. Below, three lines with different weights: measured bold, backtest faint, reference index dashed. Switch the theme: the colours follow.',
+    hint: 'UxLineChart and UxRangeSelector from the package’s separate “charts” entry — chart.js is an optional peer dependency there, and the main entry never loads it. At the top a price history: amounts on the left, the same span on the right as change since the start. In the middle, three lines with different weights: measured bold, backtest faint, reference index dashed. At the bottom, few values: each day appears once on the axis, a single price shows as a dot, and the intraday view uses round times. Switch the theme: the colours follow.',
     rangeLabel: 'Period',
     range1m: '1 M',
     range3m: '3 M',
@@ -369,6 +369,12 @@ export const en: MessageSchema = {
     reference: 'Reference index',
     onlyMeasured: 'Measured only',
     valueAria: 'Value history of the example portfolio with backtest and reference index',
+    fewLabel: 'Number of values',
+    few_one: '1 price',
+    few_two: '2 days',
+    few_three: '3 days',
+    few_intraday: 'Intraday',
+    fewAria: 'Price history of the example security with few values',
   },
 
 }

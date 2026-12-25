@@ -107,6 +107,10 @@ import { UxLineChart, UxRangeSelector } from '@mmit/ux-foundation/charts'
 //              :format-percent="percent" percent-axis chart-label="Price history" />
 ```
 
+Axis ticks fall on day boundaries for daily values and on round times for denser
+ones. Timestamps that all sit at midnight UTC count as calendar days, so format
+them in UTC. All other values follow local time.
+
 [↑ Contents](#contents)
 
 ---

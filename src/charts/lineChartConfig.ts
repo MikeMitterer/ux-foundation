@@ -12,6 +12,8 @@
  */
 import type { ChartConfiguration, ChartDataset, TooltipItem } from 'chart.js'
 
+import { MAX_TIME_TICKS, timeAxis } from './timeAxis'
+
 /** Ein Punkt: Zeitpunkt in Millisekunden und Wert. */
 export interface ChartPoint {
   x: number
@@ -150,8 +152,18 @@ export function percentAxisBounds(lines: readonly ChartLine[], padding = 0.05): 
   }
 }
 
-/** Darstellung einer Linie aus ihrer Rolle. */
+/**
+ * Darstellung einer Linie aus ihrer Rolle.
+ *
+ * Ein einzelner Punkt ergibt keinen Strich; er wird deshalb selbst gezeichnet.
+ */
 function datasetFor(line: ChartLine, palette: ChartPalette): ChartDataset<'line', ChartPoint[]> {
+  const dataset = lineStyleFor(line, palette)
+  if (line.points.length !== 1) return dataset
+  return { ...dataset, pointRadius: 4, pointHoverRadius: 5, pointBackgroundColor: dataset.borderColor }
+}
+
+function lineStyleFor(line: ChartLine, palette: ChartPalette): ChartDataset<'line', ChartPoint[]> {
   const emphasis = line.emphasis ?? 'primary'
   const base = {
     label: line.label,
@@ -212,8 +224,7 @@ export function buildLineChartConfig(
    * sonst auf „schöne“ Werte — bei Zeitstempeln in Millisekunden ein breiter
    * leerer Streifen vor dem ersten Punkt.
    */
-  const times = input.lines.flatMap((line) => line.points.map((point) => point.x))
-  const timeRange = times.length > 0 ? { min: Math.min(...times), max: Math.max(...times) } : {}
+  const time = timeAxis(input.lines.map((line) => line.points.map((point) => point.x)))
 
   return {
     type: 'line',
@@ -256,11 +267,15 @@ export function buildLineChartConfig(
         x: {
           type: 'linear',
           bounds: 'data',
-          ...timeRange,
+          ...(time ? { min: time.min, max: time.max } : {}),
+          // Ersetzt die Marken, die chart.js für Zahlen gewählt hat.
+          afterBuildTicks: (axis) => {
+            if (time) axis.ticks = time.ticks.map((value) => ({ value }))
+          },
           ticks: {
             color: textColor,
             font,
-            maxTicksLimit: 6,
+            maxTicksLimit: MAX_TIME_TICKS,
             maxRotation: 0,
             callback: (value) => formatters.date(Number(value), 'axis'),
           },

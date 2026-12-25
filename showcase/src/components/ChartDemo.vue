@@ -97,6 +97,29 @@ const valueLines = computed<ChartLine[]>(() => {
   return lines
 })
 
+// ─── Wenige Werte ───────────────────────────────────────────────────────────
+
+const FEW = ['one', 'two', 'three', 'intraday'] as const
+type Few = (typeof FEW)[number]
+const FEW_DAYS: Record<Exclude<Few, 'intraday'>, number> = { one: 1, two: 2, three: 3 }
+
+const fewOptions = computed(() => FEW.map((value) => ({ value, label: t(`charts.few_${value}`) })))
+
+/** Ein Handelstag in Ortszeit, alle sieben Minuten ab 9:07 — keine Messung liegt auf der vollen Stunde. */
+const intraday: ChartPoint[] = walk(73, 84, 5).map((point, index) => ({
+  x: new Date(2025, 0, 2, 9, 7 + index * 7).getTime(),
+  y: point.y,
+}))
+
+const few = ref<Few>('three')
+const fewLines = computed<ChartLine[]>(() => [
+  {
+    id: 'wenige',
+    label: t('charts.price'),
+    points: few.value === 'intraday' ? intraday : lastDays(price, FEW_DAYS[few.value]),
+  },
+])
+
 // ─── Formatierer — die App kennt Sprache und Währung ────────────────────────
 
 const money = computed(
@@ -122,7 +145,12 @@ function formatDate(x: number, context: DateContext): string {
     context === 'tooltip'
       ? { dateStyle: 'medium' }
       : { day: 'numeric', month: 'short' }
-  return new Intl.DateTimeFormat(locale.value, options).format(new Date(x))
+  // Tageskurse stehen auf Mitternacht UTC; in Ortszeit gelesen wäre es westlich davon der Vortag.
+  return new Intl.DateTimeFormat(locale.value, { ...options, timeZone: 'UTC' }).format(new Date(x))
+}
+
+function formatClock(x: number): string {
+  return new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(new Date(x))
 }
 
 function formatPercent(value: number): string {
@@ -180,6 +208,20 @@ function formatPercent(value: number): string {
         :format-date="formatDate"
         legend
         :chart-label="t('charts.valueAria')"
+      />
+    </section>
+
+    <section class="chartdemo__item">
+      <UxRangeSelector
+        v-model="few"
+        :options="fewOptions"
+        :group-label="t('charts.fewLabel')"
+      />
+      <UxLineChart
+        :lines="fewLines"
+        :format-value="formatValue"
+        :format-date="few === 'intraday' ? formatClock : formatDate"
+        :chart-label="t('charts.fewAria')"
       />
     </section>
   </div>

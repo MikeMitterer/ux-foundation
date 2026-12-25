@@ -4,8 +4,9 @@
  * Das Canvas gibt es in der Testumgebung nicht, die Konfiguration schon.
  * Belegt wird, was im Bild ankommt: dass die rechte Achse dieselbe Spanne in
  * Prozent beschriftet, dass gemessene, gerechnete und Vergleichslinien
- * verschieden stehen, dass Beschriftungen aus der App kommen und dass die
- * Farben die der gesetzten Palette sind.
+ * verschieden stehen, dass Beschriftungen aus der App kommen, dass die Marken
+ * der Zeitachse auf Tagen und runden Uhrzeiten liegen und dass die Farben die
+ * der gesetzten Palette sind.
  */
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -58,6 +59,24 @@ function input(overrides: Partial<LineChartInput> = {}): LineChartInput {
 function tick(scale: unknown, value: number): unknown {
   const callback = (scale as { ticks: { callback: (v: number) => unknown } }).ticks.callback
   return callback(value)
+}
+
+/** Die Marken der Zeitachse, wie chart.js sie nach `afterBuildTicks` zeichnet. */
+function timeTicks(...series: number[][]): number[] {
+  const lines = series.map((times, index) => ({
+    id: `linie${index}`,
+    label: 'Linie',
+    points: times.map((x) => ({ x, y: 100 })),
+  }))
+  const x = buildLineChartConfig(input({ lines }), PALETTE).options!.scales!.x
+  const axis = { ticks: [] as { value: number }[] }
+  ;(x as { afterBuildTicks: (axis: unknown) => void }).afterBuildTicks(axis)
+  return axis.ticks.map((mark) => mark.value)
+}
+
+/** So viele aufeinanderfolgende Tage ab dem 25.08.2026, Mitternacht UTC. */
+function utcDays(count: number): number[] {
+  return Array.from({ length: count }, (_, day) => Date.UTC(2026, 7, 25 + day))
 }
 
 describe('percentAxisBounds', () => {
@@ -125,6 +144,58 @@ describe('buildLineChartConfig', () => {
     expect(x.min).toBe(0)
     expect(x.max).toBe(5 * DAY)
     expect(x.bounds).toBe('data')
+  })
+
+  it('setzt bei wenigen Tageswerten genau eine Marke je Tag', () => {
+    expect(timeTicks(utcDays(2))).toEqual(utcDays(2))
+    expect(timeTicks(utcDays(3))).toEqual(utcDays(3))
+  })
+
+  it('bleibt auch bei langen Zeiträumen auf Tagesgrenzen, in gleichem Abstand', () => {
+    const ticks = timeTicks(utcDays(365))
+    const steps = ticks.slice(1).map((value, index) => value - ticks[index]!)
+
+    expect(ticks.length).toBeGreaterThan(3)
+    expect(ticks.length).toBeLessThanOrEqual(6)
+    expect(ticks.every((value) => value % DAY === 0)).toBe(true)
+    expect(new Set(steps).size).toBe(1)
+  })
+
+  it('folgt Tageswerten in Ortszeit auf die Mitternacht der Ortszeit', () => {
+    // 28.03. bis 30.03.: In Mitteleuropa liegt die Zeitumstellung dazwischen, ein Tag hat 23 Stunden.
+    const days = [28, 29, 30].map((day) => new Date(2026, 2, day).getTime())
+
+    expect(timeTicks(days)).toEqual(days)
+  })
+
+  it('setzt innerhalb eines Tages Marken auf runde Uhrzeiten', () => {
+    // Alle 7 Minuten von 09:07 bis 17:31 — keine Messung liegt auf einer vollen Stunde.
+    const times = Array.from({ length: 73 }, (_, i) => new Date(2026, 7, 25, 9, 7 + i * 7).getTime())
+
+    expect(timeTicks(times)).toEqual([10, 12, 14, 16].map((hour) => new Date(2026, 7, 25, hour).getTime()))
+  })
+
+  it('teilt einen Tag auch dann in Uhrzeiten, wenn seine Zeitpunkte auf verschiedenen Linien liegen', () => {
+    const morning = new Date(2026, 7, 25, 9, 7).getTime()
+    const evening = new Date(2026, 7, 25, 17, 31).getTime()
+
+    expect(timeTicks([morning], [evening])).toEqual(timeTicks([morning, evening]))
+    expect(timeTicks([morning], [evening])).toHaveLength(4)
+  })
+
+  it('zeigt eine Linie mit genau einem Punkt als Punkt, mit seinem Datum darunter', () => {
+    const [day] = utcDays(1)
+    const single: ChartLine = { ...KURS, points: [{ x: day!, y: 100 }] }
+    const config = buildLineChartConfig(input({ lines: [single, KURS] }), PALETTE)
+    const [dot, line] = config.data.datasets
+
+    expect(dot.pointRadius).toBeGreaterThan(0)
+    expect(line.pointRadius).toBe(0)
+
+    const x = buildLineChartConfig(input({ lines: [single] }), PALETTE).options!.scales!.x as { min: number; max: number }
+    expect(x.min).toBeLessThan(day!)
+    expect(x.max).toBeGreaterThan(day!)
+    expect(timeTicks([day!])).toEqual([day])
   })
 
   it('stellt gemessene, gerechnete und Vergleichslinien verschieden dar', () => {
