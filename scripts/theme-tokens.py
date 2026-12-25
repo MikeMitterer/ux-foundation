@@ -282,6 +282,13 @@ REGELN = [
     ("--text-muted", "--surface-raised", 3.0, True, "Rand des leeren Kästchens im Dialog"),
     ("--text-primary", "--surface-page", 3.0, True, "Rand des leeren Kästchens mit Fokus oder Mauszeiger auf der Seite"),
     ("--text-primary", "--surface-raised", 3.0, True, "Rand des leeren Kästchens mit Fokus oder Mauszeiger im Dialog"),
+    # WCAG 2.4.11 und 1.4.11: Der Ring liegt mit Abstand um das Element, also auf
+    # der Fläche dahinter. Auf den Leisten ist er `--text-bar`; die Kopfzeile ist
+    # damit oben schon strenger geprüft.
+    ("--focus-ring", "--surface-page", 3.0, True, "Fokusring auf der Seite"),
+    ("--focus-ring", "--surface-card", 3.0, True, "Fokusring auf der Karte"),
+    ("--focus-ring", "--surface-raised", 3.0, True, "Fokusring im Dialog"),
+    ("--text-bar", "--surface-statusbar-gerendert", 3.0, True, "Fokusring in der Statuszeile"),
     ("--accent", "--surface-card", 3.0, False, "Akzent als Fläche erkennbar"),
     ("--brand-contrast", "--brand-from", 3.0, False, "Zeichen auf der Plakette (heller Pol)"),
     ("--brand-contrast", "--brand-to", 3.0, False, "Zeichen auf der Plakette (dunkler Pol)"),

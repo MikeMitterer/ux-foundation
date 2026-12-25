@@ -117,6 +117,14 @@
   --surface-statusbar: var(--surface-card);
 
   /*
+   * Ring um das Element mit Tastaturfokus. Textfarbe statt Akzent: Der Akzent
+   * ist nicht in jeder Palette kräftig genug, und um einen Hauptknopf herum
+   * hätte der Ring die Farbe des Knopfs. Kopf- und Statuszeile setzen ihn auf
+   * ihre eigene Textfarbe um.
+   */
+  --focus-ring: var(--text-primary);
+
+  /*
    * Wie deckend die Leisten liegen. Beide laufen leicht durchscheinend mit
    * `backdrop-filter` — beim Scrollen schimmert der Inhalt darunter durch,
    * statt hart abgeschnitten zu werden.

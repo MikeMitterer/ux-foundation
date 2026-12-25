@@ -20,7 +20,9 @@
  *   `aria-labelledby`/`aria-describedby` mit dem Dialog verbunden; sonst
  *   landete ein Screenreader auf „Abbrechen“, ohne zu erfahren, wovon.
  * - **Kein ✕.** Naive beschriftet es fest mit dem englischen „close“; Abbrechen,
- *   Escape und ein Klick daneben schließen schon.
+ *   Escape und ein Klick daneben schließen schon. Aus demselben Grund trägt der
+ *   Bestätigen-Knopf ein `aria-label`: Naives Ladekreis heißt fest „loading“ und
+ *   stünde sonst vor dem Verb.
  *
  * Wann eine Rückfrage kommt, ist ein Urteil und steht im Skill
  * `ux-conventions`. Texte kommen fertig übersetzt herein.
@@ -141,6 +143,7 @@ function confirm(): void {
         </NButton>
         <NButton
           class="ux-confirm__confirm"
+          :aria-label="confirmLabel"
           :type="danger ? 'error' : 'primary'"
           :loading="busy"
           :disabled="confirmDisabled"

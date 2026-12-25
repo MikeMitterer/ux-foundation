@@ -165,3 +165,10 @@ $bp-gap: 0.02px;
     padding: $pad var(--space-6);
   }
 }
+
+// Ring um das Element mit Tastaturfokus — für `:focus-visible`. Ein negativer
+// Abstand legt ihn nach innen, wo ein Behälter Überstehendes abschneidet.
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid token(--focus-ring);
+  outline-offset: $offset;
+}

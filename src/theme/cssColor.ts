@@ -17,6 +17,17 @@ export function cssValue(name: string, root: HTMLElement = document.documentElem
 }
 
 /**
+ * Zerlegt ein Tripel (`23 23 23`) in seine Kanäle.
+ *
+ * @param triple Das Tripel, mit Leerzeichen oder Kommas.
+ * @returns `null`, wenn ein Kanal fehlt.
+ */
+export function channels(triple: string): [string, string, string] | null {
+  const [r, g, b] = triple.split(/[\s,]+/).filter(Boolean)
+  return r === undefined || g === undefined || b === undefined ? null : [r, g, b]
+}
+
+/**
  * Macht aus einem Tripel (`23 23 23`) eine fertige Farbe.
  *
  * Mit Kommas: Naive UIs Farbparser (seemly) kennt die Schreibweise mit
@@ -28,7 +39,7 @@ export function cssValue(name: string, root: HTMLElement = document.documentElem
  * @param alpha  Optionale Deckkraft zwischen 0 und 1.
  */
 export function rgb(triple: string, alpha?: number): string {
-  const [r, g, b] = triple.split(/[\s,]+/).filter(Boolean)
-  if (r === undefined || g === undefined || b === undefined) return 'transparent'
-  return alpha === undefined ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`
+  const parts = channels(triple)?.join(', ')
+  if (!parts) return 'transparent'
+  return alpha === undefined ? `rgb(${parts})` : `rgba(${parts}, ${alpha})`
 }

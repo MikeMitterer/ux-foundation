@@ -9,10 +9,30 @@
 
 import type { GlobalThemeOverrides } from 'naive-ui'
 
-import { cssValue, rgb } from './cssColor'
+import { channels, cssValue, rgb } from './cssColor'
 
 /** Farbe aus einem Token, wahlweise mit Deckkraft — fertig für Naive UI. */
 const token = (name: string, alpha?: number): string => rgb(cssValue(name), alpha)
+
+/**
+ * Ruhe, Mauszeiger und Druck einer Farbe, aus dem Token abgeleitet.
+ *
+ * Gemischt wird zur Textfarbe hin: Sie ist in dunklen Paletten hell und in
+ * hellen dunkel, und Naives Schrift auf gefüllten Knöpfen ist jeweils das
+ * Gegenteil. Der Kontrast nimmt mit jeder Stufe zu statt ab. Den Fokus färbt
+ * Naive wie den Mauszeiger.
+ */
+function stages(name: string): { rest: string; hover: string; pressed: string } {
+  const from = channels(cssValue(name))
+  const to = channels(cssValue('--text-primary'))
+  const mixed = (share: number): string => {
+    if (!from || !to) return token(name)
+    return rgb(
+      from.map((c, i) => Math.round(Number(c) * (1 - share) + Number(to[i]) * share)).join(' '),
+    )
+  }
+  return { rest: token(name), hover: mixed(0.15), pressed: mixed(0.3) }
+}
 
 /**
  * Baut die Overrides für das gerade aktive Theme.
@@ -24,7 +44,10 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
   const textPrimary = token('--text-primary')
   const textSecondary = token('--text-secondary')
   const border = token('--border-default')
-  const accent = token('--accent')
+  const accent = stages('--accent')
+  const error = stages('--status-out')
+  const success = stages('--status-ok')
+  const warning = stages('--status-near')
 
   /*
    * Was über dem Inhalt schwebt, bekommt einen Schatten — sonst klebt ein
@@ -51,11 +74,11 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       borderRadius: cssValue('--radius-sm'),
       borderRadiusSmall: cssValue('--radius-sm'),
 
-      primaryColor: accent,
-      primaryColorHover: accent,
-      primaryColorPressed: accent,
+      primaryColor: accent.rest,
+      primaryColorHover: accent.hover,
+      primaryColorPressed: accent.pressed,
       // Damit füllt Naives dunkle Vorlage Schalter, Regler und das inverse Menü.
-      primaryColorSuppl: accent,
+      primaryColorSuppl: accent.rest,
       textColorBase: textPrimary,
       textColor1: textPrimary,
       textColor2: textSecondary,
@@ -67,9 +90,15 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       popoverColor: surfaceRaised,
       bodyColor: token('--surface-page'),
       inputColor: surfaceRaised,
-      errorColor: token('--status-out'),
-      successColor: token('--status-ok'),
-      warningColor: token('--status-near'),
+      errorColor: error.rest,
+      errorColorHover: error.hover,
+      errorColorPressed: error.pressed,
+      successColor: success.rest,
+      successColorHover: success.hover,
+      successColorPressed: success.pressed,
+      warningColor: warning.rest,
+      warningColorHover: warning.hover,
+      warningColorPressed: warning.pressed,
 
       /*
        * Naives eigene Stufen. `boxShadow2` und `3` treiben unter anderem
@@ -140,6 +169,8 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
     Notification: {
       boxShadow: shadowSm,
       color: surfaceRaised,
+      // Wie der Balken darunter (`useStateNotification`), sonst Naives festes Blau.
+      iconColorInfo: accent.rest,
     },
     Message: {
       boxShadow: shadowSm,
