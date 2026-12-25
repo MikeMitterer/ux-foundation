@@ -9,7 +9,7 @@ Die Unterbefehle:
 
   repair  Hebt die leisen Textstufen bestehender Themes auf 4.5:1 an und
           verschiebt den Akzent, bis seine Schrift darauf 4.5:1 hält. Farbton
-          und Sättigung bleiben.
+          und Sättigung bleiben. Exit 1, wenn ein Theme von Hand zu lösen ist.
 
   build   Erzeugt einen Token-Block aus einer HSL-Vorgabe und *löst* dabei die
           Werte, an denen ein Grenzwert hängt, statt sie zu raten.
@@ -123,7 +123,7 @@ def als_hex(c: Farbe) -> str:
 
 # Rückfallkette: Wer ein Leisten-Token nicht setzt, bekommt diese Fläche.
 # Steht so in `tokens.css` an den Token selbst und muss hier stehen, sonst
-# meldet der Prüfer für jedes Theme ohne eigene Leisten fälschlich „fehlt".
+# meldete `_ursache` in einer Datei ohne diese Verweise fälschlich „fehlt".
 RUECKFALL = {
     "--surface-header": "--surface-page",
     "--surface-statusbar": "--surface-card",
@@ -210,6 +210,20 @@ def _aufloesen(name: str, eigene: dict[str, str], grund: dict[str, str],
     return None
 
 
+def _folgt(name: str, ziel: str, eigene: dict[str, str], grund: dict[str, str]) -> bool:
+    """Bekommt `name` seinen Wert von `ziel` — über var() oder Rückfall?"""
+    for _ in range(8):
+        if name == ziel:
+            return True
+        roh = eigene.get(name, grund.get(name))
+        verweis = _VERWEIS.match(roh) if roh is not None else None
+        weiter = verweis.group(1) if verweis else RUECKFALL.get(name) if roh is None else None
+        if weiter is None:
+            return False
+        name = weiter
+    return False
+
+
 def _zahl(name: str, eigene: dict[str, str], grund: dict[str, str]) -> float | None:
     """Liest einen Token, der keine Farbe ist, sondern eine blanke Zahl."""
     roh = eigene.get(name, grund.get(name))
@@ -288,13 +302,41 @@ REGELN = [
 ]
 
 
-def pruefe(theme: str, token: dict[str, Farbe]) -> tuple[list[str], list[str]]:
-    """Misst ein Theme gegen alle Regeln. Liefert (Fehler, Warnungen)."""
-    fehler, warnungen = [], []
+def _ursache(name: str, token: dict[str, Farbe]) -> str:
+    """Der Token, der in der Datei fehlt, wenn `name` keinen Wert hat.
 
-    for vorn, hinten, grenze, hart, warum in REGELN:
+    Eine gerenderte Fläche steht nicht in der Datei, und ein Leisten-Token darf
+    fehlen. Genannt wird deshalb, was man tatsächlich eintragen muss.
+    """
+    flaeche = name.removesuffix("-gerendert")
+    if flaeche != name:
+        for teil in (flaeche, "--surface-page"):
+            if teil not in token:
+                return _ursache(teil, token)
+        return GERENDERT[flaeche]
+    ziel = RUECKFALL.get(name)
+    return _ursache(ziel, token) if ziel and ziel not in token else name
+
+
+def pruefe(token: dict[str, Farbe]) -> tuple[list[str], list[str]]:
+    """Misst ein Theme gegen alle Regeln. Liefert (Fehler, Warnungen).
+
+    Ein Paar, das sich nicht messen lässt, ist kein bestandenes: Fehlt einer
+    harten Regel ein Token, ist das ein Fehler, je Token einmal genannt.
+    """
+    fehler, warnungen = [], []
+    gemeldet: set[str] = set()
+
+    # Harte Regeln zuerst, damit ein fehlender Token dort landet, wo er mehr wiegt.
+    for vorn, hinten, grenze, hart, warum in sorted(REGELN, key=lambda regel: not regel[3]):
         a, b = token.get(vorn), token.get(hinten)
         if a is None or b is None:
+            for name in (vorn, hinten):
+                ursache = _ursache(name, token)
+                if name not in token and ursache not in gemeldet:
+                    gemeldet.add(ursache)
+                    satz = f"{ursache} fehlt oder ist unlesbar — nicht messbar: {warum}"
+                    (fehler if hart else warnungen).append(satz)
             continue
         wert = kontrast(a, b)
         if wert < grenze:
@@ -333,7 +375,7 @@ def befehl_check(pfad: Path, ausführlich: bool) -> int:
 
     for name in sorted(themes):
         token = themes[name]
-        fehler, warnungen = pruefe(name, token)
+        fehler, warnungen = pruefe(token)
         if fehler:
             kaputt += 1
             zeichen, farbe = "FEHLER", ROT
@@ -355,7 +397,7 @@ def befehl_check(pfad: Path, ausführlich: bool) -> int:
 
     print()
     if kaputt:
-        print(faerbe(f"{kaputt} Theme(s) unter einem harten Grenzwert.", ROT))
+        print(faerbe(f"{kaputt} Theme(s) mit Fehlern.", ROT))
         return 1
     print(faerbe("Alle harten Grenzwerte eingehalten.", GRUEN))
     return 0
@@ -368,21 +410,21 @@ def naechster_wert(c: Farbe, gruende: list[Farbe], ziel: float) -> Farbe:
 
     Ausgehend vom heutigen Wert, in die Richtung, die den Kontrast erhöht. Ein
     gemeinsamer Zielwert für alle Themes gliche sie einander an und nähme ihnen
-    genau das, was sie unterscheidet.
+    genau das, was sie unterscheidet. Gelingt es dort nicht, folgt die andere:
+    Leise Schrift kann heller als die Karte und dunkler als die Kopfzeile sein.
     """
     h, s, start = nach_hsl(c)
     richtung = 1 if leuchtdichte(c) > leuchtdichte(max(gruende, key=leuchtdichte)) else -1
 
-    lightness = float(start)
-    while 0 <= lightness <= 100:
-        kandidat = aus_hsl(h, s, lightness)
-        if all(kontrast(kandidat, g) >= ziel for g in gruende):
-            return kandidat
-        lightness += richtung
+    for schritt in (richtung, -richtung):
+        for lightness in range(start, 101 if schritt > 0 else -1, schritt):
+            kandidat = aus_hsl(h, s, lightness)
+            if all(kontrast(kandidat, g) >= ziel for g in gruende):
+                return kandidat
     raise ValueError(f"kein Wert erreicht {ziel}:1")
 
 
-def _flaechen_fuer(token: dict[str, Farbe], leisten_token: str) -> list[Farbe]:
+def _flaechen_fuer(token: dict[str, Farbe], eigener_leistenwert: bool) -> list[Farbe]:
     """Flächen, gegen die eine leise Textstufe beim Reparieren bestehen muss.
 
     `--surface-raised` fehlt hier bewusst: `--text-secondary` hält 4.5:1 meist
@@ -392,19 +434,25 @@ def _flaechen_fuer(token: dict[str, Farbe], leisten_token: str) -> list[Farbe]:
 
     Die Leisten zählen nur mit, wenn das Theme dort keinen eigenen Wert hat:
     Bei hellem Inhalt zwischen dunklen Leisten kann keine einzelne Farbe beides.
+    Gemessen wird wie in `check` gegen die gerenderte Leiste.
     """
     flaechen = [token["--surface-card"]]
-    if leisten_token not in token:
-        flaechen.append(token.get("--surface-header", token["--surface-page"]))
-        flaechen.append(token.get("--surface-statusbar", token["--surface-card"]))
+    if not eigener_leistenwert:
+        gerendert = (token.get(f"{leiste}-gerendert", token.get(leiste)) for leiste in GERENDERT)
+        flaechen.extend(flaeche for flaeche in gerendert if flaeche is not None)
     return flaechen
 
 
 def befehl_repair(pfad: Path, schreiben: bool) -> int:
-    """Hebt die leisen Stufen auf 4.5:1 an, ohne Farbton und Sättigung zu ändern."""
+    """Hebt die leisen Stufen auf 4.5:1 an, ohne Farbton und Sättigung zu ändern.
+
+    Rückgabe ist der Exit-Code: 1, wenn ein Theme von Hand gelöst werden muss.
+    """
     text = pfad.read_text(encoding="utf-8")
     themes = lies_themes(pfad)
+    grund, roh = _bloecke(text)
     aenderungen: list[tuple[str, str, Farbe, Farbe]] = []
+    offen: list[str] = []
 
     for name in sorted(themes):
         token = themes[name]
@@ -414,9 +462,14 @@ def befehl_repair(pfad: Path, schreiben: bool) -> int:
         for stufe, leisten_token in (("--text-secondary", "--text-bar-secondary"),
                                      ("--text-muted", "--text-bar-muted")):
             alt = token.get(stufe)
-            gruende = _flaechen_fuer(token, leisten_token)
+            eigener = not _folgt(leisten_token, stufe, roh[name], grund)
+            gruende = _flaechen_fuer(token, eigener)
             if alt and not all(kontrast(alt, g) >= 4.5 for g in gruende):
-                aenderungen.append((name, stufe, alt, naechster_wert(alt, gruende, 4.5)))
+                try:
+                    aenderungen.append((name, stufe, alt, naechster_wert(alt, gruende, 4.5)))
+                except ValueError:
+                    offen.append(f"{name}: {stufe} trägt nicht auf Karte und Leisten zugleich — "
+                                 f"{leisten_token} im Theme eigens setzen")
 
         # Am Akzent bewegt sich die Fläche, nicht die Schrift: Letztere ist oft
         # schon weiß oder schwarz, dann gibt es keine Richtung mehr.
@@ -424,9 +477,14 @@ def befehl_repair(pfad: Path, schreiben: bool) -> int:
         if akzent and schrift and kontrast(akzent, schrift) < 4.5:
             aenderungen.append((name, "--accent", akzent, naechster_wert(akzent, [schrift], 4.5)))
 
+    for satz in offen:
+        print(f"{faerbe('✗', ROT)} {satz}", file=sys.stderr)
+    code = 1 if offen else 0
+
     if not aenderungen:
-        print(faerbe("Nichts zu tun — alle leisen Stufen halten 4.5:1.", GRUEN))
-        return 0
+        if not offen:
+            print(faerbe("Nichts zu tun — alle leisen Stufen halten 4.5:1.", GRUEN))
+        return code
 
     print(f"{'Theme':12} {'Token':20} {'vorher':>9} {'nachher':>9}")
     print("─" * 54)
@@ -440,7 +498,7 @@ def befehl_repair(pfad: Path, schreiben: bool) -> int:
         print(faerbe(f"\n{len(aenderungen)} Werte geschrieben.", GRUEN))
     else:
         print(faerbe("\nProbelauf — mit --schreiben anwenden.", GELB))
-    return 0
+    return code
 
 
 def _ersetze(text: str, theme: str, token: str, neu: Farbe) -> str:
@@ -607,11 +665,12 @@ def main() -> int:
             "  theme-tokens.py export src/styles/tokens.css   # alle Paletten lesen\n"
             "  theme-tokens.py beispiel > rezept.json\n"
             "  theme-tokens.py build rezept.json >> src/styles/tokens.css\n\n"
-            "`check` liefert Exit-Code 1, sobald ein harter Grenzwert reißt — damit\n"
-            "taugt es als Make-Target oder Vor-dem-Commit-Prüfung.\n\n"
+            "`check` liefert Exit-Code 1, sobald ein harter Grenzwert reißt oder ein Token\n"
+            "dafür fehlt — damit taugt es als Make-Target oder Vor-dem-Commit-Prüfung.\n\n"
             "`build` und `repair` unterscheiden sich absichtlich: Beim Erzeugen werden\n"
             "beide leisen Textstufen gegen die hellste Fläche gelöst (6:1 und 4.5:1),\n"
-            "beim Reparieren nur gegen die Karte (je 4.5:1).\n"
+            "beim Reparieren nur gegen die Karte (je 4.5:1) und gegen die Leisten, wenn das\n"
+            "Theme dort keinen eigenen Wert setzt.\n"
             "Gegen --surface-raised zu lösen würde die beiden Stufen dort\n"
             "ineinanderlaufen lassen; das bleibt deshalb ein weicher Hinweis."
         ),
