@@ -386,6 +386,36 @@ describe('UxInlineNumber — Öffnen ohne Eingabe', () => {
   })
 })
 
+/*
+ * Bei „-" meldet ein Zahlenfeld denselben leeren Wert wie nach bewusstem
+ * Leeren. Nur `validity.badInput` trennt die beiden, und auch das nur während
+ * der Eingabe: Beim Verlassen räumt Chromium das Feld auf, im `blur` steht dort
+ * schon `false`. `happy-dom` kennt nichts davon, der Test stellt den Ablauf nach.
+ */
+describe('UxInlineNumber — unvollständige Eingabe', () => {
+  async function leere(badInput: boolean, emptyValue: number | null, leave: 'blur' | 'Enter') {
+    const wrapper = makeWrapper({ value: -12, min: undefined, emptyValue })
+    const input = await openEditor(wrapper)
+    const validity = { badInput }
+    Object.defineProperty(input.element, 'validity', { value: validity })
+    await input.setValue('')
+    validity.badInput = false
+    if (leave === 'blur') await input.trigger('blur')
+    else await input.trigger('keydown', { key: leave })
+    return wrapper.emitted('commit')
+  }
+
+  it.each([
+    [null, 'blur'],
+    [null, 'Enter'],
+    [0, 'blur'],
+    [0, 'Enter'],
+  ] as const)('behält den Wert (Leerwert %s, %s), bewusstes Leeren übernimmt ihn', async (emptyValue, leave) => {
+    expect(await leere(true, emptyValue, leave)).toBeUndefined()
+    expect(await leere(false, emptyValue, leave)).toEqual([[emptyValue]])
+  })
+})
+
 describe('UxInlineNumber — Tastatur und Hilfstechnik', () => {
   afterEach(() => {
     document.body.innerHTML = ''
@@ -433,6 +463,12 @@ describe('UxInlineNumber — Tastatur und Hilfstechnik', () => {
     const wrapper = attach({ invalid: true })
     expect(wrapper.get('.inline-number__display').attributes('aria-invalid')).toBe('true')
     expect((await openEditor(wrapper)).attributes('aria-invalid')).toBe('true')
+
+    // Gesperrt bleibt ungültig ungültig, auch sichtbar.
+    const gesperrt = attach({ invalid: true, disabled: true })
+    expect(gesperrt.get('.inline-number__display').classes()).toEqual(
+      expect.arrayContaining(['inline-number__display--invalid', 'inline-number__display--disabled']),
+    )
 
     const gueltig = attach()
     expect(gueltig.get('.inline-number__display').attributes('aria-invalid')).toBeUndefined()

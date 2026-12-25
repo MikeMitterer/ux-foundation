@@ -84,6 +84,19 @@ const displayRef = ref<HTMLButtonElement | null>(null)
 /** Der Entwurf beim Öffnen — steht er beim Verlassen noch da, gab es keine Eingabe. */
 let openedWith = ''
 
+/**
+ * Steht im Feld etwas, das keine Zahl ist — etwa ein einzelnes „-"?
+ *
+ * Der Browser meldet dann denselben leeren Wert wie nach bewusstem Leeren.
+ * Festgehalten bei der Eingabe: Beim Verlassen räumt Chromium das Feld auf,
+ * und im `blur` ist der Unterschied nicht mehr zu sehen.
+ */
+let unfinished = false
+
+function onInput(event: Event): void {
+  unfinished = (event.target as HTMLInputElement).validity.badInput
+}
+
 /** Auf den von `Number.toFixed()` unterstützten Bereich begrenzte Dezimalstellen. */
 const normalizedPrecision = computed(() => {
   if (props.precision === undefined || !Number.isFinite(props.precision)) return undefined
@@ -95,17 +108,12 @@ const inputStep = computed(() =>
   normalizedPrecision.value === undefined ? 'any' : 10 ** -normalizedPrecision.value,
 )
 
-/** Zustand des Werts — steuert Farbe und Zeiger der Anzeige. */
-const valueState = computed(() => {
-  if (props.disabled) return 'disabled'
-  return props.invalid ? 'invalid' : 'normal'
-})
-
 async function startEdit(): Promise<void> {
   if (props.disabled) return
   // Ein nicht gesetzter Wert startet als leeres Feld, nicht als „null".
   openedWith = props.value === null ? '' : String(props.value)
   draft.value = openedWith
+  unfinished = false
   editing.value = true
   await nextTick()
   inputRef.value?.focus()
@@ -123,6 +131,8 @@ function parseDraft(): number | null {
   const raw = draft.value
   if (typeof raw === 'number') return raw
   const trimmed = raw.trim()
+  // Eine angefangene Zahl ist kein Leeren, der bisherige Wert bleibt.
+  if (unfinished) return Number.NaN
   /*
    * Bewusst gegen `undefined` geprüft und nicht `??` verwendet: `null` ist
    * seit dem Zustand „nicht gesetzt" ein **gültiger** Leerwert, und `??` hätte
@@ -232,6 +242,7 @@ function onKeydown(event: KeyboardEvent): void {
       :max="max"
       :aria-invalid="invalid || undefined"
       class="inline-number__field tabular-nums"
+      @input="onInput"
       @blur="commit"
       @keydown="onKeydown"
     >
@@ -241,7 +252,10 @@ function onKeydown(event: KeyboardEvent): void {
       ref="displayRef"
       type="button"
       class="inline-number__display tabular-nums"
-      :class="`inline-number__display--${valueState}`"
+      :class="{
+        'inline-number__display--disabled': disabled,
+        'inline-number__display--invalid': invalid,
+      }"
       :disabled="disabled"
       :aria-invalid="invalid || undefined"
       :title="disabled ? undefined : editLabel"
