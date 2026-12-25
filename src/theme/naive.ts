@@ -198,6 +198,13 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       color: surfaceRaised,
       border: `1px solid ${border}`,
     },
+    /*
+     * Das Kästchen nimmt sonst `borderRadiusSmall` — bei seiner Kantenlänge
+     * ein Kreis, und ein Kreis heißt „eines von mehreren“ statt „ja oder nein“.
+     */
+    Checkbox: {
+      borderRadius: cssValue('--radius-xs'),
+    },
   }
 }
 
