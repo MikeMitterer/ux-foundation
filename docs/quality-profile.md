@@ -16,8 +16,9 @@ oder Lint-Regel ist eine Konvention.
   der Lauf rot. Die Zahlen und die ausgenommenen Dateien stehen in
   `eslint.config.js`. Wer eine Grenze reißt, teilt auf, statt sie anzuheben.
 - **Was nicht misst:** Für die Länge einzelner Funktionen und für doppelten Code
-  gibt es keine Grenze. Python- und Shell-Skripte prüft ESLint nicht. Das fällt
-  nur im Review oder im Qualitätslauf auf.
+  gibt es keine Grenze. Python- und Shell-Skripte prüft ESLint nicht. Die
+  Dateien in `tests/` laufen nicht durch die Typprüfung. Das fällt nur im
+  Review oder im Qualitätslauf auf.
 - Eine Ausnahme von einer Regel steht an der Stelle, mit Grund.
 
 ## Aufbau und Zuständigkeiten
@@ -67,7 +68,12 @@ oder Lint-Regel ist eine Konvention.
    öffnen und das Geänderte dort bedienen, mit den Zuständen, auf die es ankommt:
    - nur mit der Tastatur: erreichbar, Fokus sichtbar, auslösbar;
    - in Telefonbreite (`phone` in `showcase/src/views/MobileView.vue`): nichts
-     abgeschnitten, alles bedienbar.
+     abgeschnitten, alles bedienbar;
+   - für Hilfstechnik: Jedes Bedienelement hat genau einen Namen, in der Sprache
+     der App. Beide Sprachen des Schaufensters ansehen. Name und Rolle zeigt
+     Chrome in den Entwicklerwerkzeugen unter „Elements“, Bereich
+     „Accessibility“, und zwar für das ausgewählte Element. Auszuwählen ist das,
+     welches den Fokus bekommt; bei Fremdkomponenten ist das oft ein inneres.
 3. **Änderungen an Auslieferung, Einstiegen oder Abhängigkeiten:** `make build`,
    dann `make build-check`.
 
