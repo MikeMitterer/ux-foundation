@@ -26,6 +26,7 @@ DOCS=(
 LINKS_ONLY=(
     "AGENTS.md"
     "CLAUDE.md"
+    "docs/quality-profile.md"
 )
 
 # Aus DOCS und LINKS_ONLY ausgenommen: Datei, Ordner samt Inhalt oder Muster (ein Muster
