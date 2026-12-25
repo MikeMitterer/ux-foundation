@@ -13,22 +13,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { safeStorage } from '@ux/index'
 
-const KEY = 'test.key'
+import { fakeStorage } from './helpers'
 
-/** Ersatz für den localStorage — happy-dom bringt einen mit, dieser ist leer. */
-function fakeStorage(): Storage {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index) => [...values.keys()][index] ?? null,
-    get length() {
-      return values.size
-    },
-  } as Storage
-}
+const KEY = 'test.key'
 
 /** Setzt einen Speicher ein — oder einen, dessen bloßer Zugriff wirft. */
 function useStorage(storage: Storage | 'wirft' | undefined): void {

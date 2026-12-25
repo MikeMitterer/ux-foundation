@@ -6,10 +6,9 @@
  * zweites Mal zu entstehen. Geändert hat sich beim Umzug nur, woher die Wörter
  * und die Adressen kommen: aus Props statt aus Katalog und Router.
  *
- * Der Inhalt des Hinweises lebt in einem `NTooltip` und wird erst beim
- * Überfahren eingehängt. Geprüft wird er deshalb über `show`, nicht über einen
- * simulierten Mauszeiger — und mit `to: false`, damit er nicht ans `body`
- * teleportiert wird.
+ * Der Inhalt des Hinweises lebt in einem `NTooltip` und wird erst beim Öffnen
+ * eingehängt, am Ende von `body`. Die Tests öffnen ihn wie ein Mensch, mit
+ * Mauszeiger oder Fokus, und suchen den Inhalt im ganzen Dokument.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -18,8 +17,8 @@ import { h, nextTick } from 'vue'
 
 import { UxInfoHint } from '@ux/index'
 
-/** Hängt den Hinweis mit dauerhaft offenem Tooltip ein. */
-function mountOpen(props: Record<string, unknown>) {
+/** Hängt den Hinweis ins Dokument, mit echtem Tooltip. Offen ist er noch nicht. */
+function mountInDocument(props: Record<string, unknown>) {
   return mount(UxInfoHint, {
     props,
     global: { stubs: { NTooltip: false } },
@@ -90,7 +89,7 @@ describe('UxInfoHint', () => {
   })
 
   it('zeigt beide Verweise mit ihren Adressen', async () => {
-    const wrapper = mountOpen({
+    const wrapper = mountInDocument({
       text: 'Kurz erklärt.',
       moreHref: '#/method#bands',
       moreLabel: 'Mehr dazu →',
@@ -171,7 +170,7 @@ describe('UxInfoHint', () => {
   it('lässt einen Verweis weg, dessen Beschriftung fehlt', async () => {
     // Ein Paket hat keinen Katalog — ohne Wort aus der App bleibt der Verweis
     // weg, statt ein erfundenes zu zeigen.
-    const wrapper = mountOpen({
+    const wrapper = mountInDocument({
       text: 'Kurz erklärt.',
       moreHref: '#/method#bands',
       settingHref: '#/settings?tab=calc',
@@ -194,7 +193,7 @@ describe('UxInfoHint', () => {
  * Seite an. Beides gleicht die Komponente aus.
  */
 describe('UxInfoHint — nur mit der Tastatur', () => {
-  let wrapper: ReturnType<typeof mountOpen> | undefined
+  let wrapper: ReturnType<typeof mountInDocument> | undefined
 
   afterEach(() => {
     wrapper?.unmount()
@@ -205,7 +204,7 @@ describe('UxInfoHint — nur mit der Tastatur', () => {
   const trigger = () => document.querySelector<HTMLElement>('.ux-hint__trigger') as HTMLElement
 
   async function openByFocus(props: Record<string, unknown> = {}): Promise<void> {
-    wrapper = mountOpen({
+    wrapper = mountInDocument({
       text: 'Kurz erklärt.',
       moreHref: '#/method',
       moreLabel: 'Mehr dazu →',

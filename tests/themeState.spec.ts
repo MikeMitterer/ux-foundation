@@ -35,6 +35,8 @@ import {
   type ThemeId,
 } from '@ux/index'
 
+import { fakeStorage } from './helpers'
+
 /** Jeder Test bekommt einen eigenen Schlüssel — der Zustand ist je Schlüssel geteilt. */
 let counter = 0
 function freshKey(): string {
@@ -58,21 +60,6 @@ const otherDark = THEME_IDS.find((id) => THEMES[id].isDark && id !== DEFAULT_DAR
 const otherLight = THEME_IDS.find(
   (id) => !THEMES[id].isDark && id !== DEFAULT_LIGHT_THEME,
 ) as ThemeId
-
-/** Ein leerer Speicher je Test; happy-dom bringt hier keinen brauchbaren mit. */
-function fakeStorage(): Storage {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index) => [...values.keys()][index] ?? null,
-    get length() {
-      return values.size
-    },
-  } as Storage
-}
 
 beforeEach(() => {
   Object.defineProperty(window, 'localStorage', { value: fakeStorage(), configurable: true })

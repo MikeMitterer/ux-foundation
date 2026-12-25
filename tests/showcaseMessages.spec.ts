@@ -13,11 +13,16 @@
  *    Nachricht und bricht beim Kompilieren des Katalogs ab. Sichtbar wird das
  *    nur im Browser, nicht im Build; in `de.ts` steht deshalb ein Kommentar
  *    darüber. Ein Kommentar hält niemanden auf, ein Test schon.
+ * 3. **Leser.** Ein Schlüssel, den keine Ansicht mehr zeigt, bleibt sonst
+ *    liegen und wird weiter übersetzt.
  */
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 import { de } from '../showcase/src/i18n/de'
 import { en } from '../showcase/src/i18n/en'
+import { filesIn } from './helpers'
 
 /** Ein Katalog ist zwei Ebenen tief: Gruppe → Schlüssel → Text. */
 type Catalog = Record<string, Record<string, string>>
@@ -47,6 +52,31 @@ function placeholders(text: string): string[] {
   return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort()
 }
 
+/** Quellen des Schaufensters ohne die Kataloge selbst. */
+const SOURCES = [...filesIn('showcase/src', '.vue'), ...filesIn('showcase/src', '.ts')]
+  .filter((file) => !/i18n\/(?:de|en)\.ts$/.test(file))
+  .map((file) => readFileSync(file, 'utf8'))
+  .join('\n')
+
+/** Jeder Text in Anführungszeichen: ganze Schlüssel und die Teile, aus denen welche entstehen. */
+const LITERALS = new Set([...SOURCES.matchAll(/(['"])([\w.-]+)\1/g)].map((match) => match[2]))
+
+/**
+ * Zusammengesetzte Schlüssel wie `confirm.${variant}Title`, als Muster.
+ *
+ * Eine Liste von Ausnahmen gibt es dafür nicht: Was an die Stelle der Variablen
+ * tritt, muss selbst irgendwo im Schaufenster als Text stehen.
+ */
+const COMPOSED = [...SOURCES.matchAll(/\bt\(\s*`(\w+\.\w*)\$\{[^}]+\}(\w*)`/g)].map(
+  ([, before = '', after = '']) => new RegExp(`^${before.replace('.', '\\.')}(\\w+)${after}$`),
+)
+
+/** Zeigt eine Ansicht diesen Schlüssel an? */
+function isRead(path: string): boolean {
+  if (LITERALS.has(path)) return true
+  return COMPOSED.some((pattern) => LITERALS.has(pattern.exec(path)?.[1] ?? ''))
+}
+
 const GERMAN = messages(de as unknown as Catalog)
 const ENGLISH = messages(en as unknown as Catalog)
 
@@ -65,6 +95,16 @@ describe('Schaufenster-Kataloge', () => {
 
   it.each([...GERMAN, ...ENGLISH])('%s enthält kein @', (_path, text) => {
     expect(text).not.toContain('@')
+  })
+
+  it('führen keinen Schlüssel, den niemand anzeigt', () => {
+    expect(GERMAN.map(([path]) => path).filter((path) => !isRead(path))).toEqual([])
+  })
+
+  it('merken einen toten Schlüssel, auch neben zusammengesetzten', () => {
+    // Die drei, die im Qualitätslauf T-54 auffielen; `demo.${name}` gab es damals schon.
+    expect(COMPOSED.length).toBeGreaterThan(5)
+    expect(['demo.rebalancing', 'demo.exchanges', 'demo.analysis'].filter(isRead)).toEqual([])
   })
 
   it('sind nicht leer', () => {

@@ -27,6 +27,7 @@ import {
   i18n,
 } from '../showcase/src/i18n'
 import { useLocale } from '../showcase/src/composables/useLocale'
+import { fakeStorage } from './helpers'
 
 /**
  * Spielt ein **anderes** Dokument, das die Sprache umgestellt hat.
@@ -161,16 +162,11 @@ describe('Der Umschalter sagt an, was er tut', () => {
    */
   function installStorage(failing = false): Map<string, string> {
     const entries = new Map<string, string>()
-    const storage = {
-      getItem: (key: string) => entries.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        if (failing) throw new Error('Speicher nicht verfügbar')
-        entries.set(key, value)
-      },
-      removeItem: (key: string) => void entries.delete(key),
-      clear: () => entries.clear(),
-      key: () => null,
-      length: 0,
+    const storage = fakeStorage(entries)
+    if (failing) {
+      storage.setItem = () => {
+        throw new Error('Speicher nicht verfügbar')
+      }
     }
     Object.defineProperty(window, 'localStorage', { value: storage, configurable: true })
     return entries

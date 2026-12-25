@@ -314,9 +314,8 @@ describe('UxInlineNumber — Löschkreuz', () => {
   /**
    * Das Löschkreuz.
    *
-   * Gesucht wird über die Übersetzung, nicht über den deutschen Text: Die
-   * Vorgabesprache ist Englisch, und ein Test, der an einer Sprache klebt,
-   * bricht beim nächsten Wechsel.
+   * Gesucht wird über den Namen, den `makeWrapper` als `clearLabel` hineingibt:
+   * Das Paket bringt selbst keinen Text mit.
    */
   const clearButton = (wrapper: ReturnType<typeof mount>) =>
     wrapper

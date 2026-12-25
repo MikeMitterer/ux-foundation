@@ -13,8 +13,8 @@
  * Variable durch, die Variable steht in den Token, und niemand rechnet sie
  * daneben noch einmal von Hand nach.
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -23,21 +23,10 @@ import { defineComponent, h, nextTick, onMounted } from 'vue'
 
 import { UxNotificationProvider } from '@ux/index'
 
+import { vueFiles } from './helpers'
+
 const tokensCss = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8')
 const topbarVue = readFileSync(resolve(process.cwd(), 'src/components/UxTopbar.vue'), 'utf8')
-
-/** Beide Bäume: das Paket selbst und das Schaufenster. */
-const BAEUME = [resolve(process.cwd(), 'src'), resolve(process.cwd(), 'showcase/src')]
-
-/** Alle `.vue`-Dateien unter einem Baum, rekursiv. */
-function vueFiles(dir?: string): string[] {
-  if (dir === undefined) return BAEUME.flatMap((baum) => vueFiles(baum))
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name)
-    if (entry.isDirectory()) return vueFiles(path)
-    return entry.name.endsWith('.vue') ? [path] : []
-  })
-}
 
 describe('Token für die Lage der Toasts', () => {
   it('kennt die Höhe der Kopfzeile', () => {

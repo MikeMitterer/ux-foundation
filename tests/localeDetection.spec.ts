@@ -10,27 +10,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { browserLocale, detectLocale, persistLocale } from '@ux/index'
 
+import { fakeStorage } from './helpers'
+
 const VERFUEGBAR = ['de', 'en'] as const
 const STORAGE_KEY = 'test.locale'
 
 /** Stellt die Sprachliste des Browsers, in Präferenz-Reihenfolge. */
 function pretendBrowser(...sprachen: string[]): void {
   vi.stubGlobal('navigator', { languages: sprachen, language: sprachen[0] ?? '' })
-}
-
-/** Ersatz für den localStorage — happy-dom bringt einen mit, dieser ist leer. */
-function fakeStorage(): Storage {
-  const values = new Map<string, string>()
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-    clear: () => values.clear(),
-    key: (index) => [...values.keys()][index] ?? null,
-    get length() {
-      return values.size
-    },
-  } as Storage
 }
 
 let storage: Storage
