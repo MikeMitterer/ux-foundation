@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /**
- * Bedienbare Vorführung der Zahl in der Tabellenzeile: Bestand und Ziel lassen
- * sich ändern, die Summe der Ziele rechnet mit.
+ * Bedienbare Vorführung der Zahl in der Tabellenzeile: Bestand, Ziel und
+ * Korrektur lassen sich ändern, die Summe der Ziele rechnet mit. Der Schalter
+ * darunter sperrt alle Zellen.
  */
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { NSwitch } from 'naive-ui'
 
 import { UxInlineNumber } from '@ux/index'
 
@@ -15,13 +17,17 @@ interface Position {
   name: string
   units: number
   target: number
+  /** Negativ, genauer als angezeigt oder nicht gesetzt — was Hineinklicken nicht ändern darf. */
+  correction: number | null
 }
 
 const positions = ref<Position[]>([
-  { symbol: 'VGWL.DE', name: 'Vanguard FTSE All-World', units: 500, target: 45 },
-  { symbol: 'EQQQ.DE', name: 'Invesco Nasdaq-100', units: 50, target: 15 },
-  { symbol: '4GLD.DE', name: 'Xetra-Gold', units: 100, target: 10 },
+  { symbol: 'VGWL.DE', name: 'Vanguard FTSE All-World', units: 500, target: 45, correction: -0.12345 },
+  { symbol: 'EQQQ.DE', name: 'Invesco Nasdaq-100', units: 50, target: 15, correction: 1.5 },
+  { symbol: '4GLD.DE', name: 'Xetra-Gold', units: 100, target: 10, correction: null },
 ])
+
+const locked = ref(false)
 
 /** Summe der Ziele — über 100 % ist ungültig und färbt die Zellen. */
 const targetSum = ref(70)
@@ -31,8 +37,8 @@ function recalcSum(): void {
 }
 
 /*
- * `null` kann hier nicht auftreten — beide Spalten geben einen zahligen
- * Leerwert vor. Die Signatur nimmt es trotzdem entgegen, weil das Ereignis es
+ * `null` kann hier nicht auftreten — Bestand hat keinen Leerwert, Ziel einen
+ * zahligen. Die Signatur nimmt es trotzdem entgegen, weil das Ereignis es
  * seit dem Zustand „nicht gesetzt" mitbringt; still auf `0` zu fallen wäre
  * genau der Datenverlust, den die Komponente vermeiden soll.
  */
@@ -52,12 +58,14 @@ function setTarget(position: Position, value: number | null): void {
     <thead>
       <tr>
         <th>{{ t('table.symbol') }}</th>
-        <th>{{ t('table.name') }}</th>
         <th class="grid__num">
           {{ t('own.units') }}
         </th>
         <th class="grid__num">
           {{ t('own.target') }}
+        </th>
+        <th class="grid__num">
+          {{ t('own.correction') }}
         </th>
       </tr>
     </thead>
@@ -66,9 +74,9 @@ function setTarget(position: Position, value: number | null): void {
         v-for="position in positions"
         :key="position.symbol"
       >
-        <td>{{ position.symbol }}</td>
-        <td class="grid__muted">
-          {{ position.name }}
+        <td>
+          {{ position.symbol }}
+          <span class="grid__name">{{ position.name }}</span>
         </td>
         <td class="grid__num">
           <UxInlineNumber
@@ -76,6 +84,7 @@ function setTarget(position: Position, value: number | null): void {
             :display="n(position.units)"
             :precision="0"
             :min="0"
+            :disabled="locked"
             :edit-label="t('own.edit')"
             :clear-label="t('own.clear')"
             @commit="setUnits(position, $event)"
@@ -95,16 +104,30 @@ function setTarget(position: Position, value: number | null): void {
             :max="100"
             :empty-value="0"
             :invalid="targetSum > 100"
+            :disabled="locked"
             :edit-label="t('own.edit')"
             :clear-label="t('own.clear')"
             @commit="setTarget(position, $event)"
+          />
+        </td>
+        <td class="grid__num">
+          <!-- Ohne `min`: Eine Korrektur darf negativ sein. Leer heißt „nicht gesetzt“. -->
+          <UxInlineNumber
+            :value="position.correction"
+            :display="position.correction === null ? '—' : `${n(position.correction, { maximumFractionDigits: 2 })} %`"
+            :precision="2"
+            :empty-value="null"
+            :disabled="locked"
+            :edit-label="t('own.edit')"
+            :clear-label="t('own.clear')"
+            @commit="position.correction = $event"
           />
         </td>
       </tr>
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="3">
+        <td colspan="2">
           {{ t('own.targetSum') }}
         </td>
         <td
@@ -113,9 +136,18 @@ function setTarget(position: Position, value: number | null): void {
         >
           {{ n(targetSum) }} %
         </td>
+        <td />
       </tr>
     </tfoot>
   </table>
+  <!-- Kein <label>: Es beschriftet NSwitch nicht, siehe `ProgressDemo.vue`. -->
+  <span class="lock">
+    <NSwitch
+      v-model:value="locked"
+      aria-labelledby="inline-locked-label"
+    />
+    <span id="inline-locked-label">{{ t('own.inlineLocked') }}</span>
+  </span>
 </template>
 
 <style scoped lang="scss">
@@ -148,13 +180,32 @@ function setTarget(position: Position, value: number | null): void {
     }
   }
 
-  &__muted {
+  /* Unter dem Kürzel statt in eigener Spalte: Am Telefon passen sonst die
+     Zahlen nicht daneben. */
+  &__name {
+    display: block;
+    font-size: var(--font-xs);
     color: rgb(var(--text-secondary));
+  }
+
+  @include below(sm) {
+    th,
+    td {
+      padding-inline: var(--space-1);
+    }
   }
 
   tfoot td {
     border-bottom: none;
     color: rgb(var(--text-secondary));
   }
+}
+
+.lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--font-sm);
 }
 </style>

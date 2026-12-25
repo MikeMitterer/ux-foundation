@@ -8,8 +8,9 @@
  * Eingabe — die Zelle sprang kommentarlos auf den alten Wert zurück.
  */
 
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import UxInlineNumber from '@ux/components/UxInlineNumber.vue'
 
 /** Öffnet den Editor und liefert das Eingabefeld. */
@@ -351,5 +352,89 @@ describe('UxInlineNumber — Löschkreuz', () => {
     await clearButton(wrapper)?.trigger('click')
 
     expect(wrapper.find('input').exists()).toBe(false)
+  })
+})
+
+/*
+ * Hineinklicken und wieder weg ist keine Eingabe. Der Vergleich mit dem
+ * gerundeten und begrenzten Wert hielt es trotzdem für eine und schrieb still
+ * einen anderen Wert zurück.
+ */
+describe('UxInlineNumber — Öffnen ohne Eingabe', () => {
+  it.each([
+    ['einen negativen Wert ohne min', { value: -5, min: undefined }],
+    ['einen Wert mit mehr Stellen als precision', { value: 1.23456, precision: 2 }],
+    ['einen Wert über max', { value: 150, max: 100 }],
+    ['einen nicht gesetzten Wert mit Ersatzwert', { value: null, emptyValue: 0 }],
+  ])('lässt %s unverändert', async (_name, props) => {
+    const verlassen = makeWrapper(props)
+    await (await openEditor(verlassen)).trigger('blur')
+    expect(verlassen.emitted('commit'), 'Wegklicken').toBeUndefined()
+
+    const bestaetigt = makeWrapper(props)
+    await (await openEditor(bestaetigt)).trigger('keydown', { key: 'Enter' })
+    expect(bestaetigt.emitted('commit'), 'Enter').toBeUndefined()
+  })
+
+  it('begrenzt eine Eingabe ohne min nicht nach unten', async () => {
+    const wrapper = makeWrapper({ min: undefined })
+    const input = await openEditor(wrapper)
+    await input.setValue('-20')
+    await input.trigger('blur')
+
+    expect(wrapper.emitted('commit')).toEqual([[-20]])
+  })
+})
+
+describe('UxInlineNumber — Tastatur und Hilfstechnik', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  /** Hängt die Zelle ins Dokument ein — nur dort gibt es einen Fokus. */
+  function attach(props: Record<string, unknown> = {}) {
+    return mount(UxInlineNumber, {
+      props: { value: 10, display: '10', editLabel: LABEL_EDIT, clearLabel: LABEL_CLEAR, ...props },
+      attachTo: document.body,
+    })
+  }
+
+  it.each(['Enter', 'Escape'])('gibt den Fokus nach %s an die Anzeige zurück', async (key) => {
+    const wrapper = attach()
+    await (await openEditor(wrapper)).trigger('keydown', { key })
+    await nextTick()
+
+    expect(document.activeElement).toBe(wrapper.get('.inline-number__display').element)
+  })
+
+  it('holt den Fokus nicht zurück, wenn man das Feld verlässt', async () => {
+    const wrapper = attach()
+    const nachbar = document.body.appendChild(document.createElement('button'))
+    await openEditor(wrapper)
+    nachbar.focus()
+    await nextTick()
+    await nextTick()
+
+    expect(wrapper.find('input').exists()).toBe(false)
+    expect(document.activeElement).toBe(nachbar)
+  })
+
+  it('gibt den Fokus nach dem Leeren an die Anzeige zurück', async () => {
+    const wrapper = attach({ emptyValue: 0 })
+    const kreuz = wrapper.get<HTMLButtonElement>('.inline-number__clear')
+    kreuz.element.focus()
+    await kreuz.trigger('click')
+    await nextTick()
+
+    expect(document.activeElement).toBe(wrapper.get('.inline-number__display').element)
+  })
+
+  it('meldet einen ungültigen Wert auch der Hilfstechnik', async () => {
+    const wrapper = attach({ invalid: true })
+    expect(wrapper.get('.inline-number__display').attributes('aria-invalid')).toBe('true')
+    expect((await openEditor(wrapper)).attributes('aria-invalid')).toBe('true')
+
+    const gueltig = attach()
+    expect(gueltig.get('.inline-number__display').attributes('aria-invalid')).toBeUndefined()
   })
 })
