@@ -277,6 +277,8 @@ REGELN = [
     # Die Karte fehlt hier, weil dasselbe Paar oben schon strenger geprüft wird.
     ("--text-muted", "--surface-page", 3.0, True, "Rand des leeren Kästchens auf der Seite"),
     ("--text-muted", "--surface-raised", 3.0, True, "Rand des leeren Kästchens im Dialog"),
+    ("--text-primary", "--surface-page", 3.0, True, "Rand des leeren Kästchens mit Fokus oder Mauszeiger auf der Seite"),
+    ("--text-primary", "--surface-raised", 3.0, True, "Rand des leeren Kästchens mit Fokus oder Mauszeiger im Dialog"),
     ("--accent", "--surface-card", 3.0, False, "Akzent als Fläche erkennbar"),
     ("--brand-contrast", "--brand-from", 3.0, False, "Zeichen auf der Plakette (heller Pol)"),
     ("--brand-contrast", "--brand-to", 3.0, False, "Zeichen auf der Plakette (dunkler Pol)"),

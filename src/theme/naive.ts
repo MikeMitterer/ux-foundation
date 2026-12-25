@@ -204,10 +204,17 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
      *
      * Leer hat es außer dem Rand nichts, woran man es erkennt. `--border-default`
      * trennt nur Flächen und ist dafür zu blass. Gesperrt bleibt es blass.
+     *
+     * Mit Fokus wird der Rand zur Textfarbe statt zum Akzent, denn der ist auf
+     * der Dialogfläche nicht in jeder Palette kräftig genug. Den Akzent zeigt
+     * weiter der Ring um das Kästchen. Dieselbe Farbe gilt unter dem
+     * Mauszeiger; Naive hat dafür keinen eigenen Wert, die Regel steht in
+     * `reset.css`.
      */
     Checkbox: {
       borderRadius: cssValue('--radius-xs'),
       border: `1px solid ${token('--text-muted')}`,
+      borderFocus: `1px solid ${textPrimary}`,
     },
   }
 }
@@ -271,6 +278,7 @@ export function buildBarNaiveOverrides(): GlobalThemeOverrides {
     // Sonst erbt das Kästchen den Rand, den die Inhalts-Brücke ihm gibt.
     Checkbox: {
       border: `1px solid ${textBarMuted}`,
+      borderFocus: `1px solid ${textBar}`,
     },
     Button: {
       /*

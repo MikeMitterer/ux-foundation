@@ -65,6 +65,21 @@ button {
   cursor: pointer;
 }
 
+/*
+ * Das leere Kästchen von Naive UI unter dem Mauszeiger.
+ *
+ * Naive nimmt dafür denselben Wert wie für das angehakte (`borderChecked`),
+ * also den Akzent, und der ist auf manchen Flächen zu schwach. Über die
+ * Theme-Werte lässt sich das eine nicht ohne das andere ändern. Welche Farbe
+ * stattdessen gilt, bestimmt `borderFocus` in `src/theme/naive.ts`.
+ *
+ * `.n-checkbox-box` steht nur für das Gewicht der Regel da: Ohne es entschiede
+ * die Reihenfolge der Stylesheets, und Naive lädt seines erst zur Laufzeit.
+ */
+.n-checkbox:not(.n-checkbox--checked, .n-checkbox--indeterminate, .n-checkbox--disabled):hover .n-checkbox-box .n-checkbox-box__border {
+  border: var(--n-border-focus);
+}
+
 ul,
 ol {
   padding: 0;

@@ -271,7 +271,11 @@ describe('useNaiveThemeOverrides', () => {
     }
 
     expect(cssVar('.on-content', '--n-border')).toBe(`1px solid ${color('--text-muted')}`)
+    expect(cssVar('.on-content', '--n-border-focus')).toBe(`1px solid ${color('--text-primary')}`)
     expect(cssVar('.on-bar', '--n-border')).toBe(`1px solid ${color('--text-bar-muted')}`)
+    expect(cssVar('.on-bar', '--n-border-focus')).toBe(`1px solid ${color('--text-bar')}`)
+    // Angehakt trägt es weiter den Akzent.
+    expect(cssVar('.on-content', '--n-border-checked')).toBe(`1px solid ${color('--accent')}`)
 
     const quiet = color('--border-default')
     expect(cssVar('.locked', '--n-border-disabled')).toBe(`1px solid ${quiet}`)
@@ -279,5 +283,30 @@ describe('useNaiveThemeOverrides', () => {
     expect(cssVar('.n-input', '--n-border')).toBe(`1px solid ${quiet}`)
     expect(cssVar('.n-card', '--n-border-color')).toBe(quiet)
     wrapper.unmount()
+  })
+
+  /*
+   * Unter dem Mauszeiger malt Naive das leere Kästchen im Akzent, und der ist
+   * nicht in jeder Palette kräftig genug. Die Regel dagegen steht in
+   * `reset.css` und hängt an Klassennamen von Naive; benennt eine neue Version
+   * sie um, greift die Regel still nicht mehr. `:hover` selbst kann happy-dom
+   * nicht nachstellen, deshalb wird es für den Vergleich weggelassen.
+   */
+  it('trifft mit der Regel für den Mauszeiger nur das leere, bedienbare Kästchen', () => {
+    const css = readFileSync(join(process.cwd(), 'src/styles/reset.css'), 'utf8')
+    const rule = /^(\.n-checkbox[^{]*:hover[^{]*)\{\s*border: var\(--n-border-focus\);\s*\}/m.exec(css)
+    const selector = rule?.[1]?.replace(':hover', '').trim() ?? ''
+    expect(selector).not.toBe('')
+
+    const hits = (props: Record<string, unknown>) => {
+      const wrapper = mount(NCheckbox, { props })
+      const count = wrapper.element.parentElement?.querySelectorAll(selector).length
+      wrapper.unmount()
+      return count
+    }
+    expect(hits({})).toBe(1)
+    expect(hits({ checked: true })).toBe(0)
+    expect(hits({ indeterminate: true })).toBe(0)
+    expect(hits({ disabled: true })).toBe(0)
   })
 })
