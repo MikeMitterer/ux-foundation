@@ -202,10 +202,12 @@ export const de = {
     hint: 'Was dieses Paket selbst mitbringt. Zwei davon stehen gerade auf dem Bildschirm — die Kopfzeile oben und die Statuszeile unten.',
     inlineHeading: 'Inline-Editing',
     inlineHint:
-      'Im Ruhezustand sieht der Wert wie Text aus; ein Eingabefeld je Zelle würde die Tabelle mit Rahmen überziehen. Klick macht daraus ein Feld, Enter oder Wegklicken übernimmt, Escape verwirft. Beim Ziel liegt links ein blasses Kreuz zum Leeren — beim Bestand nicht, dort bedeutet leer nichts.',
+      'Im Ruhezustand sieht der Wert wie Text aus; ein Eingabefeld je Zelle würde die Tabelle mit Rahmen überziehen. Klick macht daraus ein Feld, Enter oder Wegklicken übernimmt, Escape verwirft. Beim Ziel liegt links ein blasses Kreuz zum Leeren — beim Bestand nicht, dort bedeutet leer nichts. Die Korrektur zeigt Werte, die bloßes Hineinklicken nicht verändern darf: negativ, genauer als angezeigt und nicht gesetzt.',
     units: 'Bestand',
     target: 'Ziel %',
     targetSum: 'Summe der Ziele',
+    correction: 'Korrektur %',
+    inlineLocked: 'Zellen sperren',
     edit: 'Bearbeiten',
     clear: 'Leeren',
     navHeading: 'Menüpunkt',
