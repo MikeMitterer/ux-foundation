@@ -38,6 +38,17 @@ describe('UxTopProgress', () => {
     expect(bar.classes()).toContain('ux-top-progress--indeterminate')
     expect(bar.attributes('aria-valuenow')).toBeUndefined()
   })
+
+  // 0 von 0 ergibt NaN, 1 von 0 unendlich: Beides ist kein Stand.
+  it.each([NaN, Infinity])('behandelt %s wie einen unbekannten Stand', (percent) => {
+    const wrapper = mount(UxTopProgress, { props: { active: true, percent, label: 'Abgleich' } })
+    const bar = wrapper.get('[role="progressbar"]')
+
+    expect(bar.classes()).toContain('ux-top-progress--indeterminate')
+    expect(bar.attributes('aria-valuenow')).toBeUndefined()
+    expect(bar.attributes('aria-valuemax')).toBeUndefined()
+    expect(bar.get('div > div').attributes('style')).toBeUndefined()
+  })
 })
 
 describe('useMinimumDuration', () => {
@@ -61,6 +72,17 @@ describe('useMinimumDuration', () => {
 
     source.value = true
     await nextTick()
+    source.value = false
+    await nextTick()
+    expect(value.value).toBe(true)
+
+    vi.advanceTimersByTime(MIN_VISIBLE_MS)
+    expect(value.value).toBe(false)
+  })
+
+  it('hält die Frist auch, wenn der Zustand schon beim Start gilt', async () => {
+    const { source, value } = held(ref(true))
+
     source.value = false
     await nextTick()
     expect(value.value).toBe(true)

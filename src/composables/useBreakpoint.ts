@@ -46,6 +46,7 @@ export function useIsCompact(): Readonly<Ref<boolean>> {
    * Pixelverhältnis kommen Breiten wie 767.5 vor. Mit `max-width: 767px`
    * fiele so ein Fenster durch beide Raster — es wäre weder schmal noch
    * breit, und die Ansicht kippte an einer anderen Stelle als das Layout.
+   * `below()` in `_shared.scss` zieht dasselbe ab.
    */
   const query = matchMediaOrNull(`(max-width: ${COMPACT_BREAKPOINT_PX - 0.02}px)`)
 

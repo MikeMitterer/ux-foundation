@@ -21,7 +21,10 @@ const props = withDefaults(
   defineProps<{
     /** Läuft gerade etwas? Nur dann steht die Leiste im Dokument. */
     active: boolean
-    /** Stand in Prozent, 0–100; `null` bei einem Abruf ohne messbaren Fortschritt. */
+    /**
+     * Stand in Prozent, 0–100; `null` bei einem Abruf ohne messbaren Fortschritt.
+     * `NaN` und unendlich gelten ebenso: Das ergibt die Rechnung bei Gesamtzahl 0.
+     */
     percent?: number | null
     /** Beschriftung für Hilfstechnik — fertig übersetzt. */
     label: string
@@ -29,13 +32,18 @@ const props = withDefaults(
   { percent: null },
 )
 
+/** Der messbare Stand, sonst `null`. */
+const known = computed(() =>
+  props.percent !== null && Number.isFinite(props.percent) ? props.percent : null,
+)
+
 /** Nie ganz bei null anfangen: Ein unsichtbarer Balken sieht aus wie keiner. */
 const width = computed(() =>
-  props.percent === null ? undefined : `${Math.max(2, Math.min(100, props.percent))}%`,
+  known.value === null ? undefined : `${Math.max(2, Math.min(100, known.value))}%`,
 )
 
 const value = computed(() =>
-  props.percent === null ? undefined : Math.round(Math.max(0, Math.min(100, props.percent))),
+  known.value === null ? undefined : Math.round(Math.max(0, Math.min(100, known.value))),
 )
 </script>
 
@@ -43,7 +51,7 @@ const value = computed(() =>
   <div
     v-if="active"
     class="ux-top-progress"
-    :class="{ 'ux-top-progress--indeterminate': percent === null }"
+    :class="{ 'ux-top-progress--indeterminate': known === null }"
     role="progressbar"
     :aria-label="label"
     :aria-valuenow="value"

@@ -38,18 +38,25 @@ export function useMinimumDuration(source: Ref<boolean>, ms = MIN_VISIBLE_MS): R
     timer = null
   }
 
+  function start(): void {
+    // Erneutes Anspringen setzt die Frist neu — sonst erbt ein zweiter
+    // Abruf die Restzeit des ersten und wird zu kurz gezeigt.
+    clear()
+    expired = false
+    held.value = true
+    timer = setTimeout(() => {
+      timer = null
+      expired = true
+      if (!source.value) held.value = false
+    }, ms)
+  }
+
+  // Der Abruf beim Start der App läuft oft schon, bevor hier jemand zusieht.
+  if (source.value) start()
+
   watch(source, (active) => {
     if (active) {
-      // Erneutes Anspringen setzt die Frist neu — sonst erbt ein zweiter
-      // Abruf die Restzeit des ersten und wird zu kurz gezeigt.
-      clear()
-      expired = false
-      held.value = true
-      timer = setTimeout(() => {
-        timer = null
-        expired = true
-        if (!source.value) held.value = false
-      }, ms)
+      start()
       return
     }
 

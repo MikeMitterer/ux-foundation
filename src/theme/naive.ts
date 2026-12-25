@@ -9,38 +9,10 @@
 
 import type { GlobalThemeOverrides } from 'naive-ui'
 
-/**
- * Liest eine CSS-Variable und macht daraus eine gültige Farbangabe.
- *
- * Die Tokens stehen als RGB-Tripel (`23 23 23`), damit sich die
- * Deckkraft beim Verwenden angeben lässt. Naive UI erwartet dagegen eine
- * fertige Farbe.
- *
- * @param name  Variablenname inklusive `--`.
- * @param alpha Optionale Deckkraft zwischen 0 und 1.
- */
-function token(name: string, alpha?: number): string {
-  const triple = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  if (!triple) return 'transparent'
+import { cssValue, rgb } from './cssColor'
 
-  // Naive UIs Farbparser (seemly) kennt die moderne Schreibweise mit
-  // Leerzeichen nicht — `rgb(42 120 214)` wirft dort einen Fehler und reißt
-  // das Rendern der Tabelle mit. Deshalb die alte Form mit Kommas.
-  const parts = triple.split(/[\s,]+/).filter(Boolean)
-  if (parts.length < 3) return 'transparent'
-
-  const [r, g, b] = parts
-  return alpha === undefined ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
-
-/**
- * Liest eine CSS-Variable roh — für alles, was keine Farbe ist.
- *
- * @param name Variablenname inklusive `--`.
- */
-function cssValue(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-}
+/** Farbe aus einem Token, wahlweise mit Deckkraft — fertig für Naive UI. */
+const token = (name: string, alpha?: number): string => rgb(cssValue(name), alpha)
 
 /**
  * Baut die Overrides für das gerade aktive Theme.
@@ -82,6 +54,8 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       primaryColor: accent,
       primaryColorHover: accent,
       primaryColorPressed: accent,
+      // Damit füllt Naives dunkle Vorlage Schalter, Regler und das inverse Menü.
+      primaryColorSuppl: accent,
       textColorBase: textPrimary,
       textColor1: textPrimary,
       textColor2: textSecondary,

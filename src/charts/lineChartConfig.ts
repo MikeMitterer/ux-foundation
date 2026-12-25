@@ -12,6 +12,7 @@
  */
 import type { ChartConfiguration, ChartDataset, TooltipItem } from 'chart.js'
 
+import { cssValue, rgb } from '../theme/cssColor'
 import { MAX_TIME_TICKS, timeAxis } from './timeAxis'
 
 /** Ein Punkt: Zeitpunkt in Millisekunden und Wert. */
@@ -84,11 +85,6 @@ export interface AxisBounds {
   pctMax: number
 }
 
-/** Liest eine Variable vom Wurzelelement. */
-function cssVar(root: HTMLElement, name: string): string {
-  return getComputedStyle(root).getPropertyValue(name).trim()
-}
-
 /**
  * Liest die Farben der gesetzten Palette.
  *
@@ -97,23 +93,12 @@ function cssVar(root: HTMLElement, name: string): string {
  */
 export function readChartPalette(root: HTMLElement = document.documentElement): ChartPalette {
   return {
-    accent: cssVar(root, '--accent'),
-    text: cssVar(root, '--text-secondary'),
-    muted: cssVar(root, '--text-muted'),
-    grid: cssVar(root, '--border-subtle'),
-    font: cssVar(root, '--font-ui'),
+    accent: cssValue('--accent', root),
+    text: cssValue('--text-secondary', root),
+    muted: cssValue('--text-muted', root),
+    grid: cssValue('--border-subtle', root),
+    font: cssValue('--font-ui', root),
   }
-}
-
-/**
- * Macht aus einem Tripel eine Farbe, die chart.js versteht.
- *
- * Mit Kommas: Ältere Farbparser kennen die Schreibweise mit Leerzeichen nicht.
- */
-export function rgb(triple: string, alpha?: number): string {
-  const [r, g, b] = triple.split(/[\s,]+/).filter(Boolean)
-  if (r === undefined || g === undefined || b === undefined) return 'transparent'
-  return alpha === undefined ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 /** Veränderung in Prozent von `from` nach `to`; `null`, wenn `from` keine Basis ist. */
