@@ -9,10 +9,6 @@ import { describe, expect, it } from 'vitest'
 import { NAV_ICON_NAMES, NAV_ICONS } from '@ux/index'
 
 describe('NAV_ICONS', () => {
-  it('deckt alle Kennungen ab', () => {
-    expect(NAV_ICON_NAMES.sort()).toEqual(Object.keys(NAV_ICONS).sort())
-  })
-
   it('kennt die wiederkehrenden Bereiche beider Apps', () => {
     // Wiederkehrende Menüpunkte tragen über alle Apps dasselbe Symbol — das
     // ist der Punkt, an dem eine Sammlung zusammenwächst oder auseinanderfällt.

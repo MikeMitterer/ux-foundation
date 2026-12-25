@@ -155,12 +155,9 @@ export const en: MessageSchema = {
   demo: {
     refresh: 'Refresh',
     dashboard: 'Dashboard',
-    rebalancing: 'Rebalancing',
     instruments: 'Instruments',
     settings: 'Settings',
-    exchanges: 'Exchanges',
     fx: 'FX',
-    analysis: 'Analysis',
   },
 
   mobile: {

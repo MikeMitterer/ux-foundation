@@ -2,7 +2,7 @@
 /**
  * Der Pfeil, der eine aufklappbare Fläche als solche kenntlich macht.
  *
- * Lag viermal vor (T-16): zweimal in StockInfo als Zeichen `⌄`, dreimal in
+ * Lag mehrfach vor (T-16): zweimal in StockInfo als Zeichen `⌄`, dreimal in
  * StockPortfolio als SVG. Der SVG-Pfad war überall derselbe, Strichstärke,
  * Größe und Deckkraft aber je Fundstelle anders — abgeschrieben und danach
  * einzeln verstellt.
