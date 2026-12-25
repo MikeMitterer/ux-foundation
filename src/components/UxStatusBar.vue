@@ -375,8 +375,8 @@ const backendName = computed(
     }
 
     /*
-     * Unterhalb sm bleibt vom Knopf nur der Punkt übrig — sieben mal sieben
-     * Pixel, das trifft niemand. Verlangt sind 44 × 44.
+     * Unterhalb sm bleibt vom Knopf nur der Punkt übrig — wenige Pixel
+     * groß, das trifft niemand. Verlangt sind 44 × 44.
      *
      * Die Fläche wächst deshalb über ein Pseudo-Element und nicht über
      * `min-height`: Letzteres drückt die Zeilenhöhe auf und machte aus einer
