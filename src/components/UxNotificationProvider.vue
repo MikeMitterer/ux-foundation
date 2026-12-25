@@ -24,8 +24,10 @@
  * </UxNotificationProvider>
  * ```
  */
-import { onBeforeUnmount, onMounted, watch } from 'vue'
+import { onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { NNotificationProvider } from 'naive-ui'
+
+import { TOAST_BOARD } from '../composables/toastBoard'
 
 const props = withDefaults(
   defineProps<{
@@ -34,6 +36,9 @@ const props = withDefaults(
      *
      * Drei ist Absicht: Fallen mehrere Quellen gleichzeitig aus, soll daraus
      * keine Stapel-Lawine werden, die den halben Bildschirm deckt.
+     *
+     * Die neueste verdrängt die älteste. Gilt deren Zustand noch, kommt sie
+     * wieder, sobald Platz ist.
      */
     max?: number
     /**
@@ -92,6 +97,21 @@ onBeforeUnmount(() => {
   anchor?.remove()
 })
 
+/**
+ * Naives eigene Liste. Sie steht an der Instanz, aber nicht in deren Typ;
+ * `tests/toastLifecycle.spec.ts` schlägt an, falls sie dort verschwindet.
+ */
+interface NaiveProvider {
+  notificationList: readonly { key: string }[]
+}
+const provider = ref<NaiveProvider | null>(null)
+
+provide(TOAST_BOARD, {
+  // Vor dem Einhängen ist die Liste unbekannt: nichts für verdrängt halten.
+  has: ({ key }) => provider.value?.notificationList.some((toast) => toast.key === key) ?? true,
+  hasRoom: () => !props.max || (provider.value?.notificationList.length ?? props.max) < props.max,
+})
+
 /*
  * Als CSS-Variable und nicht als ausgerechneter Wert: Der Container hängt am
  * `body`, die Token stehen am Wurzelelement — `var()` löst dort auf, und eine
@@ -102,6 +122,7 @@ const CONTAINER_STYLE = { top: 'var(--toast-top)' }
 
 <template>
   <NNotificationProvider
+    ref="provider"
     :max="max"
     :container-style="CONTAINER_STYLE"
     :to="anchor ?? undefined"

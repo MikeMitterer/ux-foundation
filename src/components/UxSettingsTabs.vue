@@ -14,7 +14,7 @@
  * Ob der letzte Reiter („Über") abgesetzt steht, ist eine Gestaltungsregel und
  * steht im Skill `ux-conventions`; hier liegt nur die Mechanik dafür.
  */
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { NSelect, NTabPane, NTabs } from 'naive-ui'
 
 export interface SettingsTabItem<T extends string = string> {
@@ -28,7 +28,7 @@ const props = withDefaults(
   defineProps<{
     /** Die Reiter in der Reihenfolge der Anzeige. */
     tabs: readonly SettingsTabItem<K>[]
-    /** Name der Auswahlliste für Hilfstechnik — sie hat keine sichtbare Beschriftung. */
+    /** Name von Auswahlliste und Reiterleiste für Hilfstechnik — sichtbar steht er nirgends. */
     selectLabel: string
     /** Den letzten Reiter rechts absetzen, etwa „Über". */
     separateLast?: boolean
@@ -59,6 +59,73 @@ watch(labels, async () => {
 })
 
 /*
+ * Naives Reiter sind `div` ohne Rolle, ohne Tab-Halt und ohne Tasten. Rolle,
+ * Zustand und Bedienung kommen über `tab-props` an jeden Reiter.
+ *
+ * Die ganze Leiste ist **ein** Tab-Halt, dazwischen wechseln die Pfeiltasten —
+ * so kennt man es von Reitern, und bis zum Inhalt sind es nicht so viele Tasten
+ * wie Reiter.
+ */
+const baseId = useId()
+const tabId = (index: number): string => `${baseId}-tab-${index}`
+const panelId = (index: number): string => `${baseId}-panel-${index}`
+const activeIndex = computed(() => props.tabs.findIndex((item) => item.key === tab.value))
+
+function tabProps(index: number): Record<string, unknown> {
+  const active = index === activeIndex.value
+  return {
+    id: tabId(index),
+    role: 'tab',
+    tabindex: active ? 0 : -1,
+    'aria-selected': active,
+    // Nur der aktive Inhalt steht im Dokument.
+    'aria-controls': active ? panelId(index) : undefined,
+    onKeydown: (event: KeyboardEvent) => onTabKeydown(event, index),
+  }
+}
+
+/** Ziel einer Taste in der Leiste; `undefined`, wenn sie nicht gemeint ist. */
+function targetIndex(event: KeyboardEvent, index: number): number | undefined {
+  // Mit Zusatztaste gehört die Taste dem Browser, etwa Alt und Pfeil für „Zurück“.
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return undefined
+  const count = props.tabs.length
+  const targets: Record<string, number> = {
+    ArrowRight: (index + 1) % count,
+    ArrowLeft: (index - 1 + count) % count,
+    Home: 0,
+    End: count - 1,
+  }
+  return targets[event.key]
+}
+
+async function onTabKeydown(event: KeyboardEvent, index: number): Promise<void> {
+  const target = targetIndex(event, index)
+  const item = target === undefined ? undefined : props.tabs[target]
+  if (!item) return
+  event.preventDefault()
+  tab.value = item.key
+  await nextTick()
+  // Der Fokus folgt dem, was gilt: Die App darf den Wechsel ablehnen.
+  document.getElementById(tabId(activeIndex.value))?.focus()
+}
+
+/*
+ * Für die Leiste selbst hat Naive keinen solchen Weg. Gesucht wird vom eigenen
+ * Reiter aus und nicht über die ganze Komponente, denn im Inhalt kann eine
+ * App eigene Reiter haben.
+ */
+function nameTabList(): void {
+  const list = document.getElementById(tabId(0))?.closest('.n-tabs-wrapper')
+  list?.setAttribute('role', 'tablist')
+  list?.setAttribute('aria-label', props.selectLabel)
+}
+
+onMounted(nameTabList)
+// Auch bei neuen Reitern: Kommen sie erst nach dem Einhängen, gab es dort noch
+// keine Leiste zu benennen. `post`, weil sie erst nach dem Neuzeichnen steht.
+watch([() => props.selectLabel, labels], nameTabList, { flush: 'post' })
+
+/*
  * Auf dem Telefon mindestens 44 px hoch — die Tippfläche, unter der man
  * daneben trifft. Über Naives eigenen Weg, nicht über CSS an der Komponente.
  */
@@ -84,6 +151,8 @@ function nameFocusTarget(): void {
   target.setAttribute('role', 'combobox')
   target.setAttribute('aria-label', props.selectLabel)
   target.setAttribute('aria-expanded', String(selectOpen.value))
+  // Naives Pfeil heißt fest „loading“, auch wenn nichts lädt. Er ist Zierrat.
+  selectBox.value?.querySelector('[role="img"]')?.setAttribute('aria-hidden', 'true')
 }
 
 onMounted(nameFocusTarget)
@@ -116,10 +185,14 @@ watch([() => props.selectLabel, selectOpen, tab], async () => {
       type="line"
     >
       <NTabPane
-        v-for="item in tabs"
+        v-for="(item, index) in tabs"
+        :id="panelId(index)"
         :key="item.key"
         :name="item.key"
         :tab="item.label"
+        :tab-props="tabProps(index)"
+        role="tabpanel"
+        :aria-labelledby="tabId(index)"
       >
         <slot :name="item.key" />
       </NTabPane>
@@ -139,9 +212,16 @@ watch([() => props.selectLabel, selectOpen, tab], async () => {
       margin-bottom: var(--space-4);
     }
 
-    :deep(.n-tabs-nav) {
+    // Nur die eigene Leiste: Im Inhalt kann eine App eigene Reiter haben.
+    > :deep(.n-tabs > .n-tabs-nav) {
       display: none;
     }
+  }
+
+  // Nach innen, weil Naives Leiste alles abschneidet, was über sie hinausragt.
+  > :deep(.n-tabs > .n-tabs-nav .n-tabs-tab:focus-visible) {
+    @include focus-ring(-2px);
+    border-radius: var(--radius-xs);
   }
 
   /*
@@ -150,11 +230,11 @@ watch([() => props.selectLabel, selectOpen, tab], async () => {
    * abgezähltes `nth-last-child(2)` bräche, sobald Naive dort etwas ändert.
    */
   &--separate-last {
-    :deep(.n-tabs-wrapper) {
+    > :deep(.n-tabs > .n-tabs-nav .n-tabs-wrapper) {
       width: 100%;
     }
 
-    :deep(.n-tabs-tab-wrapper:nth-last-child(1 of .n-tabs-tab-wrapper)) {
+    > :deep(.n-tabs > .n-tabs-nav .n-tabs-tab-wrapper:nth-last-child(1 of .n-tabs-tab-wrapper)) {
       margin-left: auto;
     }
   }

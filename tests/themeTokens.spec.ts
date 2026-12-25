@@ -65,6 +65,16 @@ function palette(name: string, extra = '', card = '30 30 30'): string {
 const ALPHA = ':root { --surface-header-alpha: 0.85; --surface-statusbar-alpha: 0.9; }\n'
 
 describe('check', () => {
+  it('kennt jeden Verweis aus :root als Rückfall — eine Datei ohne sie misst gleich', () => {
+    // Die Verweise stehen in `tokens.css` und in `RUECKFALL`; fehlt dort einer,
+    // hieße der Token in einer Datei ohne ihn fälschlich „fehlt“.
+    const aliases = /^  --[\w-]+: var\(--(?:surface|text|accent|border|status)[\w-]*\);\n/gm
+    const bare = TOKENS.replace(/:root \{[^}]*\}/g, (block) => block.replace(aliases, ''))
+    expect(bare).not.toBe(TOKENS)
+
+    expect(run(bare)).toMatchObject({ code: 0, output: run(TOKENS).output })
+  })
+
   it.each([
     ['petrol', '--text-muted'],
     ['classic', '--accent-contrast'],

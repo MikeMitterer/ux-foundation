@@ -11,8 +11,10 @@
  * simulierten Mauszeiger — und mit `to: false`, damit er nicht ans `body`
  * teleportiert wird.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { NModal, NTooltip } from 'naive-ui'
+import { h, nextTick } from 'vue'
 
 import { UxInfoHint } from '@ux/index'
 
@@ -183,5 +185,139 @@ describe('UxInfoHint', () => {
     expect(links[0]?.textContent?.trim()).toBe('Zur Einstellung →')
 
     wrapper.unmount()
+  })
+})
+
+/*
+ * Naives Tooltip öffnet mit `trigger="hover"` beim Fokus nicht, und sein Inhalt
+ * hängt am Ende von `body`: Die Tabulatortaste käme dort erst nach der ganzen
+ * Seite an. Beides gleicht die Komponente aus.
+ */
+describe('UxInfoHint — nur mit der Tastatur', () => {
+  let wrapper: ReturnType<typeof mountOpen> | undefined
+
+  afterEach(() => {
+    wrapper?.unmount()
+    document.body.innerHTML = ''
+  })
+
+  const links = () => [...document.querySelectorAll<HTMLAnchorElement>('.ux-hint__link')]
+  const trigger = () => document.querySelector<HTMLElement>('.ux-hint__trigger') as HTMLElement
+
+  async function openByFocus(props: Record<string, unknown> = {}): Promise<void> {
+    wrapper = mountOpen({
+      text: 'Kurz erklärt.',
+      moreHref: '#/method',
+      moreLabel: 'Mehr dazu →',
+      settingHref: '#/settings',
+      settingLabel: 'Zur Einstellung →',
+      ...props,
+    })
+    trigger().focus()
+    await nextTick()
+    await nextTick()
+  }
+
+  /** Drückt eine Taste auf dem fokussierten Element; liefert das Ereignis. */
+  async function press(key: string, shiftKey = false): Promise<KeyboardEvent> {
+    const event = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true })
+    document.activeElement?.dispatchEvent(event)
+    await nextTick()
+    return event
+  }
+
+  /** Am Tooltip gefragt: Sein Element bleibt unter `happy-dom` nach dem Schließen stehen. */
+  const isOpen = () => wrapper?.findComponent(NTooltip).props('show') === true
+
+  it('öffnet beim Fokus und schließt, wenn er weiterzieht', async () => {
+    await openByFocus()
+    expect(isOpen()).toBe(true)
+
+    trigger().blur()
+    await nextTick()
+    expect(isOpen()).toBe(false)
+  })
+
+  it('führt mit Tab durch die Verweise und danach hinter das Fragezeichen', async () => {
+    await openByFocus()
+
+    await press('Tab')
+    expect(document.activeElement).toBe(links()[0])
+    expect(isOpen()).toBe(true)
+
+    // Zwischen den Verweisen macht es der Browser selbst.
+    expect((await press('Tab')).defaultPrevented).toBe(false)
+    links()[1]?.focus()
+    await nextTick()
+    expect(isOpen()).toBe(true)
+
+    // Vom letzten zurück auf den Auslöser, und der Browser geht von dort weiter.
+    expect((await press('Tab')).defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(trigger())
+    expect(isOpen()).toBe(false)
+  })
+
+  it('geht mit Umschalt und Tab vom ersten Verweis zurück', async () => {
+    await openByFocus()
+    await press('Tab')
+
+    expect((await press('Tab', true)).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(trigger())
+    expect(isOpen()).toBe(true)
+  })
+
+  it('schließt mit Escape und behält den Fokus am Auslöser', async () => {
+    await openByFocus()
+    await press('Tab')
+
+    // Ein Dialog darunter darf von derselben Taste nicht mit zugehen.
+    let reachedDocument = 0
+    const count = () => (reachedDocument += 1)
+    document.addEventListener('keydown', count)
+    await press('Escape')
+    expect(isOpen()).toBe(false)
+    expect(document.activeElement).toBe(trigger())
+    expect(reachedDocument).toBe(0)
+
+    // Geschlossen gehört Escape wieder der Seite.
+    await press('Escape')
+    document.removeEventListener('keydown', count)
+    expect(reachedDocument).toBe(1)
+  })
+
+  /*
+   * Wächter: Naives Dialog wirft den Fokus an seinen Anfang, sobald er ihn
+   * verlässt. Das geht nur gut, weil Naive den Hinweis in den Dialog hängt.
+   */
+  it('erreicht die Verweise auch in einem Dialog', async () => {
+    const dialog = mount(NModal, {
+      props: { show: true, preset: 'card' },
+      slots: {
+        default: () => [
+          h('input'),
+          h(UxInfoHint, { text: 'Kurz erklärt.', settingHref: '#/s', settingLabel: 'Zur Einstellung →' }),
+        ],
+      },
+      // Der Stummel für `Transition` schöbe sich zwischen Dialog und Fokusfalle.
+      global: { stubs: { transition: false } },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await nextTick()
+    trigger().focus()
+    await nextTick()
+    await nextTick()
+    await press('Tab')
+
+    expect(links()).toHaveLength(1)
+    expect(document.activeElement).toBe(links()[0])
+    dialog.unmount()
+  })
+
+  it('hält Tab ohne Verweise nicht auf', async () => {
+    await openByFocus({ moreHref: undefined, settingHref: undefined })
+
+    expect((await press('Tab')).defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(trigger())
   })
 })

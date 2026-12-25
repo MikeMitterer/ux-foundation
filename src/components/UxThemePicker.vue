@@ -24,10 +24,12 @@ withDefaults(
     labels: Record<ThemeId, string>
     /** Kurzer Zusatz an der aktiven Kachel, etwa „aktiv". */
     activeLabel?: string
+    /** Name der Gruppe für Hilfstechnik, etwa „Farbschema“; ohne ihn keine Gruppe. */
+    groupLabel?: string
     /** Ein Satz je Palette, falls die App einen hat. */
     hints?: Partial<Record<ThemeId, string>>
   }>(),
-  { activeLabel: '', hints: undefined },
+  { activeLabel: '', groupLabel: undefined, hints: undefined },
 )
 
 const emit = defineEmits<{
@@ -36,7 +38,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="ux-themepicker">
+  <div
+    class="ux-themepicker"
+    :role="groupLabel ? 'group' : undefined"
+    :aria-label="groupLabel"
+  >
     <button
       v-for="id in THEME_IDS"
       :key="id"
