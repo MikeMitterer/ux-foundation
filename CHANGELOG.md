@@ -2,6 +2,32 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.12.0+261225.1207.046f7 — 2026-12-25
+
+UxConfirmDialog: confirm-disabled blocks confirming until a condition is met; UxLineChart: axis ticks on whole days and round times, single points visible; Naive UI checkboxes are square with a clearly visible border; new token --radius-xs
+
+### Features
+
+- confirmDisabled sperrt nur das Bestätigen (`93e83e5`)
+
+### Fixes
+
+- Zeitachse auf Tagen und runden Uhrzeiten, einzelner Punkt sichtbar (`0c9c316`)
+- Hinweis zur Rückfrage grenzt das Abbrechen auf das fehlende Häkchen ein (`0db227c`)
+- Uhrzeitmarken auch, wenn die Zeitpunkte eines Tages auf mehreren Linien liegen (`afd6798`)
+- Kästchen von Naive UI eckig statt kreisrund, mit neuem Token --radius-xs (`7e2f197`)
+- Rand des leeren Kästchens von Naive UI kräftiger, damit man es sieht (`7135745`)
+- leeres Kästchen bleibt auch mit Fokus und unter dem Mauszeiger gut sichtbar (`b9f34e6`)
+- Zeilengrenze nimmt nur die Übersetzungskataloge aus, nicht die Sprachlogik (`d30ed0d`)
+
+### Other changes
+
+- drei zu große Stellen aufgeteilt, ESLint begrenzt Größe und Komplexität (`8ea2918`)
+
+### Documentation
+
+- Qualitätsprofil des Pakets mit Prüfweg und den Vorschlägen aus T-43 (`2c4361a`)
+
 ## v0.11.0+261219.2009.b7553 — 2026-12-19
 
 New components UxConfirmDialog, UxRefreshButton, UxLanguagePicker, UxAboutPanel, UxSettingsTabs, UxTopProgress and UxBackToTop; charts entry @mmit/ux-foundation/charts; useBackendHealth; translatable toast close label; fixes for inline number, status bar and dialogs
