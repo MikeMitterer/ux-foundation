@@ -2,6 +2,32 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.13.0+261225.1416.a6a86 — 2026-12-25
+
+Keyboard: tabs, hints, and main buttons are reachable with a clearly visible focus ring (new token --focus-ring); screen readers: every control has one name in the app's language, UxThemePicker takes group-label; UxInlineNumber: clicking into the field no longer changes the value; toasts pushed out by newer ones return when there is room; UxNavItem: icons keep their size in narrow top bars
+
+### Features
+
+- Reiter, Hinweise und Hauptknöpfe mit der Tastatur bedienbar (`9ebeb28`)
+
+### Fixes
+
+- kleine Funde aus dem Qualitätslauf behoben (`df53c9d`)
+- Hineinklicken ändert den Wert nicht mehr (`85b9376`)
+- angefangene Zahl leert den Wert nicht, ungültig bleibt auch gesperrt sichtbar (`1be8a7a`)
+- Namen für Screenreader vollständig, einfach und ohne Englisch (`d5e4df1`)
+- Leiste auch bei nachgeladenen Reitern benennen (`07d4636`)
+- verdrängte Meldungen kommen wieder, Anzeigedauer gilt sofort (`64d0d7b`)
+- Randfälle bei Umschaltpunkt, Mindestdauer, Fortschritt und Akzentfarbe (`72884bc`)
+- fehlende Token melden, Leisten beim Reparieren prüfen (`18aecd6`)
+- Kopfzeile lesbar, Bedienelemente benannt, Vorschauen folgen dem Theme (`d60b7b4`)
+- Menüsymbole der Kopfzeile bleiben in jeder Breite sichtbar (`e63338d`)
+
+### Documentation
+
+- Namen für Hilfstechnik im Prüfweg, Lücke der Typprüfung genannt (`09950f3`)
+- Einleitung verweist nicht mehr auf eine Theme-Auswahl, die am Telefon fehlt (`d308bac`)
+
 ## v0.12.0+261225.1207.046f7 — 2026-12-25
 
 UxConfirmDialog: confirm-disabled blocks confirming until a condition is met; UxLineChart: axis ticks on whole days and round times, single points visible; Naive UI checkboxes are square with a clearly visible border; new token --radius-xs
