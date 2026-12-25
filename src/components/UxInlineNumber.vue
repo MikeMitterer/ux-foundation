@@ -26,9 +26,14 @@ const props = defineProps<{
   display: string
   /** Anzahl der erlaubten Nachkommastellen; ohne Angabe bleibt der Wert unverändert. */
   precision?: number
+  /** Untergrenze für eine Eingabe; ohne Angabe gilt keine, auch nicht 0. */
   min?: number
+  /** Obergrenze für eine Eingabe; ohne Angabe gilt keine. */
   max?: number
-  /** Hebt den Wert farblich hervor, z.B. bei ungültiger Ziel-Summe. */
+  /**
+   * Hebt den Wert hervor, z.B. bei ungültiger Ziel-Summe: farbig, mit
+   * gestrichelter Linie und mit `aria-invalid`.
+   */
   invalid?: boolean
   disabled?: boolean
   /**
@@ -74,6 +79,23 @@ const editing = ref<boolean>(false)
  */
 const draft = ref<string | number>('')
 const inputRef = ref<HTMLInputElement | null>(null)
+const displayRef = ref<HTMLButtonElement | null>(null)
+
+/** Der Entwurf beim Öffnen — steht er beim Verlassen noch da, gab es keine Eingabe. */
+let openedWith = ''
+
+/**
+ * Steht im Feld etwas, das keine Zahl ist — etwa ein einzelnes „-"?
+ *
+ * Der Browser meldet dann denselben leeren Wert wie nach bewusstem Leeren.
+ * Festgehalten bei der Eingabe: Beim Verlassen räumt Chromium das Feld auf,
+ * und im `blur` ist der Unterschied nicht mehr zu sehen.
+ */
+let unfinished = false
+
+function onInput(event: Event): void {
+  unfinished = (event.target as HTMLInputElement).validity.badInput
+}
 
 /** Auf den von `Number.toFixed()` unterstützten Bereich begrenzte Dezimalstellen. */
 const normalizedPrecision = computed(() => {
@@ -86,16 +108,12 @@ const inputStep = computed(() =>
   normalizedPrecision.value === undefined ? 'any' : 10 ** -normalizedPrecision.value,
 )
 
-/** Zustand des Werts — steuert Farbe und Zeiger der Anzeige. */
-const valueState = computed(() => {
-  if (props.disabled) return 'disabled'
-  return props.invalid ? 'invalid' : 'normal'
-})
-
 async function startEdit(): Promise<void> {
   if (props.disabled) return
   // Ein nicht gesetzter Wert startet als leeres Feld, nicht als „null".
-  draft.value = props.value === null ? '' : String(props.value)
+  openedWith = props.value === null ? '' : String(props.value)
+  draft.value = openedWith
+  unfinished = false
   editing.value = true
   await nextTick()
   inputRef.value?.focus()
@@ -113,6 +131,8 @@ function parseDraft(): number | null {
   const raw = draft.value
   if (typeof raw === 'number') return raw
   const trimmed = raw.trim()
+  // Eine angefangene Zahl ist kein Leeren, der bisherige Wert bleibt.
+  if (unfinished) return Number.NaN
   /*
    * Bewusst gegen `undefined` geprüft und nicht `??` verwendet: `null` ist
    * seit dem Zustand „nicht gesetzt" ein **gültiger** Leerwert, und `??` hätte
@@ -127,6 +147,12 @@ function commit(): void {
   if (!editing.value) return
   editing.value = false
 
+  /*
+   * Vor dem Runden und Begrenzen: Sonst gälte ein Wert, der nie durch dieses
+   * Feld ging, beim bloßen Hineinklicken als geändert.
+   */
+  if (String(draft.value) === openedWith) return
+
   const parsed = parseDraft()
 
   // Leeren auf „nicht gesetzt": kein Wert zum Begrenzen, nur ein Zustand.
@@ -140,7 +166,7 @@ function commit(): void {
     normalizedPrecision.value === undefined
       ? parsed
       : Number(parsed.toFixed(normalizedPrecision.value))
-  const clamped = Math.min(props.max ?? Number.MAX_SAFE_INTEGER, Math.max(props.min ?? 0, rounded))
+  const clamped = Math.min(props.max ?? Infinity, Math.max(props.min ?? -Infinity, rounded))
   if (clamped === props.value) return
 
   emit('commit', clamped)
@@ -155,6 +181,19 @@ function clear(): void {
   if (props.emptyValue === undefined) return
   editing.value = false
   emit('commit', props.emptyValue)
+  void focusDisplay()
+}
+
+/**
+ * Setzt den Fokus auf die Anzeige zurück.
+ *
+ * Eingabefeld und Löschkreuz verschwinden mit der Aktion und mit ihnen der
+ * Fokus: Wer mit der Tastatur arbeitet, begänne wieder am Seitenanfang. Nicht
+ * beim Verlassen des Feldes — dort steht das nächste Ziel schon fest.
+ */
+async function focusDisplay(): Promise<void> {
+  await nextTick()
+  displayRef.value?.focus()
 }
 
 /**
@@ -165,11 +204,13 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Enter') {
     event.preventDefault()
     commit()
+    void focusDisplay()
     return
   }
   if (event.key === 'Escape') {
     event.preventDefault()
     cancel()
+    void focusDisplay()
   }
 }
 </script>
@@ -183,7 +224,7 @@ function onKeydown(event: KeyboardEvent): void {
   -->
   <div
     class="inline-number"
-    :class="{ 'inline-number--clearable': clearable && !editing }"
+    :class="{ 'inline-number--clearable': clearable }"
   >
     <!--
       Kein Kasten um die Eingabe: nur eine Linie unter der Zahl. Der Wert bleibt
@@ -199,17 +240,24 @@ function onKeydown(event: KeyboardEvent): void {
       :step="inputStep"
       :min="min"
       :max="max"
+      :aria-invalid="invalid || undefined"
       class="inline-number__field tabular-nums"
+      @input="onInput"
       @blur="commit"
       @keydown="onKeydown"
     >
 
     <button
       v-else
+      ref="displayRef"
       type="button"
       class="inline-number__display tabular-nums"
-      :class="`inline-number__display--${valueState}`"
+      :class="{
+        'inline-number__display--disabled': disabled,
+        'inline-number__display--invalid': invalid,
+      }"
       :disabled="disabled"
+      :aria-invalid="invalid || undefined"
       :title="disabled ? undefined : editLabel"
       @click.stop="startEdit"
     >
@@ -377,12 +425,16 @@ function onKeydown(event: KeyboardEvent): void {
       cursor: default;
     }
 
-    &--invalid { color: token(--status-out); }
+    /* Die Linie trägt den Zustand mit: Farbe darf nie der einzige Träger sein. */
+    &--invalid,
+    &--invalid:hover {
+      border-bottom: 1px dashed token(--status-out);
+      color: token(--status-out);
+    }
   }
 
   &__clear {
     position: absolute;
-    pointer-events: auto;
     top: 50%;
     left: 0;
     width: var(--clear-width);
@@ -394,9 +446,22 @@ function onKeydown(event: KeyboardEvent): void {
     transition: opacity 0.15s ease, color 0.15s ease;
 
     &:hover { color: token(--status-out); }
-    &:focus-visible { opacity: 1; }
+    &:focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
   }
 
-  &:hover &__clear { opacity: 1; }
+  /*
+   * Klickbar nur, solange sichtbar: Der Rahmen lässt Klicks durch, und das
+   * Kreuz erbt das. Auf Geräten ohne Hover bleibt es weg — ein Tipp daneben
+   * öffnet das Feld, und dort lässt sich der Wert leeren.
+   */
+  @media (hover: hover) {
+    &:hover &__clear {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
 }
 </style>

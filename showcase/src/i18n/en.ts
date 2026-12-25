@@ -186,10 +186,12 @@ export const en: MessageSchema = {
     hint: 'What this package brings itself. Two of them are on screen right now — the bar at the top and the status bar at the bottom.',
     inlineHeading: 'Inline editing',
     inlineHint:
-      'At rest the value looks like text; an input field per cell would cover the table in borders. A click turns it into a field, Enter or clicking away commits, Escape discards. The target carries a pale cross on the left for clearing it — the holding does not, because there an empty field means nothing.',
+      'At rest the value looks like text; an input field per cell would cover the table in borders. A click turns it into a field, Enter or clicking away commits, Escape discards. The target carries a pale cross on the left for clearing it — the holding does not, because there an empty field means nothing. The correction shows values that merely clicking into the cell must not change: negative, more precise than displayed, and not set.',
     units: 'Holding',
     target: 'Target %',
     targetSum: 'Sum of targets',
+    correction: 'Correction %',
+    inlineLocked: 'Lock cells',
     edit: 'Edit',
     clear: 'Clear',
     navHeading: 'Menu item',
