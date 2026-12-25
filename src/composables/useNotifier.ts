@@ -58,7 +58,7 @@ export interface Notifier {
  *
  * @param seconds        Sekunden bis zum Ausblenden; `0` lässt den Toast stehen.
  *                       Als Ref, damit eine Änderung in den Einstellungen sofort
- *                       greift.
+ *                       greift, auch bei einer offenen Meldung.
  * @param countdownLabel Bereits übersetzte Beschriftung des Zählers. Ein Paket
  *                       hat keinen Katalog — deshalb kommt sie herein, und
  *                       zwar ohne Rückfall auf eine fest verdrahtete Sprache.

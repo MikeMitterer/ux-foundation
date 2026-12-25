@@ -276,7 +276,7 @@ export const en: MessageSchema = {
     ruleProgress:
       'The remaining time runs as a bar along the bottom edge, not as text — that saves a line and distracts less. For assistive technology it stays on as a label on the bar.',
     ruleStack:
-      'Three at once is the maximum — when a fourth arrives, the oldest gives way. In the first run of the experiment three out of five are left.',
+      'Three at once is the maximum — when a fourth arrives, the oldest gives way. If its state still holds, it returns as soon as there is room: three out of five are showing, and the other two move up as you close them.',
     stackTitle: 'Message {n}',
     stackBody: 'Number {n} of {max} — triggered in a staggered way so the shifting becomes visible.',
     stackTrigger: '{n} messages one after another',
