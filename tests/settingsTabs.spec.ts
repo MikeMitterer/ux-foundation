@@ -161,6 +161,19 @@ describe('UxSettingsTabs — Tastatur und Hilfstechnik', () => {
     expect(reiter[1]?.attributes('aria-controls')).toBeUndefined()
   })
 
+  it('benennt die Leiste auch, wenn die Reiter erst später kommen', async () => {
+    const wrapper = mount(UxSettingsTabs<Key>, {
+      props: { tabs: [], tab: 'appearance', selectLabel: 'Bereich der Einstellungen' },
+      attachTo: document.body,
+    })
+    await wrapper.setProps({ tabs: DEUTSCH })
+    await nextTick()
+
+    const liste = wrapper.get('[role="tablist"]')
+    expect(liste.attributes('aria-label')).toBe('Bereich der Einstellungen')
+    expect(liste.findAll('[role="tab"]')).toHaveLength(3)
+  })
+
   it.each([
     ['ArrowRight', ['Sprache', 'Über', 'Darstellung']],
     ['ArrowLeft', ['Über', 'Sprache', 'Darstellung']],

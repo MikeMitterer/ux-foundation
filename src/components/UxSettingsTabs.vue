@@ -121,7 +121,9 @@ function nameTabList(): void {
 }
 
 onMounted(nameTabList)
-watch(() => props.selectLabel, nameTabList)
+// Auch bei neuen Reitern: Kommen sie erst nach dem Einhängen, gab es dort noch
+// keine Leiste zu benennen. `post`, weil sie erst nach dem Neuzeichnen steht.
+watch([() => props.selectLabel, labels], nameTabList, { flush: 'post' })
 
 /*
  * Auf dem Telefon mindestens 44 px hoch — die Tippfläche, unter der man
