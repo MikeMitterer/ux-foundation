@@ -11,7 +11,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { NButton, NCheckbox, NConfigProvider } from 'naive-ui'
+import { NButton, NCard, NCheckbox, NConfigProvider, NInput } from 'naive-ui'
 import { h, nextTick } from 'vue'
 
 import {
@@ -237,6 +237,47 @@ describe('useNaiveThemeOverrides', () => {
     expect(cssVar(button, '--n-border-radius')).toBe(
       getComputedStyle(document.documentElement).getPropertyValue('--radius-sm').trim(),
     )
+    wrapper.unmount()
+  })
+
+  /*
+   * Ob die Farbe genug Abstand zur Fläche hat, misst `theme-tokens.py check`
+   * (siehe `themeContrast.spec.ts`). Hier geht es darum, dass das Kästchen sie
+   * auch trägt — und dass sie nicht auf andere Elemente übergreift.
+   */
+  it.each(THEME_IDS)('gibt in %s nur dem bedienbaren Kästchen den kräftigen Rand', (theme) => {
+    document.documentElement.dataset.theme = theme
+    const wrapper = mount(NConfigProvider, {
+      props: { themeOverrides: buildNaiveOverrides() },
+      slots: {
+        default: () => [
+          h(NCheckbox, { class: 'on-content' }),
+          h(NCheckbox, { class: 'locked', disabled: true }),
+          h(NConfigProvider, { themeOverrides: buildBarNaiveOverrides() }, () =>
+            h(NCheckbox, { class: 'on-bar' }),
+          ),
+          h(NButton),
+          h(NInput),
+          h(NCard),
+        ],
+      },
+    })
+    const cssVar = (selector: string, name: string) =>
+      (wrapper.get(selector).element as HTMLElement).style.getPropertyValue(name)
+    const color = (name: string) => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+      expect(value).toMatch(/^\d+ \d+ \d+$/)
+      return `rgb(${value.split(' ').join(', ')})`
+    }
+
+    expect(cssVar('.on-content', '--n-border')).toBe(`1px solid ${color('--text-muted')}`)
+    expect(cssVar('.on-bar', '--n-border')).toBe(`1px solid ${color('--text-bar-muted')}`)
+
+    const quiet = color('--border-default')
+    expect(cssVar('.locked', '--n-border-disabled')).toBe(`1px solid ${quiet}`)
+    expect(cssVar('.n-button', '--n-border')).toBe(`1px solid ${quiet}`)
+    expect(cssVar('.n-input', '--n-border')).toBe(`1px solid ${quiet}`)
+    expect(cssVar('.n-card', '--n-border-color')).toBe(quiet)
     wrapper.unmount()
   })
 })
