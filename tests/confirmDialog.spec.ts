@@ -3,8 +3,9 @@
  *
  * Belegt wird, was ein Mensch bemerkt: Ein versehentliches Enter nach dem
  * Öffnen bricht ab, statt zu löschen; Escape und ein Klick daneben brechen ab;
- * während die Aktion läuft, schließt nichts; die zerstörende Handlung ist rot;
- * ein Screenreader hört Frage und Text.
+ * während die Aktion läuft, schließt nichts; fehlt eine Bedingung, ist nur das
+ * Bestätigen gesperrt; die zerstörende Handlung ist rot; ein Screenreader hört
+ * Frage und Text.
  *
  * Naive teleportiert den Inhalt an den `body` — deshalb `attachTo` und Suche im
  * Dokument statt im Wrapper.
@@ -22,7 +23,7 @@ let wrapper: VueWrapper | null = null
 let focused: HTMLElement[] = []
 document.addEventListener('focusin', (event) => focused.push(event.target as HTMLElement), true)
 
-async function openDialog(options: { danger?: boolean; busy?: boolean } = {}) {
+async function openDialog(options: { danger?: boolean; busy?: boolean; confirmDisabled?: boolean } = {}) {
   focused = []
   wrapper = mount(UxConfirmDialog, {
     props: {
@@ -98,13 +99,14 @@ describe('UxConfirmDialog', () => {
     expect(dialog.emitted('update:show')).toBeUndefined()
   })
 
-  it('bricht über Abbrechen, Escape und Klick daneben ab', async () => {
+  // Auch bei gesperrtem Bestätigen: Wer die Bedingung nicht erfüllt, kommt trotzdem hinaus.
+  it.each([false, true])('bricht über Abbrechen, Escape und Klick daneben ab (confirmDisabled: %s)', async (confirmDisabled) => {
     for (const abort of [
       () => click(find('.ux-confirm__cancel')),
       () => escape(),
       () => click(find('.n-modal-mask')),
     ]) {
-      const dialog = await openDialog()
+      const dialog = await openDialog({ confirmDisabled })
       await abort()
       expect(dialog.emitted('cancel')).toHaveLength(1)
       expect(dialog.emitted('update:show')?.[0]).toEqual([false])
@@ -125,6 +127,20 @@ describe('UxConfirmDialog', () => {
     expect(dialog.emitted('cancel')).toBeUndefined()
     expect(dialog.emitted('confirm')).toBeUndefined()
     expect(find('.ux-confirm__confirm').querySelector('.n-base-loading')).not.toBeNull()
+  })
+
+  it('sperrt mit confirmDisabled das Bestätigen, ohne Ladezustand, bis die Bedingung erfüllt ist', async () => {
+    const dialog = await openDialog({ confirmDisabled: true })
+    const button = find('.ux-confirm__confirm') as HTMLButtonElement
+
+    await click(button)
+    expect(dialog.emitted('confirm')).toBeUndefined()
+    expect(button.disabled).toBe(true)
+    expect(button.querySelector('.n-base-loading')).toBeNull()
+
+    await dialog.setProps({ confirmDisabled: false })
+    await click(button)
+    expect(dialog.emitted('confirm')).toHaveLength(1)
   })
 
   it('nennt Hilfstechnik die Frage und den Text, ohne englisches ✕', async () => {
