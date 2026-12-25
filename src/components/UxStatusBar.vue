@@ -242,6 +242,7 @@ const hasBackend = computed(
   backdrop-filter: blur(8px);
   border-top: 1px solid rgb(var(--border-bar));
   color: rgb(var(--text-bar-muted));
+  --focus-ring: var(--text-bar);
   font-size: 11px;
 
   &__inner {
