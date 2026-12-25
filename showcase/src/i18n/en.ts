@@ -129,6 +129,8 @@ export const en: MessageSchema = {
     confirm: 'Confirm',
     cancel: 'Cancel',
     tertiary: 'Tertiary',
+    success: 'Success',
+    warning: 'Warning',
     error: 'Error',
     inputPlaceholder: 'Enter text',
     optionAlpha: 'Alpha',
@@ -199,7 +201,7 @@ export const en: MessageSchema = {
       'Drag the window below 768 px: the label goes, the item stays. For screen readers it remains — an icon without a name is a button without a name.',
     hintHeading: 'Explanation at the term',
     hintHint:
-      'UxInfoHint — two or three sentences where the question arises. Anyone who reads a term and pauses is not going to look for a help page. A hint holds up to two links in one line: on the left the background, on the right the setting. Both are real addresses from the app — the package knows neither routes nor catalogue. Several equal paths read better as a short list: structured content comes in through the slot, and `text` is then only the name of the trigger.',
+      'UxInfoHint — two or three sentences where the question arises. Anyone who reads a term and pauses is not going to look for a help page. A hint holds up to two links in one line: on the left the background, on the right the setting. Both are real addresses from the app — the package knows neither routes nor catalogue. Several equal paths read better as a short list: structured content comes in through the slot, and `text` is then only the name of the trigger. With the keyboard, focus opens the hint, Tab leads into its links, and Escape closes it.',
     hintTerm: 'Investment reserve',
     hintText:
       'The share deliberately left uninvested — a buffer for buying more later. It does not count as a position when rebalancing.',
@@ -230,12 +232,14 @@ export const en: MessageSchema = {
       'Below it, the same status bar with only the app name: whatever is missing drops out together with its separator — no orphaned dot, no empty link.',
     settingsHeading: 'Settings frame',
     settingsHint:
-      'UxSettingsTabs — tabs on the desktop, a select below 768 px. Both control the same value, and each tab’s content comes through its slot. Here the last tab is set apart. Switch the language: the line under the active tab moves along instead of staying beside it.',
+      'UxSettingsTabs — tabs on the desktop, a select below 768 px. Both control the same value, and each tab’s content comes through its slot. Here the last tab is set apart. Switch the language: the line under the active tab moves along instead of staying beside it. For the keyboard the bar is a single stop; arrow keys, Home and End switch tabs. Tabs of your own inside the content stay visible on the phone.',
     settingsSelect: 'Settings section',
     settingsTabAppearance: 'Appearance',
     settingsTabLanguage: 'Language',
     settingsTabNotifications: 'Notifications',
     settingsTabAbout: 'About',
+    settingsInnerColors: 'Colours',
+    settingsInnerFonts: 'Fonts',
     settingsBody: 'Content of the “{tab}” tab.',
     progressHeading: 'Progress bar',
     progressHint:

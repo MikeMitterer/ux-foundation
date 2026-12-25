@@ -6,7 +6,7 @@
  * die Statuszeile unten. Sie hier ein zweites Mal einzubauen wäre eine
  * Attrappe; stattdessen steht daneben, worauf man achten soll.
  */
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import {
@@ -14,10 +14,8 @@ import {
   UxInfoHint,
   UxLanguagePicker,
   UxNavItem,
-  UxSettingsTabs,
   UxStatusBar,
   type NavIconName,
-  type SettingsTabItem,
 } from '@ux/index'
 import AboutDemo from '@/components/AboutDemo.vue'
 import BackendDemo from '@/components/BackendDemo.vue'
@@ -25,6 +23,7 @@ import ChartDemo from '@/components/ChartDemo.vue'
 import ConfirmDemo from '@/components/ConfirmDemo.vue'
 import InlineDemo from '@/components/InlineDemo.vue'
 import ProgressDemo from '@/components/ProgressDemo.vue'
+import SettingsDemo from '@/components/SettingsDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
 import { useLocale } from '@/composables/useLocale'
@@ -84,17 +83,6 @@ const aktiverPunkt = ref<NavIconName>('dashboard')
  * es geht: dass die Form beim Drehen mittig bleibt, sieht man erst im Wechsel.
  */
 const aufgeklappt = ref(true)
-
-type SettingsTab = 'appearance' | 'language' | 'notifications' | 'about'
-
-/** `computed`, damit die Beschriftungen beim Sprachwechsel mitgehen. */
-const settingsTabs = computed<SettingsTabItem<SettingsTab>[]>(() => [
-  { key: 'appearance', label: t('own.settingsTabAppearance') },
-  { key: 'language', label: t('own.settingsTabLanguage') },
-  { key: 'notifications', label: t('own.settingsTabNotifications') },
-  { key: 'about', label: t('own.settingsTabAbout') },
-])
-const settingsTab = ref<SettingsTab>('appearance')
 </script>
 
 <template>
@@ -148,7 +136,7 @@ const settingsTab = ref<SettingsTab>('appearance')
     >
       <!--
         Am Begriff, nicht in einer Hilfeseite: Der Hinweis steht dort, wo die
-        Frage entsteht. Zum Überfahren mit der Maus.
+        Frage entsteht. Mit der Maus oder mit der Tabulatortaste.
       -->
       <p class="hintdemo">
         {{ t('own.hintTerm') }}
@@ -225,22 +213,7 @@ const settingsTab = ref<SettingsTab>('appearance')
       :title="t('own.settingsHeading')"
       :hint="t('own.settingsHint')"
     >
-      <UxSettingsTabs
-        v-model:tab="settingsTab"
-        :tabs="settingsTabs"
-        :select-label="t('own.settingsSelect')"
-        separate-last
-      >
-        <template
-          v-for="item in settingsTabs"
-          :key="item.key"
-          #[item.key]
-        >
-          <p class="hint">
-            {{ t('own.settingsBody', { tab: item.label }) }}
-          </p>
-        </template>
-      </UxSettingsTabs>
+      <SettingsDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock

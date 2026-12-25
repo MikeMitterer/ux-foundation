@@ -128,6 +128,12 @@ const rows: Row[] = [
         <NButton type="error">
           {{ t('components.error') }}
         </NButton>
+        <NButton type="success">
+          {{ t('components.success') }}
+        </NButton>
+        <NButton type="warning">
+          {{ t('components.warning') }}
+        </NButton>
         <NButton @click="dialogOpen = true">
           {{ t('components.openDialog') }}
         </NButton>

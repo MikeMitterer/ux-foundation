@@ -20,17 +20,39 @@ import type { GlobalThemeOverrides } from 'naive-ui'
  * @param alpha Optionale Deckkraft zwischen 0 und 1.
  */
 function token(name: string, alpha?: number): string {
-  const triple = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  if (!triple) return 'transparent'
+  const parts = channels(name)
+  if (!parts) return 'transparent'
 
   // Naive UIs Farbparser (seemly) kennt die moderne Schreibweise mit
   // Leerzeichen nicht — `rgb(42 120 214)` wirft dort einen Fehler und reißt
   // das Rendern der Tabelle mit. Deshalb die alte Form mit Kommas.
-  const parts = triple.split(/[\s,]+/).filter(Boolean)
-  if (parts.length < 3) return 'transparent'
+  const rgb = parts.join(', ')
+  return alpha === undefined ? `rgb(${rgb})` : `rgba(${rgb}, ${alpha})`
+}
 
-  const [r, g, b] = parts
-  return alpha === undefined ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha})`
+/** Die drei Farbkanäle eines Tokens; `null`, wenn es fehlt oder keine Farbe ist. */
+function channels(name: string): string[] | null {
+  const parts = cssValue(name).split(/[\s,]+/).filter(Boolean)
+  return parts.length < 3 ? null : parts.slice(0, 3)
+}
+
+/**
+ * Ruhe, Mauszeiger und Druck einer Farbe, aus dem Token abgeleitet.
+ *
+ * Gemischt wird zur Textfarbe hin: Sie ist in dunklen Paletten hell und in
+ * hellen dunkel, und Naives Schrift auf gefüllten Knöpfen ist jeweils das
+ * Gegenteil. Der Kontrast nimmt mit jeder Stufe zu statt ab. Den Fokus färbt
+ * Naive wie den Mauszeiger.
+ */
+function stages(name: string): { rest: string; hover: string; pressed: string } {
+  const from = channels(name)
+  const to = channels('--text-primary')
+  const mixed = (share: number): string => {
+    if (!from || !to) return token(name)
+    const rgb = from.map((c, i) => Math.round(Number(c) * (1 - share) + Number(to[i]) * share))
+    return `rgb(${rgb.join(', ')})`
+  }
+  return { rest: token(name), hover: mixed(0.15), pressed: mixed(0.3) }
 }
 
 /**
@@ -52,7 +74,10 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
   const textPrimary = token('--text-primary')
   const textSecondary = token('--text-secondary')
   const border = token('--border-default')
-  const accent = token('--accent')
+  const accent = stages('--accent')
+  const error = stages('--status-out')
+  const success = stages('--status-ok')
+  const warning = stages('--status-near')
 
   /*
    * Was über dem Inhalt schwebt, bekommt einen Schatten — sonst klebt ein
@@ -79,9 +104,9 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       borderRadius: cssValue('--radius-sm'),
       borderRadiusSmall: cssValue('--radius-sm'),
 
-      primaryColor: accent,
-      primaryColorHover: accent,
-      primaryColorPressed: accent,
+      primaryColor: accent.rest,
+      primaryColorHover: accent.hover,
+      primaryColorPressed: accent.pressed,
       textColorBase: textPrimary,
       textColor1: textPrimary,
       textColor2: textSecondary,
@@ -93,9 +118,15 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       popoverColor: surfaceRaised,
       bodyColor: token('--surface-page'),
       inputColor: surfaceRaised,
-      errorColor: token('--status-out'),
-      successColor: token('--status-ok'),
-      warningColor: token('--status-near'),
+      errorColor: error.rest,
+      errorColorHover: error.hover,
+      errorColorPressed: error.pressed,
+      successColor: success.rest,
+      successColorHover: success.hover,
+      successColorPressed: success.pressed,
+      warningColor: warning.rest,
+      warningColorHover: warning.hover,
+      warningColorPressed: warning.pressed,
 
       /*
        * Naives eigene Stufen. `boxShadow2` und `3` treiben unter anderem
@@ -167,7 +198,7 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       boxShadow: shadowSm,
       color: surfaceRaised,
       // Wie der Balken darunter (`useStateNotification`), sonst Naives festes Blau.
-      iconColorInfo: accent,
+      iconColorInfo: accent.rest,
     },
     Message: {
       boxShadow: shadowSm,
