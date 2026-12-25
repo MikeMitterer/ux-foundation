@@ -311,7 +311,7 @@ export const de = {
 
   confirm: {
     heading: 'Rückfrage',
-    hint: 'UxConfirmDialog — vor einer Aktion, die sich nicht rückgängig machen lässt. Der Knopf nennt die Handlung und ist rot, wenn etwas zerstört wird. Nach dem Öffnen liegt der Fokus auf „Abbrechen“: Ein Enter bricht ab. Escape und ein Klick daneben auch. Bestätigen läuft 1,5 s; so lange schließt nichts. „Backup einspielen“ gibt den Knopf erst mit dem Häkchen frei; abbrechen geht immer.',
+    hint: 'UxConfirmDialog — vor einer Aktion, die sich nicht rückgängig machen lässt. Der Knopf nennt die Handlung und ist rot, wenn etwas zerstört wird. Nach dem Öffnen liegt der Fokus auf „Abbrechen“: Ein Enter bricht ab. Escape und ein Klick daneben auch. Bestätigen läuft 1,5 s; so lange schließt nichts. „Backup einspielen“ gibt den Knopf erst mit dem Häkchen frei. Auch ohne Häkchen kannst du abbrechen.',
     openDelete: 'Papier löschen …',
     openExport: 'Export starten …',
     openRestore: 'Backup einspielen …',

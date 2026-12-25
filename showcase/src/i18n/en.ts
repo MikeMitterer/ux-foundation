@@ -296,7 +296,7 @@ export const en: MessageSchema = {
 
   confirm: {
     heading: 'Confirmation',
-    hint: 'UxConfirmDialog — before an action that cannot be undone. The button names the action and is red when something is destroyed. After opening, focus is on “Cancel”: pressing Enter cancels. Escape and a click outside do too. Confirming runs for 1.5 s; nothing closes meanwhile. “Restore backup” enables the button only once the box is ticked; cancelling always works.',
+    hint: 'UxConfirmDialog — before an action that cannot be undone. The button names the action and is red when something is destroyed. After opening, focus is on “Cancel”: pressing Enter cancels. Escape and a click outside do too. Confirming runs for 1.5 s; nothing closes meanwhile. “Restore backup” enables the button only once the box is ticked. You can cancel even if the box is unchecked.',
     openDelete: 'Delete security …',
     openExport: 'Start export …',
     openRestore: 'Restore backup …',
