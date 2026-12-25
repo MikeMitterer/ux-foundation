@@ -14,6 +14,8 @@
  *   rot, wenn etwas zerstört wird (`danger`).
  * - **Während `busy` schließt nichts.** Weder Escape noch ein Klick daneben noch
  *   „Abbrechen“ — die Aktion läuft schon, ein Abbruch täuschte etwas vor.
+ * - **`confirmDisabled` sperrt nur das Bestätigen.** Fehlt im Slot noch etwas,
+ *   etwa ein Häkchen, bleibt jeder Weg hinaus offen.
  * - **Hilfstechnik hört die Frage.** Titel und Text sind über
  *   `aria-labelledby`/`aria-describedby` mit dem Dialog verbunden; sonst
  *   landete ein Screenreader auf „Abbrechen“, ohne zu erfahren, wovon.
@@ -38,8 +40,10 @@ const props = withDefaults(
     danger?: boolean
     /** Läuft die Handlung gerade? Dann gesperrt, mit Ladezustand am Knopf. */
     busy?: boolean
+    /** Fehlt noch eine Bedingung aus dem Slot? Dann ist nur das Bestätigen gesperrt. */
+    confirmDisabled?: boolean
   }>(),
-  { text: '', danger: false, busy: false },
+  { text: '', danger: false, busy: false, confirmDisabled: false },
 )
 
 const show = defineModel<boolean>('show', { required: true })
@@ -139,6 +143,7 @@ function confirm(): void {
           class="ux-confirm__confirm"
           :type="danger ? 'error' : 'primary'"
           :loading="busy"
+          :disabled="confirmDisabled"
           @click="confirm"
         >
           {{ confirmLabel }}

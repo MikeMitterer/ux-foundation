@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Bedienbare Vorführung der Rückfrage — zerstörend und nicht zerstörend.
+ * Bedienbare Vorführung der Rückfrage — zerstörend, nicht zerstörend und mit
+ * einem Kästchen, das den Knopf erst freigibt.
  *
  * Die Zeile darunter sagt, wie die letzte Rückfrage ausging: So sieht man, dass
  * Escape und ein Klick daneben abbrechen und ein Enter direkt nach dem Öffnen
@@ -8,25 +9,27 @@
  */
 import { computed, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NButton } from 'naive-ui'
+import { NButton, NCheckbox } from 'naive-ui'
 
 import { UxConfirmDialog } from '@ux/index'
 
 const { t } = useI18n()
 
-type Variant = 'delete' | 'export'
+type Variant = 'delete' | 'export' | 'restore'
 
 const SIMULATED_MS = 1500
 const open = ref(false)
 const variant = ref<Variant>('delete')
 const busy = ref(false)
+const accepted = ref(false)
 const outcome = ref<'' | 'confirmed' | 'cancelled'>('')
 let timer: ReturnType<typeof setTimeout> | null = null
 
-const danger = computed(() => variant.value === 'delete')
+const danger = computed(() => variant.value !== 'export')
 
 function ask(next: Variant): void {
   variant.value = next
+  accepted.value = false
   outcome.value = ''
   open.value = true
 }
@@ -59,6 +62,9 @@ onUnmounted(() => {
       <NButton @click="ask('export')">
         {{ t('confirm.openExport') }}
       </NButton>
+      <NButton @click="ask('restore')">
+        {{ t('confirm.openRestore') }}
+      </NButton>
     </div>
     <p
       class="confirmdemo__outcome"
@@ -69,15 +75,31 @@ onUnmounted(() => {
 
     <UxConfirmDialog
       v-model:show="open"
-      :title="danger ? t('confirm.deleteTitle') : t('confirm.exportTitle')"
-      :text="danger ? t('confirm.deleteText') : t('confirm.exportText')"
-      :confirm-label="danger ? t('confirm.deleteVerb') : t('confirm.exportVerb')"
+      :title="t(`confirm.${variant}Title`)"
+      :text="t(`confirm.${variant}Text`)"
+      :confirm-label="t(`confirm.${variant}Verb`)"
       :cancel-label="t('confirm.cancel')"
       :danger="danger"
       :busy="busy"
+      :confirm-disabled="variant === 'restore' && !accepted"
       @confirm="onConfirm"
       @cancel="onCancel"
-    />
+    >
+      <template
+        v-if="variant === 'restore'"
+        #default
+      >
+        <p class="confirmdemo__text">
+          {{ t('confirm.restoreText') }}
+        </p>
+        <NCheckbox
+          v-model:checked="accepted"
+          :disabled="busy"
+        >
+          {{ t('confirm.restoreAccept') }}
+        </NCheckbox>
+      </template>
+    </UxConfirmDialog>
   </div>
 </template>
 
@@ -90,6 +112,10 @@ onUnmounted(() => {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+  }
+
+  &__text {
+    margin: 0 0 var(--space-3);
   }
 
   &__outcome {
