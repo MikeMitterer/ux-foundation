@@ -295,7 +295,7 @@ export const de = {
     ruleProgress:
       'Die Restzeit läuft als Balken an der Unterkante ab, nicht als Text — das spart eine Zeile und lenkt weniger ab. Für Hilfstechnik steht sie weiterhin als Beschriftung am Balken.',
     ruleStack:
-      'Drei gleichzeitig sind das Höchstmaß — kommt eine vierte, weicht die älteste. Im ersten Durchlauf des Versuchs bleiben von fünf also drei.',
+      'Drei gleichzeitig sind das Höchstmaß — kommt eine vierte, weicht die älteste. Gilt ihr Zustand noch, kommt sie wieder, sobald Platz ist: Von fünf stehen also drei, und beim Schließen rücken die beiden anderen nach.',
     stackTitle: 'Meldung {n}',
     stackBody: 'Die {n}. von {max} — gestaffelt ausgelöst, damit das Nachrücken sichtbar wird.',
     stackTrigger: '{n} Meldungen nacheinander',
