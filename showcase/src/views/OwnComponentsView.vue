@@ -6,20 +6,16 @@
  * die Statuszeile unten. Sie hier ein zweites Mal einzubauen wäre eine
  * Attrappe; stattdessen steht daneben, worauf man achten soll.
  */
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NButton, NSwitch } from 'naive-ui'
 
 import {
   UxCaret,
   UxInfoHint,
-  UxInlineNumber,
   UxLanguagePicker,
   UxNavItem,
   UxSettingsTabs,
   UxStatusBar,
-  UxTopProgress,
-  useMinimumDuration,
   type NavIconName,
   type SettingsTabItem,
 } from '@ux/index'
@@ -27,6 +23,8 @@ import AboutDemo from '@/components/AboutDemo.vue'
 import BackendDemo from '@/components/BackendDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
 import ConfirmDemo from '@/components/ConfirmDemo.vue'
+import InlineDemo from '@/components/InlineDemo.vue'
+import ProgressDemo from '@/components/ProgressDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
 import { useLocale } from '@/composables/useLocale'
@@ -34,7 +32,7 @@ import { LOCALE_IDS } from '@/i18n'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
 
-const { t, n } = useI18n()
+const { t } = useI18n()
 
 /**
  * Was dieser Abschnitt zeigt — **eine** Quelle für die Sprungleiste oben und
@@ -87,19 +85,6 @@ const aktiverPunkt = ref<NavIconName>('dashboard')
  */
 const aufgeklappt = ref(true)
 
-interface Position {
-  symbol: string
-  name: string
-  units: number
-  target: number
-}
-
-const positions = ref<Position[]>([
-  { symbol: 'VGWL.DE', name: 'Vanguard FTSE All-World', units: 500, target: 45 },
-  { symbol: 'EQQQ.DE', name: 'Invesco Nasdaq-100', units: 50, target: 15 },
-  { symbol: '4GLD.DE', name: 'Xetra-Gold', units: 100, target: 10 },
-])
-
 type SettingsTab = 'appearance' | 'language' | 'notifications' | 'about'
 
 /** `computed`, damit die Beschriftungen beim Sprachwechsel mitgehen. */
@@ -110,82 +95,6 @@ const settingsTabs = computed<SettingsTabItem<SettingsTab>[]>(() => [
   { key: 'about', label: t('own.settingsTabAbout') },
 ])
 const settingsTab = ref<SettingsTab>('appearance')
-
-/*
- * Drei nachgestellte Abrufe für die Fortschrittsleiste — ausprobieren statt
- * abbilden. Der kurze dauert weniger als die Mindestdauer: Mit dem Schalter
- * sieht man, wie er ohne sie nur aufblitzt.
- */
-const SHORT_FETCH_MS = 60
-const loading = ref(false)
-const loadingHeld = useMinimumDuration(loading)
-const minimumOn = ref(true)
-const progressPercent = ref<number | null>(null)
-const openFetch = ref(false)
-const progressShown = computed(() => (minimumOn.value ? loadingHeld.value : loading.value))
-
-let ticker: ReturnType<typeof setInterval> | null = null
-
-function stopTicker(): void {
-  if (ticker !== null) clearInterval(ticker)
-  ticker = null
-}
-
-function shortFetch(): void {
-  stopTicker()
-  openFetch.value = false
-  progressPercent.value = null
-  loading.value = true
-  setTimeout(() => {
-    loading.value = false
-  }, SHORT_FETCH_MS)
-}
-
-function measuredFetch(): void {
-  stopTicker()
-  openFetch.value = false
-  progressPercent.value = 0
-  loading.value = true
-  ticker = setInterval(() => {
-    progressPercent.value = Math.min(100, (progressPercent.value ?? 0) + 10)
-    if (progressPercent.value >= 100) {
-      stopTicker()
-      loading.value = false
-    }
-  }, 200)
-}
-
-function toggleOpenFetch(): void {
-  stopTicker()
-  progressPercent.value = null
-  openFetch.value = !openFetch.value
-  loading.value = openFetch.value
-}
-
-onUnmounted(stopTicker)
-
-/** Summe der Ziele — über 100 % ist ungültig und färbt die Zellen. */
-const targetSum = ref(70)
-
-function recalcSum(): void {
-  targetSum.value = positions.value.reduce((sum, entry) => sum + entry.target, 0)
-}
-
-/*
- * `null` kann hier nicht auftreten — beide Spalten geben einen zahligen
- * Leerwert vor. Die Signatur nimmt es trotzdem entgegen, weil das Ereignis es
- * seit dem Zustand „nicht gesetzt" mitbringt; still auf `0` zu fallen wäre
- * genau der Datenverlust, den die Komponente vermeiden soll.
- */
-function setUnits(position: Position, value: number | null): void {
-  if (value !== null) position.units = value
-}
-
-function setTarget(position: Position, value: number | null): void {
-  if (value === null) return
-  position.target = value
-  recalcSum()
-}
 </script>
 
 <template>
@@ -204,74 +113,7 @@ function setTarget(position: Position, value: number | null): void {
       :title="t('own.inlineHeading')"
       :hint="t('own.inlineHint')"
     >
-      <table class="grid">
-        <thead>
-          <tr>
-            <th>{{ t('table.symbol') }}</th>
-            <th>{{ t('table.name') }}</th>
-            <th class="grid__num">
-              {{ t('own.units') }}
-            </th>
-            <th class="grid__num">
-              {{ t('own.target') }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="position in positions"
-            :key="position.symbol"
-          >
-            <td>{{ position.symbol }}</td>
-            <td class="grid__muted">
-              {{ position.name }}
-            </td>
-            <td class="grid__num">
-              <UxInlineNumber
-                :value="position.units"
-                :display="n(position.units)"
-                :precision="0"
-                :min="0"
-                :edit-label="t('own.edit')"
-                :clear-label="t('own.clear')"
-                @commit="setUnits(position, $event)"
-              />
-            </td>
-            <td class="grid__num">
-              <!--
-                `empty-value` gesetzt: Beim Ziel bedeutet ein leeres Feld
-                tatsächlich null. Beim Bestand darüber nicht — wer dort das Feld
-                leert und wegklickt, will seine 500 Stück nicht verlieren.
-              -->
-              <UxInlineNumber
-                :value="position.target"
-                :display="`${n(position.target)} %`"
-                :precision="1"
-                :min="0"
-                :max="100"
-                :empty-value="0"
-                :invalid="targetSum > 100"
-                :edit-label="t('own.edit')"
-                :clear-label="t('own.clear')"
-                @commit="setTarget(position, $event)"
-              />
-            </td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3">
-              {{ t('own.targetSum') }}
-            </td>
-            <td
-              class="grid__num"
-              :class="{ 'grid__num--invalid': targetSum > 100 }"
-            >
-              {{ n(targetSum) }} %
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+      <InlineDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock
@@ -406,34 +248,7 @@ function setTarget(position: Position, value: number | null): void {
       :title="t('own.progressHeading')"
       :hint="t('own.progressHint')"
     >
-      <UxTopProgress
-        :active="progressShown"
-        :percent="progressPercent"
-        :label="t('own.progressLabel')"
-      />
-      <div class="progressdemo">
-        <NButton @click="shortFetch">
-          {{ t('own.progressShort') }}
-        </NButton>
-        <NButton @click="measuredFetch">
-          {{ t('own.progressMeasured') }}
-        </NButton>
-        <NButton @click="toggleOpenFetch">
-          {{ openFetch ? t('own.progressStop') : t('own.progressOpen') }}
-        </NButton>
-        <!--
-          Kein <label>: NSwitch ist ein div mit role="switch", ein natives
-          Label beschriftet es nicht und schaltet es beim Klick nicht. Den
-          Namen bekommt der Schalter über aria-labelledby.
-        -->
-        <span class="progressdemo__switch">
-          <NSwitch
-            v-model:value="minimumOn"
-            aria-labelledby="progress-minimum-label"
-          />
-          <span id="progress-minimum-label">{{ t('own.progressMinimum') }}</span>
-        </span>
-      </div>
+      <ProgressDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock
@@ -513,20 +328,6 @@ function setTarget(position: Position, value: number | null): void {
   @include erklaerung;
 }
 
-.progressdemo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-
-  &__switch {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--font-sm);
-  }
-}
-
 // Der Begriff mit seinem Fragezeichen — eine Zeile, das „?" hängt daneben.
 .hintdemo {
   display: flex;
@@ -534,45 +335,6 @@ function setTarget(position: Position, value: number | null): void {
   gap: var(--space-2);
   margin: 0;
   font-size: var(--font-sm);
-}
-
-.grid {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    text-align: left;
-    padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid rgb(var(--border-subtle));
-  }
-
-  th {
-    font-size: var(--font-xs);
-    text-transform: uppercase;
-    color: rgb(var(--text-muted));
-  }
-
-  /* `.grid .grid__num`, nicht nur `.grid__num`: Sonst gewinnt `th, td` oben
-     mit `text-align: left`, und Köpfe und Summe stehen links über rechtsbündigen
-     Zahlen. */
-  & &__num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-
-    &--invalid {
-      color: rgb(var(--status-out));
-    }
-  }
-
-  &__muted {
-    color: rgb(var(--text-secondary));
-  }
-
-  tfoot td {
-    border-bottom: none;
-    color: rgb(var(--text-secondary));
-  }
 }
 
 .notes {

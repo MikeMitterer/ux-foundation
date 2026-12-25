@@ -58,18 +58,22 @@ interface Fund {
   eigenschaften: string[]
 }
 
+/** Alle Klassen, die im Template an einer Naive-Komponente hängen. */
+function klassenAnNaive(template: string): Set<string> {
+  const klassen = new Set<string>()
+  for (const treffer of template.matchAll(/<N[A-Za-z]+\b[^>]*?\sclass="([^"]+)"/gs)) {
+    for (const name of (treffer[1] ?? '').split(/\s+/)) klassen.add(name)
+  }
+  return klassen
+}
+
 /** Sucht Klassen, die an einer Naive-Komponente hängen und eigenes CSS tragen. */
 function funde(quelle: string, datei: string): Fund[] {
   const template = quelle.split('<template>')[1]?.split('<style')[0] ?? ''
   const style = quelle.split('<style')[1] ?? ''
 
-  const klassen = new Set<string>()
-  for (const treffer of template.matchAll(/<N[A-Za-z]+\b[^>]*?\sclass="([^"]+)"/gs)) {
-    for (const name of (treffer[1] ?? '').split(/\s+/)) klassen.add(name)
-  }
-
   const gefunden: Fund[] = []
-  for (const klasse of klassen) {
+  for (const klasse of klassenAnNaive(template)) {
     const regel = new RegExp(`\\.${klasse.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{((?:[^{}]|\\{[^{}]*\\})*)\\}`, 'g')
     for (const treffer of style.matchAll(regel)) {
       const block = treffer[1] ?? ''

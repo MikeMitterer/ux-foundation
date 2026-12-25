@@ -11,9 +11,13 @@ oder Lint-Regel ist eine Konvention.
 - **Was misst:** ESLint (`eslint.config.js`), `vue-tsc` mit
   `noUncheckedIndexedAccess` (`showcase/tsconfig.json`) und Vitest (`tests/`).
   Alle drei laufen in `make check`. Warnungen von ESLint lassen den Lauf grün.
-- **Was nicht misst:** Für Dateigröße, Länge von Funktionen, Komplexität und
-  doppelten Code gibt es keine Grenze. Das fällt nur im Review oder im
-  Qualitätslauf auf.
+- **Größe und Komplexität:** ESLint begrenzt die Komplexität je Funktion, die
+  Verschachtelung, die Zahl der Parameter und die Zeilen je Datei. Darüber wird
+  der Lauf rot. Die Zahlen und die ausgenommenen Dateien stehen in
+  `eslint.config.js`. Wer eine Grenze reißt, teilt auf, statt sie anzuheben.
+- **Was nicht misst:** Für die Länge einzelner Funktionen und für doppelten Code
+  gibt es keine Grenze. Python- und Shell-Skripte prüft ESLint nicht. Das fällt
+  nur im Review oder im Qualitätslauf auf.
 - Eine Ausnahme von einer Regel steht an der Stelle, mit Grund.
 
 ## Aufbau und Zuständigkeiten

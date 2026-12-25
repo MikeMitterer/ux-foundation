@@ -48,7 +48,20 @@ export default tseslint.config(
       // Mehrwortige Komponentennamen sind hier unnötig: Das Präfix `Ux`
       // beziehungsweise `Showcase` trennt bereits eindeutig.
       'vue/multi-word-component-names': 'off',
+      // Größe und Komplexität: Was darüber liegt, wird aufgeteilt. Die Länge
+      // einzelner Funktionen bleibt bewusst ohne Grenze — Composables und
+      // `describe`-Blöcke sind von Natur aus lang.
+      complexity: ['error', 10],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
     },
+  },
+  {
+    // Die Übersetzungskataloge sind Listen, keine Logik: Sie wachsen mit jedem
+    // Text, und aufgeteilt fände man einen Schlüssel schwerer.
+    files: ['showcase/src/i18n/**/*.ts'],
+    rules: { 'max-lines': 'off' },
   },
   {
     files: ['src/**/*.ts', 'showcase/src/**/*.ts'],
