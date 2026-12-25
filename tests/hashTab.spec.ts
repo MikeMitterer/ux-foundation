@@ -8,6 +8,7 @@
  * genau das fest.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 
 const TABS = ['themes', 'tokens', 'mobile'] as const
 
@@ -50,5 +51,30 @@ describe('useHashTab', () => {
     window.location.hash = '#/gibtesnicht'
     const { useHashTab } = await ladeModul()
     expect(useHashTab(TABS, 'themes').active.value).toBe('themes')
+  })
+
+  it('folgt der Adresse, wenn der Zurück-Knopf sie ändert', async () => {
+    const { useHashTab } = await ladeModul()
+    const { active, setTab } = useHashTab(TABS, 'themes')
+    setTab('mobile')
+    await nextTick()
+
+    window.location.hash = '#/tokens'
+    window.dispatchEvent(new Event('hashchange'))
+
+    expect(active.value).toBe('tokens')
+  })
+
+  it('schreibt einen Wechsel in die Adresse, als Eintrag in der Chronik', async () => {
+    const { useHashTab } = await ladeModul()
+    const { setTab } = useHashTab(TABS, 'themes')
+    // Ohne Eintrag (`replaceState`) hätte der Zurück-Knopf kein Ziel.
+    const replace = vi.spyOn(window.history, 'replaceState')
+
+    setTab('mobile')
+    await nextTick()
+
+    expect(window.location.hash).toBe('#/mobile')
+    expect(replace).not.toHaveBeenCalled()
   })
 })

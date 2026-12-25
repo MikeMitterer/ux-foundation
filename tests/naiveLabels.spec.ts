@@ -6,8 +6,7 @@
  * gibt, liest der Test aus Naives Quellen, damit ein Update keinen neuen
  * hereinbringt, ohne dass es jemand merkt.
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
@@ -23,11 +22,7 @@ import {
   UxSettingsTabs,
 } from '@ux/index'
 
-function filesIn(dir: string, suffix: string): string[] {
-  return readdirSync(join(process.cwd(), dir), { recursive: true, encoding: 'utf8' })
-    .filter((file) => file.endsWith(suffix))
-    .map((file) => join(process.cwd(), dir, file))
-}
+import { filesIn } from './helpers'
 
 /** Jeder `aria-label`, den Naive als festen Text setzt. */
 const FIXED = new Set(

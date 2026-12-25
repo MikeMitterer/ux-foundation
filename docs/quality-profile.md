@@ -38,11 +38,8 @@ oder Lint-Regel ist eine Konvention.
 - Zahlen, Regeln und zweite Quellen:
   [„Drei Orte, drei Zuständigkeiten“](../AGENTS.md#drei-orte-drei-zuständigkeiten)
   und [„Tests halten die Quellen zusammen“](../AGENTS.md#tests-halten-die-quellen-zusammen).
-- **Vorgemerkt, noch keine Regel:** ein Test, der Katalogschlüssel des
-  Schaufensters ohne Leser findet. Er bräuchte eine Liste der Ausnahmen für
-  dynamisch gebildete Schlüssel, also eine zweite Quelle. Er kommt, sobald ein
-  Lauf oder Review ein zweites Mal tote Schlüssel findet; das erste Mal war der
-  Qualitätslauf T-43.
+- Katalogschlüssel des Schaufensters ohne Leser meldet
+  `tests/showcaseMessages.spec.ts`, auch neben zusammengesetzten Schlüsseln.
 
 ## Lesbarkeit
 

@@ -247,7 +247,7 @@ const rows: Row[] = [
   align-items: center;
   gap: var(--space-3);
 
-  &__select { min-width: 10rem; }
+  &__select { width: 10rem; }
 }
 
 .stack { display: flex; flex-direction: column; gap: var(--space-3); }
