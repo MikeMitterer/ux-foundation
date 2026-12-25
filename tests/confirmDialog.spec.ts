@@ -127,6 +127,8 @@ describe('UxConfirmDialog', () => {
     expect(dialog.emitted('cancel')).toBeUndefined()
     expect(dialog.emitted('confirm')).toBeUndefined()
     expect(find('.ux-confirm__confirm').querySelector('.n-base-loading')).not.toBeNull()
+    // Naives Ladekreis heißt fest „loading“; der Knopf hieße sonst „loading Löschen“.
+    expect(find('.ux-confirm__confirm').getAttribute('aria-label')).toBe('Löschen')
   })
 
   it('sperrt mit confirmDisabled das Bestätigen, ohne Ladezustand, bis die Bedingung erfüllt ist', async () => {
