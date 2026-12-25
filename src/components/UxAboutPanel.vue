@@ -221,6 +221,11 @@ const logoSrc = computed(() => {
     font-style: normal;
     line-height: 1.6;
     font-size: var(--font-sm);
+
+    // Dasselbe Gewicht wie die Überschriften im Reset, nicht das fette 700.
+    strong {
+      font-weight: 600;
+    }
   }
 }
 </style>

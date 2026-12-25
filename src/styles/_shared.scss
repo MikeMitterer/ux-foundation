@@ -15,6 +15,11 @@ $bp-md: 768px;
 $bp-lg: 1024px;
 $bp-xl: 1280px;
 
+// Wie weit `below()` vor der Grenze endet. Kein ganzer Pixel: Bei Zoom gibt es
+// Breiten dazwischen, dort griffe weder `below()` noch `up()`. Derselbe Abzug
+// steht in `useBreakpoint.ts`; `tests/breakpoints.spec.ts` vergleicht beide.
+$bp-gap: 0.02px;
+
 /// Ab dieser Breite aufwärts.
 ///
 /// @param {String} $name - sm | md | lg | xl
@@ -37,13 +42,13 @@ $bp-xl: 1280px;
 /// @param {String} $name - sm | md | lg | xl
 @mixin below($name) {
   @if $name == sm {
-    @media (max-width: $bp-sm - 1px) { @content; }
+    @media (max-width: $bp-sm - $bp-gap) { @content; }
   } @else if $name == md {
-    @media (max-width: $bp-md - 1px) { @content; }
+    @media (max-width: $bp-md - $bp-gap) { @content; }
   } @else if $name == lg {
-    @media (max-width: $bp-lg - 1px) { @content; }
+    @media (max-width: $bp-lg - $bp-gap) { @content; }
   } @else if $name == xl {
-    @media (max-width: $bp-xl - 1px) { @content; }
+    @media (max-width: $bp-xl - $bp-gap) { @content; }
   } @else {
     @error 'Unbekannter Breakpoint: #{$name}';
   }

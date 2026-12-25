@@ -11,7 +11,16 @@ import { join } from 'node:path'
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { NButton, NCard, NCheckbox, NConfigProvider, NInput } from 'naive-ui'
+import {
+  darkTheme,
+  NButton,
+  NCard,
+  NCheckbox,
+  NConfigProvider,
+  NInput,
+  NSlider,
+  NSwitch,
+} from 'naive-ui'
 import { h, nextTick } from 'vue'
 
 import {
@@ -237,6 +246,21 @@ describe('useNaiveThemeOverrides', () => {
     expect(cssVar(button, '--n-border-radius')).toBe(
       getComputedStyle(document.documentElement).getPropertyValue('--radius-sm').trim(),
     )
+    wrapper.unmount()
+  })
+
+  // Naives dunkle Vorlage nimmt dafür eine eigene Farbe, nicht `primaryColor`.
+  it.each(THEME_IDS)('färbt Schalter und Regler in %s mit dem Akzent', (id) => {
+    document.documentElement.dataset.theme = id
+    const wrapper = mount(NConfigProvider, {
+      props: { theme: THEMES[id].isDark ? darkTheme : null, themeOverrides: buildNaiveOverrides() },
+      slots: { default: () => [h(NSwitch, { value: true }), h(NSlider, { value: 50 })] },
+    })
+    const cssVar = (selector: string, name: string) =>
+      (wrapper.get(selector).element as HTMLElement).style.getPropertyValue(name)
+
+    expect(cssVar('.n-switch', '--n-rail-color-active')).toBe(accentOf(id))
+    expect(cssVar('.n-slider', '--n-fill-color')).toBe(accentOf(id))
     wrapper.unmount()
   })
 

@@ -15,6 +15,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
+import { compileString } from 'sass'
 
 import { BREAKPOINTS, COMPACT_BREAKPOINT_PX, useIsCompact } from '@ux/index'
 
@@ -52,6 +53,24 @@ describe('BREAKPOINTS', () => {
       expect(Number(treffer?.[1])).toBe(wert)
     }
   })
+
+  it.each(Object.entries(BREAKPOINTS))('endet mit below(%s) dort, wo auch useIsCompact endet', (name, px) => {
+    // Übersetzt statt gelesen: Verglichen wird, was im Browser ankommt.
+    const { css } = compileString(
+      `@use 'shared' as *; .x { @include below(${name}) { color: red; } }`,
+      { loadPaths: [resolve(process.cwd(), 'src/styles')] },
+    )
+    let asked = ''
+    vi.stubGlobal('matchMedia', (query: string) => {
+      asked = query
+      return { matches: false, addEventListener: () => {}, removeEventListener: () => {} }
+    })
+    mountWithCompact()
+    const gap = COMPACT_BREAKPOINT_PX - parseFloat(asked.replace(/^\D+/, ''))
+
+    expect(gap).toBeGreaterThan(0)
+    expect(css).toContain(`(max-width: ${px - gap}px)`)
+  })
 })
 
 describe('useIsCompact', () => {
@@ -84,6 +103,24 @@ describe('useIsCompact', () => {
     const wrapper = mountWithCompact()
     await nextTick()
     expect(wrapper.text()).toBe('schmal')
+  })
+
+  it('folgt einer Größenänderung, bis die Ansicht verschwindet', async () => {
+    const listeners = new Set<(event: { matches: boolean }) => void>()
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
+    }))
+    const wrapper = mountWithCompact()
+    expect(wrapper.text()).toBe('breit')
+
+    for (const listener of listeners) listener({ matches: true })
+    await nextTick()
+    expect(wrapper.text()).toBe('schmal')
+
+    wrapper.unmount()
+    expect(listeners.size).toBe(0)
   })
 
   it('meldet breite Fenster', async () => {

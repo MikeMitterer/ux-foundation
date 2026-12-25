@@ -9,32 +9,10 @@
 
 import type { GlobalThemeOverrides } from 'naive-ui'
 
-/**
- * Liest eine CSS-Variable und macht daraus eine gültige Farbangabe.
- *
- * Die Tokens stehen als RGB-Tripel (`23 23 23`), damit sich die
- * Deckkraft beim Verwenden angeben lässt. Naive UI erwartet dagegen eine
- * fertige Farbe.
- *
- * @param name  Variablenname inklusive `--`.
- * @param alpha Optionale Deckkraft zwischen 0 und 1.
- */
-function token(name: string, alpha?: number): string {
-  const parts = channels(name)
-  if (!parts) return 'transparent'
+import { channels, cssValue, rgb } from './cssColor'
 
-  // Naive UIs Farbparser (seemly) kennt die moderne Schreibweise mit
-  // Leerzeichen nicht — `rgb(42 120 214)` wirft dort einen Fehler und reißt
-  // das Rendern der Tabelle mit. Deshalb die alte Form mit Kommas.
-  const rgb = parts.join(', ')
-  return alpha === undefined ? `rgb(${rgb})` : `rgba(${rgb}, ${alpha})`
-}
-
-/** Die drei Farbkanäle eines Tokens; `null`, wenn es fehlt oder keine Farbe ist. */
-function channels(name: string): string[] | null {
-  const parts = cssValue(name).split(/[\s,]+/).filter(Boolean)
-  return parts.length < 3 ? null : parts.slice(0, 3)
-}
+/** Farbe aus einem Token, wahlweise mit Deckkraft — fertig für Naive UI. */
+const token = (name: string, alpha?: number): string => rgb(cssValue(name), alpha)
 
 /**
  * Ruhe, Mauszeiger und Druck einer Farbe, aus dem Token abgeleitet.
@@ -45,23 +23,15 @@ function channels(name: string): string[] | null {
  * Naive wie den Mauszeiger.
  */
 function stages(name: string): { rest: string; hover: string; pressed: string } {
-  const from = channels(name)
-  const to = channels('--text-primary')
+  const from = channels(cssValue(name))
+  const to = channels(cssValue('--text-primary'))
   const mixed = (share: number): string => {
     if (!from || !to) return token(name)
-    const rgb = from.map((c, i) => Math.round(Number(c) * (1 - share) + Number(to[i]) * share))
-    return `rgb(${rgb.join(', ')})`
+    return rgb(
+      from.map((c, i) => Math.round(Number(c) * (1 - share) + Number(to[i]) * share)).join(' '),
+    )
   }
   return { rest: token(name), hover: mixed(0.15), pressed: mixed(0.3) }
-}
-
-/**
- * Liest eine CSS-Variable roh — für alles, was keine Farbe ist.
- *
- * @param name Variablenname inklusive `--`.
- */
-function cssValue(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 }
 
 /**
@@ -107,6 +77,8 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
       primaryColor: accent.rest,
       primaryColorHover: accent.hover,
       primaryColorPressed: accent.pressed,
+      // Damit füllt Naives dunkle Vorlage Schalter, Regler und das inverse Menü.
+      primaryColorSuppl: accent.rest,
       textColorBase: textPrimary,
       textColor1: textPrimary,
       textColor2: textSecondary,
