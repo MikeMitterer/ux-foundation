@@ -16,7 +16,7 @@ export const de = {
     brandLead: 'UX',
     brandAccent: 'Foundation',
     intro:
-      'Alles auf dieser Seite kommt aus dem Paket und nicht aus der App. Wer den Anstrich oben rechts wechselt, sieht dieselben Bausteine in jedem Theme — genau dafür ist die Seite da.',
+      'Alles auf dieser Seite kommt aus dem Paket und nicht aus der App. Wer den Anstrich wechselt, sieht dieselben Bausteine in jedem Theme — genau dafür ist die Seite da.',
     closeToast: 'Meldung schließen',
     toTop: 'Zum Seitenanfang',
   },
