@@ -14,7 +14,7 @@ const props = defineProps<{
   tokens: string[]
   /** Fläche, gegen die der Kontrast gemessen wird. Ohne sie kein Messwert. */
   contrastAgainst?: string
-  /** Token als Textfarbe zeigen statt als Fläche. */
+  /** Token als Textfarbe zeigen statt als Fläche — auf `contrastAgainst`. */
   asText?: boolean
   /**
    * Probeglyphen für die Textfarben-Kachel, bereits übersetzt — „Ag" zeigt
@@ -93,7 +93,7 @@ const swatches = computed<Swatch[]>(() => {
           :class="{ 'swatch__chip--text': asText }"
           :style="
             asText
-              ? { color: `rgb(var(${swatch.name}))` }
+              ? { color: `rgb(var(${swatch.name}))`, background: `rgb(var(${contrastAgainst ?? '--surface-card'}))` }
               : { background: `rgb(var(${swatch.name}))` }
           "
         >{{ asText ? (glyphSample ?? '') : '' }}</span>
@@ -140,7 +140,6 @@ const swatches = computed<Swatch[]>(() => {
     &--text {
       display: grid;
       place-items: center;
-      background: rgb(var(--surface-card));
       font-family: var(--font-display);
       font-size: var(--font-base);
       font-weight: 600;

@@ -94,6 +94,16 @@ describe('Sprache über Dokumentgrenzen', () => {
     expect(document.documentElement.lang).toBe('en')
   })
 
+  it('zieht den Seitentitel mit', async () => {
+    // Er stand fest deutsch in `index.html`, auch über der englischen Ansicht.
+    expect(document.title).toBe('UX-Foundation — Schaufenster')
+
+    announceFromOtherDocument('en')
+    await waitUntil(() => i18n.global.locale.value === 'en')
+
+    expect(document.title).toBe('UX-Foundation — Showcase')
+  })
+
   it('ignoriert eine Sprache, für die es keinen Katalog gibt', async () => {
     // Der Kanal ist von jedem Dokument derselben Herkunft beschreibbar. Ein
     // unbekannter Wert darf die Oberfläche nicht leerräumen.

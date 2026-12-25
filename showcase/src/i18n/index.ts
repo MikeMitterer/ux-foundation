@@ -6,6 +6,7 @@
  * wechselt, ein Reiterbalken, der neu gerechnet werden muss — lässt sich nur
  * vorführen, wenn es etwas zum Wechseln gibt.
  */
+import { watch } from 'vue'
 import { createI18n } from 'vue-i18n'
 
 import { detectLocale } from '@ux/index'
@@ -64,7 +65,7 @@ export const i18n = createI18n<[MessageSchema], LocaleId, false>({
 })
 
 /*
- * `lang` am Wurzelelement — je Dokument, hier und nicht im Composable.
+ * `lang` am Wurzelelement und der Seitentitel — je Dokument, hier und nicht im Composable.
  *
  * Der Mobil-Abschnitt bettet dieselbe App dreimal als iframe ein. Diese Datei
  * lädt jedes dieser Dokumente über `main.ts`; das Composable dagegen kennt nur,
@@ -75,7 +76,14 @@ export const i18n = createI18n<[MessageSchema], LocaleId, false>({
  * „Wahl" festschreiben, sonst käme die Stufe „Browsersprache" nie wieder zum
  * Zug. Geschrieben wird erst, wenn jemand den Umschalter anfasst.
  */
-document.documentElement.lang = i18n.global.locale.value
+watch(
+  i18n.global.locale,
+  (locale) => {
+    document.documentElement.lang = locale
+    document.title = i18n.global.t('app.documentTitle')
+  },
+  { immediate: true, flush: 'sync' },
+)
 
 /*
  * Der Kanal zwischen den Dokumenten.
@@ -111,7 +119,6 @@ localeChannel?.addEventListener('message', (event) => {
   if (typeof announced !== 'string' || !isLocaleId(announced)) return
 
   i18n.global.locale.value = announced
-  document.documentElement.lang = announced
 })
 
 /**

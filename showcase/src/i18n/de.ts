@@ -12,6 +12,7 @@
 export const de = {
   app: {
     title: 'UX-Foundation',
+    documentTitle: 'UX-Foundation — Schaufenster',
     brandLead: 'UX',
     brandAccent: 'Foundation',
     intro:
@@ -70,6 +71,7 @@ export const de = {
     assets: 'Kategorien',
     brand: 'Marke',
     bars: 'Leisten',
+    barText: 'Text auf Leisten — Kontrast gegen die Farbe der Statuszeile',
     contrastAgainstCard: 'Kontrast gegen die Kartenfläche',
     themeIndependent: 'themeunabhängig — ändert sich mit dem Anstrich nicht',
   },
@@ -145,6 +147,9 @@ export const de = {
     warning: 'Warnung',
     error: 'Fehler',
     inputPlaceholder: 'Text eingeben',
+    numberLabel: 'Beispielzahl',
+    selectLabel: 'Beispielauswahl',
+    switchLabel: 'Beispielschalter',
     /*
      * Platzhalter für die Auswahlliste. Auch sie stehen im Katalog: „Alpha"
      * schreibt sich in beiden Sprachen gleich, aber das ist ein Zufall des
@@ -201,7 +206,7 @@ export const de = {
 
   own: {
     heading: 'Eigene Komponenten',
-    hint: 'Was dieses Paket selbst mitbringt. Zwei davon stehen gerade auf dem Bildschirm — die Kopfzeile oben und die Statuszeile unten.',
+    hint: 'Was dieses Paket selbst mitbringt. Einiges davon steht gerade auf dem Bildschirm, etwa die Kopfzeile oben und die Statuszeile unten.',
     inlineHeading: 'Inline-Editing',
     inlineHint:
       'Im Ruhezustand sieht der Wert wie Text aus; ein Eingabefeld je Zelle würde die Tabelle mit Rahmen überziehen. Klick macht daraus ein Feld, Enter oder Wegklicken übernimmt, Escape verwirft. Beim Ziel liegt links ein blasses Kreuz zum Leeren — beim Bestand nicht, dort bedeutet leer nichts. Die Korrektur zeigt Werte, die bloßes Hineinklicken nicht verändern darf: negativ, genauer als angezeigt und nicht gesetzt.',

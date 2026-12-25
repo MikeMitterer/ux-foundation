@@ -32,9 +32,14 @@ defineProps<{
  * Reiter — die Seite spränge auf den ersten Abschnitt zurück, statt zum Block
  * zu scrollen. Genau das passiert, wenn Sprungmarken und Reiter sich dieselbe
  * Adresszeile teilen.
+ *
+ * Bei abgeschalteter Bewegung springt die Seite ohne Animation.
  */
 function springe(anchor: string): void {
-  document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document
+    .getElementById(anchor)
+    ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
 }
 </script>
 

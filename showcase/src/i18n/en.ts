@@ -16,6 +16,7 @@ import type { MessageSchema } from './de'
 export const en: MessageSchema = {
   app: {
     title: 'UX-Foundation',
+    documentTitle: 'UX-Foundation — Showcase',
     brandLead: 'UX',
     brandAccent: 'Foundation',
     intro:
@@ -64,6 +65,7 @@ export const en: MessageSchema = {
     assets: 'Categories',
     brand: 'Brand',
     bars: 'Bars',
+    barText: 'Text on bars — contrast against the status bar colour',
     contrastAgainstCard: 'Contrast against the card surface',
     themeIndependent: 'theme-independent — does not change with the coat of paint',
   },
@@ -133,6 +135,9 @@ export const en: MessageSchema = {
     warning: 'Warning',
     error: 'Error',
     inputPlaceholder: 'Enter text',
+    numberLabel: 'Example number',
+    selectLabel: 'Example select',
+    switchLabel: 'Example switch',
     optionAlpha: 'Alpha',
     optionBeta: 'Beta',
     tagOk: 'OK',
@@ -183,7 +188,7 @@ export const en: MessageSchema = {
 
   own: {
     heading: 'Own components',
-    hint: 'What this package brings itself. Two of them are on screen right now — the bar at the top and the status bar at the bottom.',
+    hint: 'What this package brings itself. Some of it is on screen right now, such as the bar at the top and the status bar at the bottom.',
     inlineHeading: 'Inline editing',
     inlineHint:
       'At rest the value looks like text; an input field per cell would cover the table in borders. A click turns it into a field, Enter or clicking away commits, Escape discards. The target carries a pale cross on the left for clearing it — the holding does not, because there an empty field means nothing. The correction shows values that merely clicking into the cell must not change: negative, more precise than displayed, and not set.',

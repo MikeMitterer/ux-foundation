@@ -2,9 +2,9 @@
 /**
  * Die Komponenten des Pakets selbst — getrennt von den Fremdkomponenten.
  *
- * Zwei davon stehen gerade ohnehin auf dem Bildschirm: die Kopfzeile oben und
- * die Statuszeile unten. Sie hier ein zweites Mal einzubauen wäre eine
- * Attrappe; stattdessen steht daneben, worauf man achten soll.
+ * Was ohnehin gerade auf dem Bildschirm steht, etwa die Kopfzeile, wird hier
+ * nicht ein zweites Mal eingebaut — das wäre eine Attrappe. Stattdessen steht
+ * daneben, worauf man achten soll.
  */
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -311,14 +311,7 @@ const aufgeklappt = ref(true)
 }
 
 .notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-left: var(--space-4);
-  max-width: 80ch;
-  color: rgb(var(--text-secondary));
-  line-height: 1.6;
-  list-style: disc;
+  @include regelliste;
 }
 
 /* Leisten-Fläche, damit die Textfarben des Punkts dort stehen, wo sie hingehören. */

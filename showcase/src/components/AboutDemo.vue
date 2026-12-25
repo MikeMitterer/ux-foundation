@@ -64,10 +64,7 @@ const provider = computed<AboutProvider | undefined>(() =>
   gap: var(--space-4);
 
   &__switch {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--font-sm);
+    @include schalter;
   }
 }
 </style>

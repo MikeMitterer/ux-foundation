@@ -106,13 +106,6 @@ const BREITEN = [
 }
 
 .rules {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-left: var(--space-4);
-  max-width: 80ch;
-  color: rgb(var(--text-secondary));
-  line-height: 1.6;
-  list-style: disc;
+  @include regelliste;
 }
 </style>
