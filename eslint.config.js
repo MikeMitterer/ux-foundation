@@ -59,8 +59,9 @@ export default tseslint.config(
   },
   {
     // Die Übersetzungskataloge sind Listen, keine Logik: Sie wachsen mit jedem
-    // Text, und aufgeteilt fände man einen Schlüssel schwerer.
-    files: ['showcase/src/i18n/**/*.ts'],
+    // Text, und aufgeteilt fände man einen Schlüssel schwerer. Das Muster
+    // trifft nur Dateien mit Sprachkürzel (`de.ts`), nicht die Logik daneben.
+    files: ['showcase/src/i18n/[a-z][a-z].ts'],
     rules: { 'max-lines': 'off' },
   },
   {
