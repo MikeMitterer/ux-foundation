@@ -200,6 +200,71 @@ function lineStyleFor(line: ChartLine, palette: ChartPalette): ChartDataset<'lin
   }
 }
 
+type LineChartOptions = NonNullable<ChartConfiguration<'line', ChartPoint[]>['options']>
+
+/** Schrift für alle Texte im Diagramm. */
+function fontOf(palette: ChartPalette): { family: string | undefined } {
+  return { family: palette.font || undefined }
+}
+
+/** Die Achsen: Zeit unten, Werte links, auf Wunsch dieselbe Spanne in Prozent rechts. */
+function scalesFor(
+  input: LineChartInput,
+  palette: ChartPalette,
+  bounds: AxisBounds | null,
+): LineChartOptions['scales'] {
+  const { formatters } = input
+  const { percent } = formatters
+  const axisValue = formatters.axisValue ?? formatters.value
+  const textColor = rgb(palette.muted)
+  const font = fontOf(palette)
+  const grid = { color: rgb(palette.grid) }
+
+  /*
+   * Die Zeitachse genau über die Daten. Eine lineare Achse rundet ihre Grenzen
+   * sonst auf „schöne“ Werte — bei Zeitstempeln in Millisekunden ein breiter
+   * leerer Streifen vor dem ersten Punkt.
+   */
+  const time = timeAxis(input.lines.map((line) => line.points.map((point) => point.x)))
+
+  return {
+    x: {
+      type: 'linear',
+      bounds: 'data',
+      ...(time ? { min: time.min, max: time.max } : {}),
+      // Ersetzt die Marken, die chart.js für Zahlen gewählt hat.
+      afterBuildTicks: (axis) => {
+        if (time) axis.ticks = time.ticks.map((value) => ({ value }))
+      },
+      ticks: {
+        color: textColor,
+        font,
+        maxTicksLimit: MAX_TIME_TICKS,
+        maxRotation: 0,
+        callback: (value) => formatters.date(Number(value), 'axis'),
+      },
+      grid,
+    },
+    y: {
+      ...(bounds ? { min: bounds.min, max: bounds.max } : {}),
+      ticks: { color: textColor, font, callback: (value) => axisValue(Number(value)) },
+      grid,
+    },
+    ...(bounds && percent
+      ? {
+          yPct: {
+            position: 'right' as const,
+            min: bounds.pctMin,
+            max: bounds.pctMax,
+            ticks: { color: textColor, font, callback: (value) => percent(Number(value)) },
+            // Keine zweiten Gitterlinien — es ist dieselbe Spanne.
+            grid: { drawOnChartArea: false },
+          },
+        }
+      : {}),
+  }
+}
+
 /**
  * Baut die vollständige Konfiguration.
  *
@@ -211,20 +276,11 @@ export function buildLineChartConfig(
   palette: ChartPalette,
 ): ChartConfiguration<'line', ChartPoint[]> {
   const { formatters } = input
-  const axisValue = formatters.axisValue ?? formatters.value
   const bounds = input.percentAxis && formatters.percent ? percentAxisBounds(input.lines) : null
   const percent = formatters.percent
 
   const textColor = rgb(palette.muted)
-  const gridColor = rgb(palette.grid)
-  const font = { family: palette.font || undefined }
-
-  /*
-   * Die Zeitachse genau über die Daten. Eine lineare Achse rundet ihre Grenzen
-   * sonst auf „schöne“ Werte — bei Zeitstempeln in Millisekunden ein breiter
-   * leerer Streifen vor dem ersten Punkt.
-   */
-  const time = timeAxis(input.lines.map((line) => line.points.map((point) => point.x)))
+  const font = fontOf(palette)
 
   return {
     type: 'line',
@@ -263,42 +319,7 @@ export function buildLineChartConfig(
           },
         },
       },
-      scales: {
-        x: {
-          type: 'linear',
-          bounds: 'data',
-          ...(time ? { min: time.min, max: time.max } : {}),
-          // Ersetzt die Marken, die chart.js für Zahlen gewählt hat.
-          afterBuildTicks: (axis) => {
-            if (time) axis.ticks = time.ticks.map((value) => ({ value }))
-          },
-          ticks: {
-            color: textColor,
-            font,
-            maxTicksLimit: MAX_TIME_TICKS,
-            maxRotation: 0,
-            callback: (value) => formatters.date(Number(value), 'axis'),
-          },
-          grid: { color: gridColor },
-        },
-        y: {
-          ...(bounds ? { min: bounds.min, max: bounds.max } : {}),
-          ticks: { color: textColor, font, callback: (value) => axisValue(Number(value)) },
-          grid: { color: gridColor },
-        },
-        ...(bounds && percent
-          ? {
-              yPct: {
-                position: 'right' as const,
-                min: bounds.pctMin,
-                max: bounds.pctMax,
-                ticks: { color: textColor, font, callback: (value) => percent(Number(value)) },
-                // Keine zweiten Gitterlinien — es ist dieselbe Spanne.
-                grid: { drawOnChartArea: false },
-              },
-            }
-          : {}),
-      },
+      scales: scalesFor(input, palette, bounds),
     },
   }
 }
