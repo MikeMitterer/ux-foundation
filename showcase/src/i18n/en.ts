@@ -234,7 +234,7 @@ export const en: MessageSchema = {
     statusbarNote:
       'The bar at the bottom is UxStatusBar: on the left the origin and state of the data, on the right the technical state. The dot is clickable — anyone who sees a red light wants to know why.',
     statusbarBareNote:
-      'Below it, the same status bar with only the app name: whatever is missing drops out together with its separator — no orphaned dot, no empty link.',
+      'Below it, the same status bar with only the app name: whatever is missing drops out together with its separator — no orphaned dot, no empty link. The second bar shows the state of the other end: each state has its own shape, not only a colour.',
     settingsHeading: 'Settings frame',
     settingsHint:
       'UxSettingsTabs — tabs on the desktop, a select below 768 px. Both control the same value, and each tab’s content comes through its slot. Here the last tab is set apart. Switch the language: the line under the active tab moves along instead of staying beside it. For the keyboard the bar is a single stop; arrow keys, Home and End switch tabs. Tabs of your own inside the content stay visible on the phone.',
@@ -285,7 +285,7 @@ export const en: MessageSchema = {
     ruleProgress:
       'The remaining time runs as a bar along the bottom edge, not as text — that saves a line and distracts less. For assistive technology it stays on as a label on the bar.',
     ruleStack:
-      'Three at once is the maximum — when a fourth arrives, the oldest gives way. In the first run of the experiment three out of five are left.',
+      'Three at once is the maximum — when a fourth arrives, the oldest gives way. If its state still holds, it returns as soon as there is room: three out of five are showing, and the other two move up as you close them.',
     stackTitle: 'Message {n}',
     stackBody: 'Number {n} of {max} — triggered in a staggered way so the shifting becomes visible.',
     stackTrigger: '{n} messages one after another',

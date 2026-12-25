@@ -4,7 +4,7 @@
  * Lag zweimal vor: in StockPortfolio als `topbar__item` mit rund siebzig Zeilen
  * SCSS, in StockInfo als `.tab` mit denselben Regeln in anderer Schreibweise.
  * Beide Male dasselbe — Symbol, Beschriftung ab `md`, Unterstrich am aktiven
- * Punkt, verstecktes Label für Hilfstechnik. Genau der Fall fürs Paket.
+ * Punkt, ein Name für Hilfstechnik. Genau der Fall fürs Paket.
  *
  * Die Navigation selbst bleibt draußen: Die eine App hat einen Router, die
  * andere Hash-Tabs. Deshalb `href` hinein und ein `select`-Ereignis heraus —
@@ -25,14 +25,16 @@ describe('UxNavItem', () => {
     expect(wrapper.text()).toContain('Übersicht')
   })
 
-  it('trägt die Beschriftung zusätzlich für Hilfstechnik', () => {
-    // Unterhalb `md` verschwindet der sichtbare Text — ein Symbol ohne
-    // zugänglichen Namen ist ein Knopf ohne Namen.
+  it('trägt seinen Namen genau einmal, auch ohne sichtbaren Text', () => {
+    // Unterhalb `md` verschwindet der sichtbare Text, und Apps blenden ihn auch
+    // früher aus. Eine zweite, versteckte Fassung daneben las der Screenreader
+    // am Desktop doppelt: „Einstellungen Einstellungen“.
     const wrapper = mount(UxNavItem, {
       props: { icon: 'settings', label: 'Einstellungen' },
     })
 
-    expect(wrapper.find('.visually-hidden').text()).toBe('Einstellungen')
+    expect(wrapper.attributes('aria-label')).toBe('Einstellungen')
+    expect(wrapper.text()).toBe('Einstellungen')
   })
 
   it('markiert den aktiven Punkt und meldet ihn an Hilfstechnik', () => {

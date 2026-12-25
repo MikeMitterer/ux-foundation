@@ -251,7 +251,7 @@ export const de = {
     statusbarNote:
       'Die Statuszeile unten ist UxStatusBar: links Herkunft und Zustand der Daten, rechts der technische Stand. Der Punkt ist anklickbar — wer ein rotes Licht sieht, will wissen, woran es liegt.',
     statusbarBareNote:
-      'Darunter dieselbe Statuszeile nur mit dem Namen der App: Was fehlt, fällt samt Trennpunkt weg — kein verwaister Mittelpunkt, kein leerer Verweis.',
+      'Darunter dieselbe Statuszeile nur mit dem Namen der App: Was fehlt, fällt samt Trennpunkt weg — kein verwaister Mittelpunkt, kein leerer Verweis. Die zweite Zeile zeigt den Zustand der Gegenstelle: Jeder hat eine eigene Form, nicht nur eine Farbe.',
     settingsHeading: 'Einstellungsrahmen',
     settingsHint:
       'UxSettingsTabs — Reiter am Desktop, unter 768 px eine Auswahlliste. Beide bedienen denselben Wert, der Inhalt jedes Reiters kommt über seinen Slot. Der letzte Reiter steht hier abgesetzt. Sprache umschalten: Der Strich unter dem aktiven Reiter wandert mit, statt neben ihm stehen zu bleiben. Mit der Tastatur ist die Leiste ein Halt, Pfeiltasten, Pos1 und Ende wechseln den Reiter. Eigene Reiter im Inhalt bleiben auch am Telefon sichtbar.',
@@ -300,7 +300,7 @@ export const de = {
     ruleProgress:
       'Die Restzeit läuft als Balken an der Unterkante ab, nicht als Text — das spart eine Zeile und lenkt weniger ab. Für Hilfstechnik steht sie weiterhin als Beschriftung am Balken.',
     ruleStack:
-      'Drei gleichzeitig sind das Höchstmaß — kommt eine vierte, weicht die älteste. Im ersten Durchlauf des Versuchs bleiben von fünf also drei.',
+      'Drei gleichzeitig sind das Höchstmaß — kommt eine vierte, weicht die älteste. Gilt ihr Zustand noch, kommt sie wieder, sobald Platz ist: Von fünf stehen also drei, und beim Schließen rücken die beiden anderen nach.',
     stackTitle: 'Meldung {n}',
     stackBody: 'Die {n}. von {max} — gestaffelt ausgelöst, damit das Nachrücken sichtbar wird.',
     stackTrigger: '{n} Meldungen nacheinander',

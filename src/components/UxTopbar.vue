@@ -27,7 +27,7 @@ withDefaults(
     brandAccent?: string
     /** Ziel des Verweises auf die Startansicht. */
     href?: string
-    /** Zugänglicher Name des Verweises, falls er vom sichtbaren Text abweicht. */
+    /** Zugänglicher Name des Verweises; ohne Angabe die Wortmarke. */
     ariaLabel?: string
   }>(),
   { brandAccent: '', href: '#', ariaLabel: undefined },
@@ -42,7 +42,7 @@ const slots = useSlots()
       <a
         class="ux-topbar__brand"
         :href="href"
-        :aria-label="ariaLabel"
+        :aria-label="ariaLabel || `${brandLead}${brandAccent}`"
       >
         <span class="ux-topbar__badge">
           <!-- Das Zeichen liefert die App: Die Form ist gemeinsam, das Motiv nicht. -->
@@ -125,7 +125,8 @@ const slots = useSlots()
     color: rgb(var(--brand-contrast));
   }
 
-  /* Unterhalb sm entfällt die Wortmarke, die Plakette bleibt. */
+  /* Unterhalb sm entfällt die Wortmarke, die Plakette bleibt. Den Namen des
+     Verweises trägt dann nur noch sein `aria-label`. */
   &__wordmark {
     display: none;
     font-family: var(--font-display);

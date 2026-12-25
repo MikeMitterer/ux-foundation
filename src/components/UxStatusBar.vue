@@ -9,7 +9,7 @@ import { computed } from 'vue'
 
 import UxIcon from '../icons/UxIcon.vue'
 
-/** Zustand der Gegenstelle. Farbe allein trägt die Aussage nicht. */
+/** Zustand der Gegenstelle — je Zustand eine eigene Farbe **und** Form. */
 export type BackendState = 'unknown' | 'checking' | 'online' | 'offline'
 
 const props = withDefaults(
@@ -46,7 +46,7 @@ const props = withDefaults(
     backendHost?: string
     backendState?: BackendState
     backendVersion?: string
-    /** Zustand ausgeschrieben — Farbe darf nie der einzige Träger sein. */
+    /** Zustand ausgeschrieben: Name für Hilfstechnik, Tooltip und, ohne Adresse, sichtbarer Text. */
     backendStateLabel?: string
   }>(),
   {
@@ -95,6 +95,17 @@ const hasBackend = computed(
     props.backendHost.length > 0 ||
     props.backendState !== 'unknown' ||
     props.backendStateLabel.length > 0,
+)
+
+/**
+ * Der Name des Knopfs für Hilfstechnik. Zusammengesetzt statt aus dem Inhalt
+ * gelesen: Am Telefon ist davon nur der Punkt übrig, und der hat keinen Text.
+ */
+const backendName = computed(
+  () =>
+    [props.backendStateLabel, props.backendHost, props.backendVersion]
+      .filter((part) => part.length > 0)
+      .join(', ') || undefined,
 )
 </script>
 
@@ -198,17 +209,20 @@ const hasBackend = computed(
         <button
           v-if="hasBackend"
           class="ux-statusbar__backend"
-          :title="backendStateLabel || undefined"
+          :aria-label="backendName"
           @click="emit('backend-click')"
         >
+          <!-- Der Tooltip sitzt innen: Am Knopf läse Hilfstechnik den Zustand ein zweites Mal. -->
           <span
             class="ux-statusbar__dot"
             :class="`ux-statusbar__dot--${backendState}`"
+            :title="backendStateLabel || undefined"
           />
           <span
             v-if="backendHost"
             class="ux-statusbar__host"
             :class="{ 'ux-statusbar__host--offline': backendState === 'offline' }"
+            :title="backendStateLabel || undefined"
           >{{ backendHost }}</span>
           <!--
             Ohne Adresse trägt die Beschriftung den Zustand: Farbe darf nie der
@@ -362,8 +376,8 @@ const hasBackend = computed(
     }
 
     /*
-     * Unterhalb sm bleibt vom Knopf nur der Punkt übrig — sieben mal sieben
-     * Pixel, das trifft niemand. Verlangt sind 44 × 44.
+     * Unterhalb sm bleibt vom Knopf nur der Punkt übrig — wenige Pixel
+     * groß, das trifft niemand. Verlangt sind 44 × 44.
      *
      * Die Fläche wächst deshalb über ein Pseudo-Element und nicht über
      * `min-height`: Letzteres drückt die Zeilenhöhe auf und machte aus einer
@@ -400,9 +414,13 @@ const hasBackend = computed(
     }
   }
 
+  /*
+   * Jeder Zustand hat seine Form, nicht nur seine Farbe: Kreis, Ring, Kreuz,
+   * Strich. Am Telefon ist der Punkt alles, was vom Zustand zu sehen ist.
+   */
   &__dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: var(--radius-full);
     flex: none;
 
@@ -410,12 +428,18 @@ const hasBackend = computed(
       background: rgb(var(--status-ok));
     }
     &--checking {
-      background: rgb(var(--status-near));
+      border: 2px solid rgb(var(--status-near));
     }
     &--offline {
+      border-radius: 0;
       background: rgb(var(--status-out));
+      clip-path: polygon(
+        25% 0, 50% 25%, 75% 0, 100% 25%, 75% 50%, 100% 75%,
+        75% 100%, 50% 75%, 25% 100%, 0 75%, 25% 50%, 0 25%
+      );
     }
     &--unknown {
+      height: 2px;
       background: rgb(var(--text-bar-muted));
     }
   }

@@ -16,15 +16,28 @@
  * **Gehört unter `UxNotificationProvider`, nicht unter `NNotificationProvider`.**
  * Dort steht die Stilvorlage des Balkens, und weil das Ausblenden am Ende
  * seiner Animation hängt, bliebe eine Meldung ohne sie stehen. Der Provider
- * bringt außerdem den Versatz unter die Kopfzeile mit.
+ * bringt außerdem den Versatz unter die Kopfzeile mit und sagt, wann nach einer
+ * Verdrängung wieder Platz ist; ohne ihn kommt eine verdrängte Meldung nicht wieder.
  *
  * Ausgeblendet heißt nicht erledigt: Der Zustand steht weiterhin im Kopf der
  * Seite („nicht gedeckt"), und sobald er zwischendurch weg war und wiederkehrt,
  * meldet sich der Toast erneut.
  */
 
-import { h, onMounted, onUnmounted, watch, type Ref, type VNodeChild } from 'vue'
+import {
+  h,
+  inject,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+  watch,
+  type Ref,
+  type VNodeChild,
+} from 'vue'
 import { NButton, type NotificationApi, type NotificationReactive } from 'naive-ui'
+
+import { TOAST_BOARD } from './toastBoard'
 
 /**
  * Die Farbe des Balkens je Art — dieselbe Bedeutung wie das Symbol daneben.
@@ -54,7 +67,8 @@ export interface StateNotificationOptions {
   type: 'error' | 'warning' | 'info'
   /**
    * Sekunden bis zum selbsttätigen Ausblenden; `0` lässt den Toast stehen.
-   * Als Ref, damit eine Änderung in den Einstellungen sofort greift.
+   * Als Ref, damit eine Änderung in den Einstellungen sofort greift, auch bei
+   * einer offenen Meldung: Die schon verstrichene Zeit zählt dabei mit.
    */
   seconds: Ref<number>
   /**
@@ -70,7 +84,8 @@ export interface StateNotificationOptions {
    * stumm, und Form allein trägt keine Information.
    *
    * @param remaining Gesamtdauer in ganzen Sekunden, immer größer als 0.
-   *                  Wird **einmal** beim Anlegen aufgerufen, nicht je Sekunde.
+   *                  Wird beim Anlegen und bei geänderter Dauer aufgerufen,
+   *                  nicht je Sekunde.
    */
   countdownLabel: (remaining: number) => string
   /**
@@ -96,14 +111,19 @@ export function useStateNotification(
   active: Ref<boolean>,
   options: StateNotificationOptions,
 ): void {
-  let handle: NotificationReactive | null = null
+  const board = inject(TOAST_BOARD, null)
+
+  const handle = shallowRef<NotificationReactive | null>(null)
+
+  /** Von einer neueren verdrängt: Der Zustand gilt noch, die Meldung wartet auf Platz. */
+  const displaced = ref(false)
 
   /** Der Toast ist weg — nicht sofort wieder aufpoppen. */
   let dismissed = false
 
   function close(): void {
-    handle?.destroy()
-    handle = null
+    handle.value?.destroy()
+    handle.value = null
   }
 
   /**
@@ -121,7 +141,7 @@ export function useStateNotification(
    *
    * Er ersetzt den früheren Text („schließt in 4 s") und ist deshalb **kein**
    * reiner Zierrat: Die Beschriftung wandert nach `aria-label`, sonst wäre die
-   * Restzeit für Hilfstechnik verschwunden. Sie wird einmal gesetzt und nicht
+   * Restzeit für Hilfstechnik verschwunden. Sie wird je Dauer gesetzt und nicht
    * je Sekunde nachgezogen — ein sich fortlaufend änderndes Label liest ein
    * Screenreader unter Umständen jedes Mal vor.
    *
@@ -165,6 +185,32 @@ export function useStateNotification(
     return () => h(NButton, { text: true, type: 'primary', onClick: action.onClick }, () => action.label())
   }
 
+  function open(): void {
+    displaced.value = false
+    handle.value = notification.create({
+      title: titleText(),
+      content: options.content(),
+      type: options.type,
+      /*
+       * Der Balken gehört hier herein und nicht in ein nachträgliches
+       * `handle.meta`. Naive misst die Höhe der Meldung in einem
+       * `nextTick` nach dem Einhängen und lässt sie von dort aufklappen;
+       * wer das Objekt vorher anfasst, löst ein Neuzeichnen aus, die
+       * Transition bricht ab, und die Meldung bleibt auf Höhe 0 stehen —
+       * sichtbar erst ab der zweiten, die sich dann über die erste legt.
+       */
+      meta: progressBar(Math.round(options.seconds.value)),
+      action: actionButton(),
+      // Kein `duration`: Das Ausblenden hängt am Balken, und der lässt
+      // sich in den Einstellungen abschalten.
+      closable: true,
+      onClose: () => {
+        dismissed = true
+        handle.value = null
+      },
+    })
+  }
+
   /*
    * Erst nach dem Aufbau der Komponente beobachten.
    *
@@ -178,49 +224,49 @@ export function useStateNotification(
   onMounted(() => {
     watch(
       [active, options.content, titleText, options.seconds],
-      ([isActive, text, title]) => {
+      ([isActive, text, title, seconds], [, , , previousSeconds]) => {
         if (!isActive) {
           close()
           dismissed = false
+          displaced.value = false
           return
         }
 
-        if (handle) {
-          // Nur Text und Überschrift nachziehen — ein neuer Toast für dieselbe
+        if (handle.value) {
+          // Nur nachziehen — ein neuer Toast für dieselbe
           // Ursache würde bei jedem Tastendruck erneut aufspringen. Der Zähler
           // läuft dabei weiter, sonst ließe er sich durch Tippen endlos
           // verlängern.
-          handle.content = text
-          handle.title = title
+          handle.value.content = text
+          handle.value.title = title
+          if (seconds !== previousSeconds) {
+            handle.value.meta = progressBar(Math.round(seconds))
+          }
           return
         }
 
-        if (dismissed) return
-
-        handle = notification.create({
-          title,
-          content: text,
-          type: options.type,
-          /*
-           * Der Balken gehört hier herein und nicht in ein nachträgliches
-           * `handle.meta`. Naive misst die Höhe der Meldung in einem
-           * `nextTick` nach dem Einhängen und lässt sie von dort aufklappen;
-           * wer das Objekt vorher anfasst, löst ein Neuzeichnen aus, die
-           * Transition bricht ab, und die Meldung bleibt auf Höhe 0 stehen —
-           * sichtbar erst ab der zweiten, die sich dann über die erste legt.
-           */
-          meta: progressBar(Math.round(options.seconds.value)),
-          action: actionButton(),
-          // Kein `duration`: Das Ausblenden hängt am Balken, und der lässt
-          // sich in den Einstellungen abschalten.
-          closable: true,
-          onClose: () => {
-            dismissed = true
-            handle = null
-          },
-        })
+        if (dismissed || displaced.value) return
+        open()
       },
       { immediate: true },
+    )
+
+    if (!board) return
+
+    watch(
+      () => handle.value !== null && !board.has(handle.value),
+      (gone) => {
+        if (!gone) return
+        handle.value = null
+        displaced.value = true
+      },
+    )
+    // Jede Meldung fragt für sich: Kam eine andere zuvor, ist der Platz schon weg.
+    watch(
+      () => displaced.value && board.hasRoom(),
+      (mayReturn) => {
+        if (mayReturn) open()
+      },
     )
   })
 

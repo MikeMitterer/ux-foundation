@@ -65,12 +65,7 @@ const secondsHint = computed(() =>
  * Zwei Dinge sieht man nur so und an keinem einzelnen Toast — wo der **erste**
  * aufgeht (unter den Bedienelementen der Kopfzeile, nicht auf ihnen), und was
  * `:max` tut, wenn mehr Zustände gleichzeitig gelten als Platz ist: Beim
- * Anlegen der vierten weicht die älteste.
- *
- * Beim **wiederholten** Auslösen kann es mehr als drei werden. Das ist keine
- * Absicht, sondern Naives Buchführung: Es prüft das Höchstmaß gegen die Zahl
- * der noch nicht abgeräumten Meldungen, und was der Zähler geschlossen hat,
- * zählt dort weiter mit. Wer den Versuch sauber sehen will, lädt neu.
+ * Anlegen der vierten weicht die älteste und kommt wieder, sobald Platz ist.
  *
  * Fünf gegen ein Höchstmaß von drei ist mit Absicht mehr, als angezeigt werden
  * kann. Genau der Fall ist der interessante.

@@ -197,6 +197,8 @@ export function buildNaiveOverrides(): GlobalThemeOverrides {
     Notification: {
       boxShadow: shadowSm,
       color: surfaceRaised,
+      // Wie der Balken darunter (`useStateNotification`), sonst Naives festes Blau.
+      iconColorInfo: accent.rest,
     },
     Message: {
       boxShadow: shadowSm,

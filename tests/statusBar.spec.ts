@@ -38,6 +38,22 @@ describe('UxStatusBar', () => {
     expect(wrapper.text()).toContain('Nicht erreichbar')
   })
 
+  it('nennt Hilfstechnik Zustand, Adresse und Version in einem Namen', () => {
+    // Am Telefon bleibt nur der Punkt: Ohne diesen Namen wäre der Knopf stumm,
+    // und mit Adresse stand der Zustand bisher nur in Farbe und Tooltip.
+    const name = (props: Record<string, string>) =>
+      mount(UxStatusBar, { props: { appName: 'Test', backendState: 'offline', ...props } })
+        .get('.ux-statusbar__backend')
+        .attributes('aria-label')
+
+    expect(
+      name({ backendStateLabel: 'Nicht erreichbar', backendHost: 'api.test', backendVersion: '1.2' }),
+    ).toBe('Nicht erreichbar, api.test, 1.2')
+    expect(name({ backendStateLabel: 'Nicht erreichbar' })).toBe('Nicht erreichbar')
+    // Ohne Angaben kein leerer Name.
+    expect(name({})).toBeUndefined()
+  })
+
   it('schweigt, solange nichts über die Gegenstelle bekannt ist', () => {
     // `unknown` ohne Adresse und ohne Beschriftung: Dann gibt es nichts zu
     // sagen, und ein grauer Punkt ohne Aussage ist schlechter als keiner.
