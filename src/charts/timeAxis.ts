@@ -61,8 +61,8 @@ function clockTicks(min: number, max: number, stepMinutes: number): number[] {
  *
  * - **Kalender:** Liegen alle Zeitpunkte auf Mitternacht UTC, sind es reine
  *   Kalendertage, und die Marken folgen UTC. Sonst gilt die Ortszeit.
- * - **Tageswerte** — keine Linie hat zwei Punkte am selben Tag — bekommen
- *   Marken nur auf Tagesgrenzen.
+ * - **Tageswerte** — die Zeitpunkte reichen über mehrere Tage, und keine Linie
+ *   hat zwei Punkte am selben Tag — bekommen Marken nur auf Tagesgrenzen.
  * - **Dichtere Werte** bekommen runde Uhrzeiten, bei langer Spanne Tage.
  * - **Ein einzelner Zeitpunkt** steht in der Mitte und trägt selbst die Marke.
  *
@@ -78,7 +78,8 @@ export function timeAxis(series: readonly (readonly number[])[]): TimeAxis | nul
   if (min === max) return { min: min - DAY / 2, max: max + DAY / 2, ticks: [min] }
 
   const startOfDay = times.every((time) => time % DAY === 0) ? startOfUtcDay : startOfLocalDay
-  const daily = series.every(
+  const withinOneDay = startOfDay(min, 0) === startOfDay(max, 0)
+  const daily = !withinOneDay && series.every(
     (line) => new Set(line.map((time) => startOfDay(time, 0))).size === line.length,
   )
   const clockStep = daily

@@ -175,6 +175,14 @@ describe('buildLineChartConfig', () => {
     expect(timeTicks(times)).toEqual([10, 12, 14, 16].map((hour) => new Date(2026, 7, 25, hour).getTime()))
   })
 
+  it('teilt einen Tag auch dann in Uhrzeiten, wenn seine Zeitpunkte auf verschiedenen Linien liegen', () => {
+    const morning = new Date(2026, 7, 25, 9, 7).getTime()
+    const evening = new Date(2026, 7, 25, 17, 31).getTime()
+
+    expect(timeTicks([morning], [evening])).toEqual(timeTicks([morning, evening]))
+    expect(timeTicks([morning], [evening])).toHaveLength(4)
+  })
+
   it('zeigt eine Linie mit genau einem Punkt als Punkt, mit seinem Datum darunter', () => {
     const [day] = utcDays(1)
     const single: ChartLine = { ...KURS, points: [{ x: day!, y: 100 }] }
