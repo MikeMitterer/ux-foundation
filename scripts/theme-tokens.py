@@ -272,6 +272,13 @@ REGELN = [
     ("--brand-word", "--surface-header-gerendert", 4.5, True, "Wortmarke in der Kopfzeile"),
     ("--text-bar-accent", "--surface-statusbar-gerendert", 4.5, True, "Verweis in der Statuszeile"),
     ("--text-muted", "--surface-raised", 4.5, False, "Beschriftungen auf Menüs und Popovern"),
+    # WCAG 1.4.11: Der Rand ist alles, woran man ein leeres Kästchen erkennt.
+    # Die Farbe wählt die Naive-Brücke (`src/theme/naive.ts`, `Checkbox`).
+    # Die Karte fehlt hier, weil dasselbe Paar oben schon strenger geprüft wird.
+    ("--text-muted", "--surface-page", 3.0, True, "Rand des leeren Kästchens auf der Seite"),
+    ("--text-muted", "--surface-raised", 3.0, True, "Rand des leeren Kästchens im Dialog"),
+    ("--text-primary", "--surface-page", 3.0, True, "Rand des leeren Kästchens mit Fokus oder Mauszeiger auf der Seite"),
+    ("--text-primary", "--surface-raised", 3.0, True, "Rand des leeren Kästchens mit Fokus oder Mauszeiger im Dialog"),
     ("--accent", "--surface-card", 3.0, False, "Akzent als Fläche erkennbar"),
     ("--brand-contrast", "--brand-from", 3.0, False, "Zeichen auf der Plakette (heller Pol)"),
     ("--brand-contrast", "--brand-to", 3.0, False, "Zeichen auf der Plakette (dunkler Pol)"),

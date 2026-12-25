@@ -11,7 +11,7 @@ import { join } from 'node:path'
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { NButton, NCheckbox, NConfigProvider } from 'naive-ui'
+import { NButton, NCard, NCheckbox, NConfigProvider, NInput } from 'naive-ui'
 import { h, nextTick } from 'vue'
 
 import {
@@ -238,5 +238,75 @@ describe('useNaiveThemeOverrides', () => {
       getComputedStyle(document.documentElement).getPropertyValue('--radius-sm').trim(),
     )
     wrapper.unmount()
+  })
+
+  /*
+   * Ob die Farbe genug Abstand zur Fläche hat, misst `theme-tokens.py check`
+   * (siehe `themeContrast.spec.ts`). Hier geht es darum, dass das Kästchen sie
+   * auch trägt — und dass sie nicht auf andere Elemente übergreift.
+   */
+  it.each(THEME_IDS)('gibt in %s nur dem bedienbaren Kästchen den kräftigen Rand', (theme) => {
+    document.documentElement.dataset.theme = theme
+    const wrapper = mount(NConfigProvider, {
+      props: { themeOverrides: buildNaiveOverrides() },
+      slots: {
+        default: () => [
+          h(NCheckbox, { class: 'on-content' }),
+          h(NCheckbox, { class: 'locked', disabled: true }),
+          h(NConfigProvider, { themeOverrides: buildBarNaiveOverrides() }, () =>
+            h(NCheckbox, { class: 'on-bar' }),
+          ),
+          h(NButton),
+          h(NInput),
+          h(NCard),
+        ],
+      },
+    })
+    const cssVar = (selector: string, name: string) =>
+      (wrapper.get(selector).element as HTMLElement).style.getPropertyValue(name)
+    const color = (name: string) => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+      expect(value).toMatch(/^\d+ \d+ \d+$/)
+      return `rgb(${value.split(' ').join(', ')})`
+    }
+
+    expect(cssVar('.on-content', '--n-border')).toBe(`1px solid ${color('--text-muted')}`)
+    expect(cssVar('.on-content', '--n-border-focus')).toBe(`1px solid ${color('--text-primary')}`)
+    expect(cssVar('.on-bar', '--n-border')).toBe(`1px solid ${color('--text-bar-muted')}`)
+    expect(cssVar('.on-bar', '--n-border-focus')).toBe(`1px solid ${color('--text-bar')}`)
+    // Angehakt trägt es weiter den Akzent.
+    expect(cssVar('.on-content', '--n-border-checked')).toBe(`1px solid ${color('--accent')}`)
+
+    const quiet = color('--border-default')
+    expect(cssVar('.locked', '--n-border-disabled')).toBe(`1px solid ${quiet}`)
+    expect(cssVar('.n-button', '--n-border')).toBe(`1px solid ${quiet}`)
+    expect(cssVar('.n-input', '--n-border')).toBe(`1px solid ${quiet}`)
+    expect(cssVar('.n-card', '--n-border-color')).toBe(quiet)
+    wrapper.unmount()
+  })
+
+  /*
+   * Unter dem Mauszeiger malt Naive das leere Kästchen im Akzent, und der ist
+   * nicht in jeder Palette kräftig genug. Die Regel dagegen steht in
+   * `reset.css` und hängt an Klassennamen von Naive; benennt eine neue Version
+   * sie um, greift die Regel still nicht mehr. `:hover` selbst kann happy-dom
+   * nicht nachstellen, deshalb wird es für den Vergleich weggelassen.
+   */
+  it('trifft mit der Regel für den Mauszeiger nur das leere, bedienbare Kästchen', () => {
+    const css = readFileSync(join(process.cwd(), 'src/styles/reset.css'), 'utf8')
+    const rule = /^(\.n-checkbox[^{]*:hover[^{]*)\{\s*border: var\(--n-border-focus\);\s*\}/m.exec(css)
+    const selector = rule?.[1]?.replace(':hover', '').trim() ?? ''
+    expect(selector).not.toBe('')
+
+    const hits = (props: Record<string, unknown>) => {
+      const wrapper = mount(NCheckbox, { props })
+      const count = wrapper.element.parentElement?.querySelectorAll(selector).length
+      wrapper.unmount()
+      return count
+    }
+    expect(hits({})).toBe(1)
+    expect(hits({ checked: true })).toBe(0)
+    expect(hits({ indeterminate: true })).toBe(0)
+    expect(hits({ disabled: true })).toBe(0)
   })
 })
