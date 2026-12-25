@@ -15,7 +15,6 @@ import {
   UxLanguagePicker,
   UxNavItem,
   UxSettingsTabs,
-  UxStatusBar,
   type NavIconName,
   type SettingsTabItem,
 } from '@ux/index'
@@ -31,6 +30,7 @@ import { useLocale } from '@/composables/useLocale'
 import { LOCALE_IDS } from '@/i18n'
 import ShowcaseBlock from '@/components/ShowcaseBlock.vue'
 import ShowcaseSection from '@/components/ShowcaseSection.vue'
+import StatusBarDemo from '@/components/StatusBarDemo.vue'
 
 const { t } = useI18n()
 
@@ -260,12 +260,7 @@ const settingsTab = ref<SettingsTab>('appearance')
         <li>{{ t('own.statusbarNote') }}</li>
         <li>{{ t('own.statusbarBareNote') }}</li>
       </ul>
-      <!--
-        Keine Attrappe der Leiste unten, sondern ihr Gegenstück: dieselbe
-        Komponente nur mit dem Pflichtwert. Erst der Vergleich zeigt, dass
-        fehlende Angaben samt Trennpunkt wegfallen.
-      -->
-      <UxStatusBar :app-name="t('app.title')" />
+      <StatusBarDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock

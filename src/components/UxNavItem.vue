@@ -5,9 +5,9 @@
  * Symbol **und** Beschriftung, in einer Zeile mit dem Rest der Kopfzeile.
  * Unterhalb `md` fällt die Beschriftung weg, **nicht** der Punkt: Vier Symbole
  * passen auf jedes Telefon, und die Navigation bleibt damit einen Griff
- * entfernt statt zwei. Der Text wandert dabei in eine für Hilfstechnik
- * lesbare Beschriftung — ein Symbol ohne zugänglichen Namen ist ein Knopf
- * ohne Namen.
+ * entfernt statt zwei. Den Namen trägt deshalb das `aria-label` und nicht der
+ * Text: So gilt er in jeder Breite, auch wo eine App die Beschriftung früher
+ * ausblendet, und wird nie doppelt gelesen.
  *
  * Der aktive Punkt trägt einen Strich in der Akzentfarbe, keinen eingefärbten
  * Kasten: Eine Fläche dahinter konkurriert mit den Karten darunter.
@@ -54,12 +54,12 @@ const tag = computed(() => (props.href ? 'a' : 'button'))
     :class="{ 'ux-navitem--active': active }"
     :href="href"
     :type="href ? undefined : 'button'"
+    :aria-label="label"
     :aria-current="active ? 'page' : undefined"
     @click="emit('select')"
   >
     <UxIcon :name="icon" />
     <span class="ux-navitem__label">{{ label }}</span>
-    <span class="visually-hidden">{{ label }}</span>
     <span
       v-if="active"
       class="ux-navitem__underline"

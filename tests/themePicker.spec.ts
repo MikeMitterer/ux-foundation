@@ -56,6 +56,16 @@ describe('UxThemePicker', () => {
     expect(wrapper.emitted('select')?.[0]).toEqual([THEME_IDS[3]])
   })
 
+  it('nennt die Gruppe, wenn die App einen Namen mitgibt', async () => {
+    const wrapper = mountPicker()
+    // Eine Gruppe ohne Namen sagt weniger als gar keine.
+    expect(wrapper.attributes('role')).toBeUndefined()
+
+    await wrapper.setProps({ groupLabel: 'Farbschema' })
+    expect(wrapper.attributes('role')).toBe('group')
+    expect(wrapper.attributes('aria-label')).toBe('Farbschema')
+  })
+
   it('zeigt je Kachel vier Farbflächen aus den Vorschauwerten', () => {
     // Fläche, Karte, Text und Akzent — daran erkennt man ein Theme, bevor man
     // es anklickt.

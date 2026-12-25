@@ -84,6 +84,8 @@ function nameFocusTarget(): void {
   target.setAttribute('role', 'combobox')
   target.setAttribute('aria-label', props.selectLabel)
   target.setAttribute('aria-expanded', String(selectOpen.value))
+  // Naives Pfeil heißt fest „loading“, auch wenn nichts lädt. Er ist Zierrat.
+  selectBox.value?.querySelector('[role="img"]')?.setAttribute('aria-hidden', 'true')
 }
 
 onMounted(nameFocusTarget)
