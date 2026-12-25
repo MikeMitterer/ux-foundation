@@ -68,7 +68,7 @@ describe('check', () => {
   it('kennt jeden Verweis aus :root als Rückfall — eine Datei ohne sie misst gleich', () => {
     // Die Verweise stehen in `tokens.css` und in `RUECKFALL`; fehlt dort einer,
     // hieße der Token in einer Datei ohne ihn fälschlich „fehlt“.
-    const aliases = /^  --[\w-]+: var\(--(?:surface|text|accent|border|status)[\w-]*\);\n/gm
+    const aliases = /^ {2}--[\w-]+: var\(--(?:surface|text|accent|border|status)[\w-]*\);\n/gm
     const bare = TOKENS.replace(/:root \{[^}]*\}/g, (block) => block.replace(aliases, ''))
     expect(bare).not.toBe(TOKENS)
 
