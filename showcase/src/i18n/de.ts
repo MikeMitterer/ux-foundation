@@ -141,6 +141,8 @@ export const de = {
     confirm: 'Bestätigen',
     cancel: 'Abbrechen',
     tertiary: 'Tertiär',
+    success: 'Erfolg',
+    warning: 'Warnung',
     error: 'Fehler',
     inputPlaceholder: 'Text eingeben',
     /*
@@ -215,7 +217,7 @@ export const de = {
       'Fenster unter 768 px ziehen: Die Beschriftung fällt weg, der Punkt bleibt. Für Vorleseprogramme bleibt sie erhalten — ein Symbol ohne Namen ist ein Knopf ohne Namen.',
     hintHeading: 'Erklärung am Begriff',
     hintHint:
-      'UxInfoHint — zwei, drei Sätze dort, wo die Frage entsteht. Wer einen Begriff liest und stutzt, sucht keine Hilfeseite. Im Hinweis stehen bis zu zwei Verweise in einer Zeile: links die Vertiefung, rechts die Stellschraube. Beide sind echte Adressen aus der App — das Paket kennt weder Routen noch Katalog. Mehrere gleichrangige Wege stehen besser als kurze Liste: Gegliederter Inhalt kommt über den Slot, `text` ist dann nur der Name des Auslösers.',
+      'UxInfoHint — zwei, drei Sätze dort, wo die Frage entsteht. Wer einen Begriff liest und stutzt, sucht keine Hilfeseite. Im Hinweis stehen bis zu zwei Verweise in einer Zeile: links die Vertiefung, rechts die Stellschraube. Beide sind echte Adressen aus der App — das Paket kennt weder Routen noch Katalog. Mehrere gleichrangige Wege stehen besser als kurze Liste: Gegliederter Inhalt kommt über den Slot, `text` ist dann nur der Name des Auslösers. Mit der Tastatur öffnet der Fokus den Hinweis, Tab führt in seine Verweise, Escape schließt ihn.',
     hintTerm: 'Investitionsreserve',
     hintText:
       'Der Anteil, der bewusst nicht investiert wird — als Puffer für Nachkäufe. Er zählt beim Ausgleichen nicht als Position.',
@@ -245,12 +247,14 @@ export const de = {
       'Darunter dieselbe Statuszeile nur mit dem Namen der App: Was fehlt, fällt samt Trennpunkt weg — kein verwaister Mittelpunkt, kein leerer Verweis.',
     settingsHeading: 'Einstellungsrahmen',
     settingsHint:
-      'UxSettingsTabs — Reiter am Desktop, unter 768 px eine Auswahlliste. Beide bedienen denselben Wert, der Inhalt jedes Reiters kommt über seinen Slot. Der letzte Reiter steht hier abgesetzt. Sprache umschalten: Der Strich unter dem aktiven Reiter wandert mit, statt neben ihm stehen zu bleiben.',
+      'UxSettingsTabs — Reiter am Desktop, unter 768 px eine Auswahlliste. Beide bedienen denselben Wert, der Inhalt jedes Reiters kommt über seinen Slot. Der letzte Reiter steht hier abgesetzt. Sprache umschalten: Der Strich unter dem aktiven Reiter wandert mit, statt neben ihm stehen zu bleiben. Mit der Tastatur ist die Leiste ein Halt, Pfeiltasten, Pos1 und Ende wechseln den Reiter. Eigene Reiter im Inhalt bleiben auch am Telefon sichtbar.',
     settingsSelect: 'Bereich der Einstellungen',
     settingsTabAppearance: 'Darstellung',
     settingsTabLanguage: 'Sprache',
     settingsTabNotifications: 'Benachrichtigungen',
     settingsTabAbout: 'Über',
+    settingsInnerColors: 'Farben',
+    settingsInnerFonts: 'Schriften',
     settingsBody: 'Inhalt des Reiters „{tab}“.',
     progressHeading: 'Fortschrittsleiste',
     progressHint:

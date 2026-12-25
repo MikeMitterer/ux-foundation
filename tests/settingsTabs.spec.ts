@@ -7,10 +7,10 @@
  * Inhalt erscheint, dass Reiter und Auswahlliste denselben Wert bedienen und
  * dass der Balken nach neuen Beschriftungen nachgemessen wird.
  */
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { NSelect, NTabs } from 'naive-ui'
-import { nextTick } from 'vue'
+import { NSelect, NTabPane, NTabs } from 'naive-ui'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { UxSettingsTabs, type SettingsTabItem } from '@ux/index'
 
@@ -100,5 +100,114 @@ describe('UxSettingsTabs', () => {
 
     expect(nachmessen).toHaveBeenCalled()
     expect(wrapper.text()).toContain('Appearance')
+  })
+})
+
+/** Wie in einer App: Der Reiter lebt außen, ein Wechsel kommt als Prop zurück. */
+function mountLive() {
+  const App = defineComponent({
+    setup() {
+      const tab = ref<Key>('appearance')
+      return () =>
+        h(
+          UxSettingsTabs<Key>,
+          {
+            tabs: DEUTSCH,
+            tab: tab.value,
+            selectLabel: 'Bereich der Einstellungen',
+            separateLast: true,
+            'onUpdate:tab': (value: Key) => {
+              tab.value = value
+            },
+          },
+          {
+            // Eigene Reiter einer App — sie dürfen nichts von außen abbekommen.
+            appearance: () =>
+              h(NTabs, { class: 'fremd', defaultValue: 'a' }, () => [
+                h(NTabPane, { name: 'a', tab: 'Innen A' }),
+                h(NTabPane, { name: 'b', tab: 'Innen B' }),
+              ]),
+            language: () => h('p', 'Sprachen'),
+            about: () => h('p', 'Impressum'),
+          },
+        )
+    },
+  })
+  return mount(App, { attachTo: document.body })
+}
+
+describe('UxSettingsTabs — Tastatur und Hilfstechnik', () => {
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  it('nennt Leiste, Reiter, Auswahl und Inhalt für Hilfstechnik', async () => {
+    const wrapper = mountLive()
+    await nextTick()
+
+    const liste = wrapper.get('[role="tablist"]')
+    expect(liste.attributes('aria-label')).toBe('Bereich der Einstellungen')
+
+    const reiter = liste.findAll('[role="tab"]')
+    expect(reiter.map((r) => r.text())).toEqual(['Darstellung', 'Sprache', 'Über'])
+    expect(reiter.map((r) => r.attributes('aria-selected'))).toEqual(['true', 'false', 'false'])
+    // Ein Tab-Halt für die ganze Leiste, dazwischen wechseln die Pfeiltasten.
+    expect(reiter.map((r) => r.attributes('tabindex'))).toEqual(['0', '-1', '-1'])
+
+    const inhalt = wrapper.get('[role="tabpanel"]')
+    expect(inhalt.attributes('aria-labelledby')).toBe(reiter[0]?.attributes('id'))
+    expect(reiter[0]?.attributes('aria-controls')).toBe(inhalt.attributes('id'))
+    // Der Inhalt der übrigen steht nicht im Dokument, ein Verweis ginge ins Leere.
+    expect(reiter[1]?.attributes('aria-controls')).toBeUndefined()
+  })
+
+  it.each([
+    ['ArrowRight', ['Sprache', 'Über', 'Darstellung']],
+    ['ArrowLeft', ['Über', 'Sprache', 'Darstellung']],
+    ['End', ['Über', 'Über']],
+  ])('wechselt mit %s und nimmt den Fokus mit', async (key, folge) => {
+    const wrapper = mountLive()
+    await nextTick()
+    wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element.focus()
+
+    for (const erwartet of folge) {
+      await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key })
+      await nextTick()
+      expect(document.activeElement?.textContent).toBe(erwartet)
+      expect(document.activeElement?.getAttribute('aria-selected')).toBe('true')
+    }
+
+    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key: 'Home' })
+    await nextTick()
+    expect(document.activeElement?.textContent).toBe('Darstellung')
+  })
+
+  it('lässt dem Browser seine Kürzel, etwa Alt und Pfeil für „Zurück“', async () => {
+    const wrapper = mountLive()
+    await nextTick()
+    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', altKey: true, cancelable: true, bubbles: true })
+    wrapper.get('[role="tab"][tabindex="0"]').element.dispatchEvent(event)
+    await nextTick()
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(wrapper.get('[role="tab"][tabindex="0"]').text()).toBe('Darstellung')
+  })
+
+  /*
+   * Wächter über Naives Aufbau. Die Stile der Komponente gelten nur für die
+   * eigene Leiste, und das hängt an „Leiste ist direktes Kind von `.n-tabs`“.
+   * Ordnet Naive das um, wird die Leiste am Telefon nicht mehr ausgeblendet
+   * oder eine fremde verschwindet mit.
+   */
+  it('trennt die eigene Reiterleiste von einer fremden im Inhalt', async () => {
+    const wrapper = mountLive()
+    await nextTick()
+    const root = wrapper.get('.ux-settings-tabs').element
+
+    const eigene = root.querySelectorAll(':scope > .n-tabs > .n-tabs-nav')
+    expect(eigene).toHaveLength(1)
+    expect(eigene[0]?.querySelectorAll('.n-tabs-wrapper .n-tabs-tab-wrapper')).toHaveLength(3)
+    expect(root.querySelectorAll('.n-tabs-nav')).toHaveLength(2)
+    expect(root.querySelectorAll('.fremd [role="tab"]')).toHaveLength(0)
   })
 })

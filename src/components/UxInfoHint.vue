@@ -22,7 +22,7 @@
  * Der Slot ersetzt dann `text` im Hinweis; `text` bleibt der zugängliche Name
  * des Auslösers und sollte deshalb kurz sein.
  */
-import { useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { NTooltip } from 'naive-ui'
 
 withDefaults(
@@ -75,6 +75,77 @@ defineSlots<{
 
 /** Verbindet den Auslöser mit der versteckten Kopie des Slot-Inhalts. */
 const descriptionId = useId()
+
+/*
+ * Offen aus zwei Gründen, die sich nicht gegenseitig schließen dürfen: Maus
+ * darüber (meldet Naive) oder Tastaturfokus darin (kennt Naive bei
+ * `trigger="hover"` nicht).
+ */
+const hovered = ref(false)
+const focused = ref(false)
+const open = computed(() => hovered.value || focused.value)
+
+const triggerRef = ref<HTMLElement | null>(null)
+const bodyRef = ref<HTMLElement | null>(null)
+
+function close(): void {
+  hovered.value = false
+  focused.value = false
+}
+
+/** Nur der sichtbare Tastaturfokus zählt — sonst bliebe der Hinweis nach einem Klick stehen. */
+function onTriggerFocus(event: FocusEvent): void {
+  if ((event.target as HTMLElement).matches(':focus-visible')) focused.value = true
+}
+
+function onFocusOut(event: FocusEvent): void {
+  const next = event.relatedTarget as Node | null
+  if (triggerRef.value?.contains(next) || bodyRef.value?.contains(next)) return
+  focused.value = false
+}
+
+/** Zurück auf den Auslöser. Danach schließen: Sein Fokus öffnet sonst gleich wieder. */
+function leaveBody(): void {
+  triggerRef.value?.focus()
+  close()
+}
+
+function onEscape(event: KeyboardEvent): void {
+  if (!open.value) return
+  // Sonst ginge mit derselben Taste auch der Dialog zu, in dem der Hinweis steht.
+  event.stopPropagation()
+  if (bodyRef.value?.contains(document.activeElement)) leaveBody()
+  else close()
+}
+
+/*
+ * Der Hinweis hängt am Ende von `body` und nicht neben dem Auslöser. Von selbst
+ * käme die Tabulatortaste dort erst nach der ganzen Seite an. Deshalb führt die
+ * Komponente sie hinein und am Rand wieder heraus.
+ */
+function onTab(event: KeyboardEvent): void {
+  const targets = linksInBody()
+  const first = targets[0]
+  if (!open.value || !first) return
+
+  const from = document.activeElement
+  if (event.shiftKey) {
+    if (from !== first) return
+    event.preventDefault()
+    triggerRef.value?.focus()
+  } else if (from === triggerRef.value) {
+    event.preventDefault()
+    first.focus()
+  } else if (from === targets[targets.length - 1]) {
+    // Ohne `preventDefault`: Der Browser geht vom Auslöser aus eins weiter.
+    leaveBody()
+  }
+}
+
+/** Alles Anspringbare im Hinweis, auch das aus dem Slot. */
+function linksInBody(): HTMLElement[] {
+  return [...(bodyRef.value?.querySelectorAll<HTMLElement>('a[href], button') ?? [])]
+}
 </script>
 
 <template>
@@ -86,7 +157,9 @@ const descriptionId = useId()
   <NTooltip
     trigger="hover"
     keep-alive-on-hover
+    :show="open"
     :style="{ maxWidth: '22rem' }"
+    @update:show="hovered = $event"
   >
     <template #trigger>
       <!--
@@ -97,12 +170,17 @@ const descriptionId = useId()
       -->
       <component
         :is="moreHref ? 'a' : 'button'"
+        ref="triggerRef"
         class="ux-hint__trigger"
         :class="`ux-hint__trigger--${icon}`"
         :href="moreHref"
         :type="moreHref ? undefined : 'button'"
         :aria-label="text"
         :aria-describedby="$slots.default ? descriptionId : undefined"
+        @focus="onTriggerFocus"
+        @focusout="onFocusOut"
+        @keydown.esc="onEscape"
+        @keydown.tab="onTab"
       >
         <!--
           Das (i) als **Form**, nicht als Buchstabe — dieselbe Falle wie beim
@@ -154,7 +232,13 @@ const descriptionId = useId()
       </component>
     </template>
 
-    <div class="ux-hint__body">
+    <div
+      ref="bodyRef"
+      class="ux-hint__body"
+      @focusout="onFocusOut"
+      @keydown.esc="onEscape"
+      @keydown.tab="onTab"
+    >
       <div class="ux-hint__content">
         <slot>{{ text }}</slot>
       </div>
@@ -199,6 +283,8 @@ const descriptionId = useId()
   text-decoration: none;
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:focus-visible { @include focus-ring; }
 
   /*
    * Das Fragezeichen braucht einen gezeichneten Kreis um sich; das (i) bringt
@@ -265,5 +351,6 @@ const descriptionId = useId()
   text-decoration: underline dotted;
 
   &:hover { opacity: 0.8; }
+  &:focus-visible { @include focus-ring; }
 }
 </style>

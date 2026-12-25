@@ -80,6 +80,22 @@ button {
   border: var(--n-border-focus);
 }
 
+/*
+ * Tastaturfokus an Naives Knöpfen.
+ *
+ * Naive nimmt ihnen den Umriss und färbt stattdessen Fläche und Rand — am
+ * Hauptknopf sieht man das kaum. Wann `:focus-visible` gilt, entscheidet der
+ * Browser: Naive setzt den Fokus beim Klick selbst, und hatte vorher nichts den
+ * Fokus, zeigt Chromium den Ring auch nach der Maus.
+ *
+ * Dieselben Werte wie das Mixin `focus-ring`; diese Datei ist schlichtes CSS
+ * und kann es nicht einbinden, ein Test hält beide gleich.
+ */
+.n-button:focus-visible {
+  outline: 2px solid rgb(var(--focus-ring));
+  outline-offset: 2px;
+}
+
 ul,
 ol {
   padding: 0;

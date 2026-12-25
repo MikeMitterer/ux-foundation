@@ -86,6 +86,7 @@ const slots = useSlots()
   backdrop-filter: blur(8px);
   border-bottom: 1px solid rgb(var(--border-bar));
   color: rgb(var(--text-bar));
+  --focus-ring: var(--text-bar);
 
   &__inner {
     /* Derselbe Streifen wie der Inhalt — sonst steht die Navigation über
