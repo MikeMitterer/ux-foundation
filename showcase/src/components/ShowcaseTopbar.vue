@@ -156,9 +156,12 @@ const themeOptions = computed(() =>
       <!--
         Zum Ausprobieren: Ein Klick „lädt“ 1,5 s. Der Knopf ist so lange
         gesperrt und zeigt keinen Spinner; den Fortschritt trägt die Leiste am
-        oberen Rand. Fenster schmaler als 768 px ziehen: Nur das Symbol bleibt.
+        oberen Rand. Fenster unter `lg` ziehen: Nur das Symbol bleibt.
+        Bei `md` reichte der Platz neben den beschrifteten Menüpunkten nicht.
       -->
       <UxRefreshButton
+        class="refresh"
+        compact-below="lg"
         :label="t('demo.refresh')"
         :busy="refreshing"
         @refresh="simulateRefresh"
@@ -293,8 +296,21 @@ const themeOptions = computed(() =>
    */
   width: 7.5rem;
 
-  @include below(sm) {
-    width: 6rem;
+  /*
+   * Darunter gehört der Platz dem Menü. Das Theme wechselt man dort im Reiter
+   * „Themes“, auf den auch die Plakette führt.
+   */
+  @include below(lg) {
+    display: none;
   }
+}
+
+/*
+ * Nur auf den schmalsten Geräten: Dort reicht die Zeile gerade für Plakette,
+ * Menü und Sprache. Kein Umschaltpunkt des Pakets, sondern das Maß dieser
+ * einen Zeile.
+ */
+@media (max-width: 374.98px) {
+  .refresh { display: none; }
 }
 </style>

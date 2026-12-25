@@ -6,7 +6,7 @@
  * Komponenten stehen bewusst nicht untereinander: Wer die Schrift ansieht,
  * will nicht an Knöpfen vorbeiscrollen, und umgekehrt.
  *
- * Der Nutzen der App liegt im Theme-Umschalter oben rechts: Ein Fehler in
+ * Der Nutzen der App liegt im Theme-Wechsel: Ein Fehler in
  * einer Palette fällt hier in Sekunden auf, in einer echten App erst Wochen
  * später.
  */

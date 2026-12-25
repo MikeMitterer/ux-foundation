@@ -98,6 +98,10 @@ const tag = computed(() => (props.href ? 'a' : 'button'))
   &--active {
     color: token(--text-bar);
   }
+
+  /* Das Symbol bleibt, auch wenn der Platz nicht reicht: Sonst schrumpft es
+     still auf null, und vom Punkt ist nichts mehr zu sehen. */
+  > svg { flex-shrink: 0; }
 }
 
 .ux-navitem__label {
