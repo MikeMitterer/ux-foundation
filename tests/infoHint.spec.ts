@@ -322,6 +322,80 @@ describe('UxInfoHint — nur mit der Tastatur', () => {
 })
 
 /*
+ * Beim Antippen meldet der Browser zwar auch einen Mauszeiger, aber nicht
+ * verlässlich: Wurde die Seite vorher mit der Maus bedient, verlässt er den
+ * Auslöser gleich wieder. Darauf darf das Öffnen nicht angewiesen sein.
+ */
+describe('UxInfoHint — mit dem Finger', () => {
+  let wrapper: ReturnType<typeof mountInDocument> | undefined
+
+  afterEach(() => {
+    wrapper?.unmount()
+    document.body.innerHTML = ''
+  })
+
+  const isOpen = () => wrapper?.findComponent(NTooltip).props('show') === true
+  const more = { text: 'Kurz erklärt.', moreHref: '#/method', moreLabel: 'Mehr dazu →' }
+
+  /** Drückt auf ein Element; liefert, ob der Browser einem Verweis folgen würde. */
+  async function press(target: Element, pointerType: string): Promise<boolean> {
+    const options = { bubbles: true, cancelable: true }
+    target.dispatchEvent(new PointerEvent('pointerdown', { ...options, pointerType }))
+    target.dispatchEvent(new PointerEvent('pointerup', { ...options, pointerType }))
+    const click = new MouseEvent('click', { ...options, detail: 1 })
+    target.dispatchEvent(click)
+    await nextTick()
+    return !click.defaultPrevented
+  }
+
+  const trigger = () => document.querySelector('.ux-hint__trigger') as Element
+
+  it.each([
+    ['mit Vertiefung', more],
+    ['mit (i)', { text: 'Kurz erklärt.', icon: 'info' }],
+  ])('öffnet beim Antippen %s, statt der Adresse zu folgen, und schließt beim zweiten', async (_, props) => {
+    wrapper = mountInDocument(props)
+
+    expect(await press(trigger(), 'touch')).toBe(false)
+    expect(isOpen()).toBe(true)
+
+    expect(await press(trigger(), 'touch')).toBe(false)
+    expect(isOpen()).toBe(false)
+  })
+
+  it('bleibt beim Antippen im Hinweis offen und schließt daneben', async () => {
+    wrapper = mountInDocument(more)
+    await press(trigger(), 'touch')
+
+    const link = document.querySelector('.ux-hint__link') as Element
+    expect(await press(link, 'touch')).toBe(true)
+    expect(isOpen()).toBe(true)
+
+    await press(document.body, 'touch')
+    expect(isOpen()).toBe(false)
+  })
+
+  // Ohne Beschriftung steht der Verweis nicht im Hinweis und wäre sonst unerreichbar.
+  it('folgt einer Vertiefung ohne Beschriftung beim zweiten Antippen', async () => {
+    wrapper = mountInDocument({ ...more, moreLabel: undefined })
+
+    expect(await press(trigger(), 'touch')).toBe(false)
+    expect(await press(trigger(), 'touch')).toBe(true)
+  })
+
+  it('folgt mit Maus und Eingabetaste der Vertiefung wie bisher', async () => {
+    wrapper = mountInDocument(more)
+    expect(await press(trigger(), 'mouse')).toBe(true)
+
+    // Ein Finger, der vor dem Loslassen wegrutscht, hinterlässt keinen Klick.
+    trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+    const enter = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 })
+    trigger().dispatchEvent(enter)
+    expect(enter.defaultPrevented).toBe(false)
+  })
+})
+
+/*
  * `happy-dom` rechnet kein Layout; die Maße kommen deshalb von hier, an
  * Naives Hülle um den Hinweis. Heißt nach einem Update die Hülle anders oder das
  * Attribut, an dem ihr Ausrichten zu erkennen ist, sind die Tests rot.
