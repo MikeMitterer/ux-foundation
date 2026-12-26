@@ -2,6 +2,17 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.14.1+261226.1521.1c863 — 2026-12-26
+
+UxInfoHint: a tap opens every hint, even when the trigger is a link; UxSettingsTabs: focus follows the tab when the app adopts it late, and the focused tab scrolls fully into view with its focus ring
+
+### Fixes
+
+- Antippen öffnet jeden Hinweis von UxInfoHint (`1b6f54b`)
+- Tastaturring in UxSettingsTabs auch bei rollender Leiste ganz im Bild (`6d05450`)
+- Fokus in UxSettingsTabs folgt dem Reiter auch bei verzögertem Wechsel (`4a40493`)
+- Hereinrollen in UxSettingsTabs bewegt nur die Reiterleiste (`80036c8`)
+
 ## v0.14.0+261226.1156.9abcb — 2026-12-26
 
 UxStatusBar: single-line keeps the bar on one line on phones and shortens the context; UxInfoHint stays fully on screen on narrow displays; UxSettingsTabs: the keyboard focus ring no longer touches the tab label
