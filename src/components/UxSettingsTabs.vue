@@ -83,7 +83,32 @@ function tabProps(index: number): Record<string, unknown> {
     // Nur der aktive Inhalt steht im Dokument.
     'aria-controls': active ? panelId(index) : undefined,
     onKeydown: (event: KeyboardEvent) => onTabKeydown(event, index),
+    onFocus: rollIn,
   }
+}
+
+/*
+ * Rollt die Leiste, kommt der Reiter samt Tastaturring herein. Ein halb
+ * sichtbarer bliebe sonst stehen: Der Browser hält ihn für sichtbar, und sein
+ * Fokus bricht Naives eigenes Hereinrollen ab. Nur bei der Tastatur, denn unter
+ * dem Mauszeiger darf sich der Reiter nicht wegbewegen.
+ *
+ * Ohne `scrollIntoView`: Das rollte auch die Seite, etwa zurück zu den Reitern,
+ * sobald das Fenster den Fokus wiederbekommt.
+ */
+function rollIn(event: FocusEvent): void {
+  const element = event.currentTarget as HTMLElement
+  const strip = element.closest('.v-x-scroll')
+  if (!strip || !element.matches(':focus-visible')) return
+  // Der Innenabstand der Leiste ist der Platz für den Ring.
+  const room = parseFloat(getComputedStyle(strip).paddingLeft) || 0
+  const visible = strip.getBoundingClientRect()
+  const { left, right } = element.getBoundingClientRect()
+  const before = left - room - visible.left
+  const after = right + room - visible.right
+  // Auf ganze Pixel nach außen: Der Browser rollt nicht auf Bruchteile.
+  if (before < 0) strip.scrollLeft += Math.floor(before)
+  else if (after > 0) strip.scrollLeft += Math.ceil(after)
 }
 
 /** Ziel einer Taste in der Leiste; `undefined`, wenn sie nicht gemeint ist. */

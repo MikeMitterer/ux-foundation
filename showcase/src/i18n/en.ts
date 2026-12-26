@@ -244,6 +244,7 @@ export const en: MessageSchema = {
     settingsHeading: 'Settings frame',
     settingsHint:
       'UxSettingsTabs — tabs on the desktop, a select below 768 px. Both control the same value, and each tab’s content comes through its slot. Here the last tab is set apart. Switch the language: the line under the active tab moves along instead of staying beside it. For the keyboard the bar is a single stop; arrow keys, Home and End switch tabs. Tabs of your own inside the content stay visible on the phone.',
+    settingsNarrow: 'Little room: the tabs scroll',
     settingsSelect: 'Settings section',
     settingsTabAppearance: 'Appearance',
     settingsTabLanguage: 'Language',
