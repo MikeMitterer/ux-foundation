@@ -197,20 +197,28 @@ describe('UxSettingsTabs — Tastatur und Hilfstechnik', () => {
 
   /*
    * Rollt die Leiste, bricht der Fokus Naives eigenes Hereinrollen ab, und ein
-   * halb sichtbarer Reiter bliebe halb sichtbar. Wie weit gerollt wird, rechnet
-   * nur ein echter Browser.
+   * halb sichtbarer Reiter bliebe halb sichtbar. `happy-dom` rechnet kein
+   * Layout; die Maße kommen deshalb von hier: Die Leiste zeigt 100 bis 300.
    */
-  it('holt den Reiter mit Tastaturfokus ins Bild', async () => {
+  it.each([
+    ['rechts', 280, 340, 40],
+    ['links', 60, 120, -40],
+    ['nirgends', 150, 210, 0],
+  ])('rollt einen Reiter, der %s hinausragt, in der Leiste herein und lässt die Seite stehen', async (_, left, right, by) => {
     const wrapper = mountLive()
     await nextTick()
-    const rolled = vi.spyOn(Element.prototype, 'scrollIntoView')
-    wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element.focus()
+    const strip = wrapper.get('.ux-settings-tabs .v-x-scroll').element
+    const tab = wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element
+    vi.spyOn(strip, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 0, 200, 40))
+    vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(new DOMRect(left, 0, right - left, 40))
+    const page = vi.spyOn(Element.prototype, 'scrollIntoView')
+    strip.scrollLeft = 50
 
-    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key: 'End' })
-    await nextTick()
+    tab.focus()
 
-    expect((rolled.mock.contexts.at(-1) as Element).textContent).toBe('Über')
-    rolled.mockRestore()
+    expect(strip.scrollLeft).toBe(50 + by)
+    expect(page).not.toHaveBeenCalled()
+    vi.restoreAllMocks()
   })
 
   it('lässt dem Browser seine Kürzel, etwa Alt und Pfeil für „Zurück“', async () => {
