@@ -4,10 +4,12 @@
  *
  * Im ersten Reiter stecken eigene Reiter, wie eine App sie einsetzen kann: Am
  * Telefon weicht nur die äußere Leiste der Auswahlliste, die innere bleibt.
+ *
+ * Der Schalter macht den Platz so eng, dass die Leiste waagrecht rollt.
  */
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NTabPane, NTabs } from 'naive-ui'
+import { NSwitch, NTabPane, NTabs } from 'naive-ui'
 
 import { UxSettingsTabs, type SettingsTabItem } from '@ux/index'
 
@@ -23,11 +25,20 @@ const tabs = computed<SettingsTabItem<SettingsTab>[]>(() => [
   { key: 'about', label: t('own.settingsTabAbout') },
 ])
 const tab = ref<SettingsTab>('appearance')
+const narrow = ref(false)
 </script>
 
 <template>
+  <div class="settingsdemo__switch">
+    <NSwitch
+      v-model:value="narrow"
+      aria-labelledby="settingsdemo-narrow"
+    />
+    <span id="settingsdemo-narrow">{{ t('own.settingsNarrow') }}</span>
+  </div>
   <UxSettingsTabs
     v-model:tab="tab"
+    :class="{ 'settingsdemo--narrow': narrow }"
     :tabs="tabs"
     :select-label="t('own.settingsSelect')"
     separate-last
@@ -63,6 +74,15 @@ const tab = ref<SettingsTab>('appearance')
 </template>
 
 <style scoped lang="scss">
+.settingsdemo__switch {
+  @include schalter;
+  margin-block-end: var(--space-4);
+}
+
+.settingsdemo--narrow {
+  max-width: 16rem;
+}
+
 .settingsdemo__body {
   @include muted(var(--font-sm));
 }

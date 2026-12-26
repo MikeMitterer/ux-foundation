@@ -195,6 +195,24 @@ describe('UxSettingsTabs — Tastatur und Hilfstechnik', () => {
     expect(document.activeElement?.textContent).toBe('Darstellung')
   })
 
+  /*
+   * Rollt die Leiste, bricht der Fokus Naives eigenes Hereinrollen ab, und ein
+   * halb sichtbarer Reiter bliebe halb sichtbar. Wie weit gerollt wird, rechnet
+   * nur ein echter Browser.
+   */
+  it('holt den Reiter mit Tastaturfokus ins Bild', async () => {
+    const wrapper = mountLive()
+    await nextTick()
+    const rolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element.focus()
+
+    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key: 'End' })
+    await nextTick()
+
+    expect((rolled.mock.contexts.at(-1) as Element).textContent).toBe('Über')
+    rolled.mockRestore()
+  })
+
   it('lässt dem Browser seine Kürzel, etwa Alt und Pfeil für „Zurück“', async () => {
     const wrapper = mountLive()
     await nextTick()
