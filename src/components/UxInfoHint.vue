@@ -95,8 +95,7 @@ const bodyRef = ref<HTMLElement | null>(null)
  * Stück zurück: Er zeigt weiter auf den Auslöser. Beide Außenabstände, weil
  * Naive ihn je nach Lage von links oder von rechts setzt.
  */
-const tooltipRef = ref<InstanceType<typeof NTooltip> | null>(null)
-const shift = useViewportShift(bodyRef, () => tooltipRef.value?.syncPosition())
+const shift = useViewportShift(bodyRef)
 const arrowStyle = computed(() => ({
   marginLeft: `${-shift.value}px`,
   marginRight: `${shift.value}px`,
@@ -172,7 +171,6 @@ function linksInBody(): HTMLElement[] {
     `100vw` mitzählt.
   -->
   <NTooltip
-    ref="tooltipRef"
     trigger="hover"
     keep-alive-on-hover
     :show="open"

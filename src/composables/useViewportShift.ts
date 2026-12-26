@@ -7,51 +7,52 @@
  * zwar (`internalShift`), der Tooltip reicht den Schalter aber nicht durch.
  *
  * Gemessen und verschoben wird Naives Hülle um den Hinweis, nicht er selbst:
- * Bliebe sie stehen, ragte sie leer hinaus, und die Seite rollte waagrecht. Naive
- * setzt an ihr nur `transform`, `left` ist frei. Heißt sie nach einem Update
- * anders, schlägt der Test zu `UxInfoHint` an.
+ * Bliebe sie stehen, ragte sie leer hinaus, und die Seite rollte waagrecht.
+ *
+ * Naive richtet beim Öffnen, Scrollen und Ändern der Fenstergröße neu aus und
+ * schreibt dabei jedes Mal `v-placement` an die Hülle. Daran hängt die Messung,
+ * nicht an einem geratenen Zeitpunkt. Heißen Hülle oder Attribut nach einem
+ * Update anders, schlagen die Tests zu `UxInfoHint` an.
  *
  * Bewusst **nicht** aus `index.ts` exportiert: ein Baustein für das Paket.
  *
  * @param body Element im Hinweis; da, solange er offen ist.
- * @param syncPosition Lässt Naive den Hinweis neu ausrichten.
  * @returns Verschiebung nach rechts in Pixeln, negativ nach links — um so viel
  *   muss der Pfeil zurück, damit er weiter auf den Auslöser zeigt.
  */
-import { onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 
 /** Abstand zum Bildschirmrand in Pixeln. */
 const EDGE = 8
 
-export function useViewportShift(
-  body: Readonly<Ref<HTMLElement | null>>,
-  syncPosition: () => void,
-): Readonly<Ref<number>> {
+/** Beide Außenabstände gegengleich: So bleibt der Platz für die Breite derselbe. */
+function moveBy(shell: HTMLElement, pixels: number): void {
+  shell.style.marginLeft = `${pixels}px`
+  shell.style.marginRight = `${-pixels}px`
+}
+
+export function useViewportShift(body: Readonly<Ref<HTMLElement | null>>): Readonly<Ref<number>> {
   const shift = ref(0)
 
-  function measure(): void {
-    const shell = body.value?.closest<HTMLElement>('.v-binder-follower-content')
-    if (!shell) return
+  function measure(shell: HTMLElement): void {
     // Ohne die vorige Verschiebung messen.
-    shell.style.left = '0px'
-    syncPosition()
+    moveBy(shell, 0)
     const { left, right } = shell.getBoundingClientRect()
     const room = document.documentElement.clientWidth - EDGE - right
     // Links geht vor: Passt beides nicht, bleibt der Anfang lesbar.
     shift.value = Math.max(EDGE - left, Math.min(0, room))
-    shell.style.left = `${shift.value}px`
+    moveBy(shell, shift.value)
   }
 
-  // Im nächsten Bild: Dann hat Naive ihn ausgerichtet, gezeichnet ist er noch nicht.
-  const measureNextFrame = (): void => {
-    requestAnimationFrame(measure)
-  }
-
-  watch(body, (element) => {
-    if (element) measureNextFrame()
+  watch(body, (element, _, onCleanup) => {
+    const shell = element?.closest<HTMLElement>('.v-binder-follower-content')
+    if (!shell) return
+    const observer = new MutationObserver(() => measure(shell))
+    observer.observe(shell, { attributeFilter: ['v-placement'] })
+    onCleanup(() => observer.disconnect())
+    // Falls Naive schon vorher ausgerichtet hat.
+    measure(shell)
   }, { flush: 'post' })
-  onMounted(() => window.addEventListener('resize', measureNextFrame))
-  onBeforeUnmount(() => window.removeEventListener('resize', measureNextFrame))
 
   return shift
 }

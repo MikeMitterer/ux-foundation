@@ -322,9 +322,9 @@ describe('UxInfoHint — nur mit der Tastatur', () => {
 })
 
 /*
- * `happy-dom` rechnet kein Layout; die Maße kommen deshalb von hier. Gesetzt
- * werden sie an Naives Hülle um den Hinweis: Heißt die nach einem Update
- * anders, bleibt der Hinweis liegen, wo Naive ihn hinlegt, und der Test ist rot.
+ * `happy-dom` rechnet kein Layout; die Maße kommen deshalb von hier, an
+ * Naives Hülle um den Hinweis. Heißt nach einem Update die Hülle anders oder das
+ * Attribut, an dem ihr Ausrichten zu erkennen ist, sind die Tests rot.
  */
 describe('UxInfoHint — am schmalen Bildschirm', () => {
   afterEach(() => {
@@ -332,8 +332,9 @@ describe('UxInfoHint — am schmalen Bildschirm', () => {
     document.body.innerHTML = ''
   })
 
-  /** Öffnet den Hinweis bei 390 px Fensterbreite, von Naive gelegt nach `left` bis `right`. */
-  async function shiftsAt(left: number, right: number) {
+  /** Fenster mit 390 px, Naives Hülle liegt von `left` bis `right`. */
+  function place(left: number, right: number): void {
+    vi.restoreAllMocks()
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390)
     const original = HTMLElement.prototype.getBoundingClientRect
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
@@ -341,27 +342,48 @@ describe('UxInfoHint — am schmalen Bildschirm', () => {
         ? new DOMRect(left, 0, right - left, 100)
         : original.call(this)
     })
-    const wrapper = mountInDocument({ text: 'Kurz erklärt.' })
-    await wrapper.getComponent(NTooltip).vm.$emit('update:show', true)
-    await vi.waitFor(() => expect(document.querySelector('.ux-hint__body')).not.toBeNull())
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-    await nextTick()
-
-    const styleOf = (selector: string) => document.querySelector<HTMLElement>(selector)?.style
-    const result = {
-      hint: styleOf('.v-binder-follower-content')?.left,
-      arrow: styleOf('.n-popover-arrow')?.marginLeft,
-    }
-    wrapper.unmount()
-    return result
   }
 
-  it('rückt herein, was rechts oder links hinausragt; der Pfeil bleibt am Fragezeichen', async () => {
-    expect(await shiftsAt(100, 452)).toEqual({ hint: '-70px', arrow: '70px' })
-    expect(await shiftsAt(-50, 302)).toEqual({ hint: '58px', arrow: '-58px' })
+  const shifts = () => {
+    const styleOf = (selector: string) => document.querySelector<HTMLElement>(selector)?.style
+    const hint = styleOf('.v-binder-follower-content')
+    const arrow = styleOf('.n-popover-arrow')
+    // Gegengleich: Sonst bliebe der Hülle weniger Platz, und sie würde schmaler.
+    return [hint?.marginLeft, hint?.marginRight, arrow?.marginLeft, arrow?.marginRight]
+  }
+
+  async function open() {
+    const wrapper = mount(UxInfoHint, {
+      props: { text: 'Kurz erklärt.' },
+      // Mit dem Stummel für `Transition` richtete Naive den Hinweis nie aus.
+      global: { stubs: { transition: false } },
+      attachTo: document.body,
+    })
+    await wrapper.getComponent(NTooltip).vm.$emit('update:show', true)
+    return wrapper
+  }
+
+  it.each([
+    ['rechts', 100, 452, -70],
+    ['links', -50, 302, 58],
+    ['nirgends', 20, 372, 0],
+  ])('rückt herein, was %s hinausragt; der Pfeil bleibt am Fragezeichen', async (_, left, right, by) => {
+    place(left, right)
+    const wrapper = await open()
+
+    await vi.waitFor(() => expect(shifts()).toEqual([`${by}px`, `${-by}px`, `${-by}px`, `${by}px`]))
+    wrapper.unmount()
   })
 
-  it('lässt liegen, was schon passt', async () => {
-    expect(await shiftsAt(20, 372)).toEqual({ hint: '0px', arrow: '0px' })
+  it('rückt nach, wenn Naive den offenen Hinweis neu ausrichtet', async () => {
+    place(100, 452)
+    const wrapper = await open()
+    await vi.waitFor(() => expect(shifts()[0]).toBe('-70px'))
+
+    place(-50, 302)
+    wrapper.getComponent(NTooltip).vm.syncPosition()
+
+    await vi.waitFor(() => expect(shifts()[0]).toBe('58px'))
+    wrapper.unmount()
   })
 })
