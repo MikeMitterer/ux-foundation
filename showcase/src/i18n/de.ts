@@ -251,7 +251,11 @@ export const de = {
     statusbarNote:
       'Die Statuszeile unten ist UxStatusBar: links Herkunft und Zustand der Daten, rechts der technische Stand. Der Punkt ist anklickbar — wer ein rotes Licht sieht, will wissen, woran es liegt.',
     statusbarBareNote:
-      'Darunter dieselbe Statuszeile nur mit dem Namen der App: Was fehlt, fällt samt Trennpunkt weg — kein verwaister Mittelpunkt, kein leerer Verweis. Die zweite Zeile zeigt den Zustand der Gegenstelle: Jeder hat eine eigene Form, nicht nur eine Farbe.',
+      'Darunter dieselbe Statuszeile nur mit dem Namen der App: Was fehlt, fällt samt Trennpunkt weg — kein verwaister Mittelpunkt, kein leerer Verweis. Die zweite Zeile zeigt den Zustand der Gegenstelle: Jeder hat eine eigene Form, nicht nur eine Farbe. Die dritte hat viel zu sagen: Unter 640 px bricht sie um; mit dem Schalter bleibt sie einzeilig, und der Name des Depots endet mit „…“.',
+    statusbarSingleLine: 'Am Telefon einzeilig',
+    statusbarLongContext: 'Altersvorsorge und Rücklagen (EUR), 24 Positionen',
+    statusbarFailures: '2 fehlen',
+    statusbarSlot: 'offline',
     settingsHeading: 'Einstellungsrahmen',
     settingsHint:
       'UxSettingsTabs — Reiter am Desktop, unter 768 px eine Auswahlliste. Beide bedienen denselben Wert, der Inhalt jedes Reiters kommt über seinen Slot. Der letzte Reiter steht hier abgesetzt. Sprache umschalten: Der Strich unter dem aktiven Reiter wandert mit, statt neben ihm stehen zu bleiben. Mit der Tastatur ist die Leiste ein Halt, Pfeiltasten, Pos1 und Ende wechseln den Reiter. Eigene Reiter im Inhalt bleiben auch am Telefon sichtbar.',

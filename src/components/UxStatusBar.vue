@@ -34,6 +34,13 @@ const props = withDefaults(
      * Telefon einzeilig bleibt. Ob das sein soll, entscheidet die App.
      */
     compactLinks?: boolean
+    /**
+     * Unterhalb `sm` einzeilig bleiben: Der Kontext gibt nach und endet mit
+     * „…“, alles andere bleibt ganz, auch der Inhalt der Slots. Nur wenn die
+     * übrigen Angaben allein schon zu breit sind, bricht die Zeile weiter um —
+     * sonst lägen sie übereinander. `compactLinks` schafft dort Platz.
+     */
+    singleLine?: boolean
     /** Der aktive Kontext samt Größe („Beispiel-Depot, 6 Positionen"). */
     context?: string
     /** Alter der Daten, fertig formuliert („Kurse vor 4 Std"). */
@@ -58,6 +65,7 @@ const props = withDefaults(
     repositoryHref: '',
     repositoryLabel: '',
     compactLinks: false,
+    singleLine: false,
     context: '',
     dataAge: '',
     failures: '',
@@ -110,7 +118,10 @@ const backendName = computed(
 </script>
 
 <template>
-  <footer class="ux-statusbar">
+  <footer
+    class="ux-statusbar"
+    :class="{ 'ux-statusbar--single-line': singleLine }"
+  >
     <div class="ux-statusbar__inner">
       <span class="ux-statusbar__left">
         <span class="ux-statusbar__brand">
@@ -331,6 +342,28 @@ const backendName = computed(
 
   &__strong {
     color: rgb(var(--text-bar-secondary));
+  }
+
+  /*
+   * Umgebrochen wird nach der Grundbreite. Der Kontext meldet dort nur ein paar
+   * Zeichen an und wächst dann in den freien Platz, höchstens auf seine volle
+   * Länge. Die übrigen Angaben hält `nowrap` ganz, auch die aus den Slots.
+   */
+  &--single-line {
+    @include below(sm) {
+      white-space: nowrap;
+
+      .ux-statusbar__inner { flex-wrap: nowrap; }
+      .ux-statusbar__left { flex: 1 1 0; }
+
+      .ux-statusbar__strong {
+        flex: 1 1 3em;
+        min-width: 0;
+        max-width: max-content;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
   }
 
   /* Trennpunkte entfallen unterhalb sm — dort ist der Platz zu knapp. */
