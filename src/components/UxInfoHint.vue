@@ -25,6 +25,8 @@
 import { computed, ref, useId } from 'vue'
 import { NTooltip } from 'naive-ui'
 
+import { useViewportShift } from '../composables/useViewportShift'
+
 withDefaults(
   defineProps<{
     /**
@@ -87,6 +89,17 @@ const open = computed(() => hovered.value || focused.value)
 
 const triggerRef = ref<HTMLElement | null>(null)
 const bodyRef = ref<HTMLElement | null>(null)
+
+/*
+ * Auf schmalen Bildschirmen rückt der Hinweis herein, der Pfeil um dasselbe
+ * Stück zurück: Er zeigt weiter auf den Auslöser. Beide Außenabstände, weil
+ * Naive ihn je nach Lage von links oder von rechts setzt.
+ */
+const shift = useViewportShift(bodyRef)
+const arrowStyle = computed(() => ({
+  marginLeft: `${-shift.value}px`,
+  marginRight: `${shift.value}px`,
+}))
 
 function close(): void {
   hovered.value = false
@@ -153,12 +166,16 @@ function linksInBody(): HTMLElement[] {
     `keep-alive-on-hover` ist entscheidend: Ohne das verschwindet der Hinweis,
     sobald die Maus ihn erreicht — und die Verweise darin wären nicht
     anklickbar.
+
+    Die Breite lässt beidseits Platz zum Rand und für eine Bildlaufleiste, die
+    `100vw` mitzählt.
   -->
   <NTooltip
     trigger="hover"
     keep-alive-on-hover
     :show="open"
-    :style="{ maxWidth: '22rem' }"
+    :style="{ maxWidth: 'min(22rem, 100vw - 2rem)' }"
+    :arrow-style="arrowStyle"
     @update:show="hovered = $event"
   >
     <template #trigger>

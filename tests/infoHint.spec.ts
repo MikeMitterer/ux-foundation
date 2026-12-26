@@ -10,7 +10,7 @@
  * eingehängt, am Ende von `body`. Die Tests öffnen ihn wie ein Mensch, mit
  * Mauszeiger oder Fokus, und suchen den Inhalt im ganzen Dokument.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { NModal, NTooltip } from 'naive-ui'
 import { h, nextTick } from 'vue'
@@ -318,5 +318,72 @@ describe('UxInfoHint — nur mit der Tastatur', () => {
 
     expect((await press('Tab')).defaultPrevented).toBe(false)
     expect(document.activeElement).toBe(trigger())
+  })
+})
+
+/*
+ * `happy-dom` rechnet kein Layout; die Maße kommen deshalb von hier, an
+ * Naives Hülle um den Hinweis. Heißt nach einem Update die Hülle anders oder das
+ * Attribut, an dem ihr Ausrichten zu erkennen ist, sind die Tests rot.
+ */
+describe('UxInfoHint — am schmalen Bildschirm', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    document.body.innerHTML = ''
+  })
+
+  /** Fenster mit 390 px, Naives Hülle liegt von `left` bis `right`. */
+  function place(left: number, right: number): void {
+    vi.restoreAllMocks()
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390)
+    const original = HTMLElement.prototype.getBoundingClientRect
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this.matches('.v-binder-follower-content')
+        ? new DOMRect(left, 0, right - left, 100)
+        : original.call(this)
+    })
+  }
+
+  const shifts = () => {
+    const styleOf = (selector: string) => document.querySelector<HTMLElement>(selector)?.style
+    const hint = styleOf('.v-binder-follower-content')
+    const arrow = styleOf('.n-popover-arrow')
+    // Gegengleich: Sonst bliebe der Hülle weniger Platz, und sie würde schmaler.
+    return [hint?.marginLeft, hint?.marginRight, arrow?.marginLeft, arrow?.marginRight]
+  }
+
+  async function open() {
+    const wrapper = mount(UxInfoHint, {
+      props: { text: 'Kurz erklärt.' },
+      // Mit dem Stummel für `Transition` richtete Naive den Hinweis nie aus.
+      global: { stubs: { transition: false } },
+      attachTo: document.body,
+    })
+    await wrapper.getComponent(NTooltip).vm.$emit('update:show', true)
+    return wrapper
+  }
+
+  it.each([
+    ['rechts', 100, 452, -70],
+    ['links', -50, 302, 58],
+    ['nirgends', 20, 372, 0],
+  ])('rückt herein, was %s hinausragt; der Pfeil bleibt am Fragezeichen', async (_, left, right, by) => {
+    place(left, right)
+    const wrapper = await open()
+
+    await vi.waitFor(() => expect(shifts()).toEqual([`${by}px`, `${-by}px`, `${-by}px`, `${by}px`]))
+    wrapper.unmount()
+  })
+
+  it('rückt nach, wenn Naive den offenen Hinweis neu ausrichtet', async () => {
+    place(100, 452)
+    const wrapper = await open()
+    await vi.waitFor(() => expect(shifts()[0]).toBe('-70px'))
+
+    place(-50, 302)
+    wrapper.getComponent(NTooltip).vm.syncPosition()
+
+    await vi.waitFor(() => expect(shifts()[0]).toBe('58px'))
+    wrapper.unmount()
   })
 })

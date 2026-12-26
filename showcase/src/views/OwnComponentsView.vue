@@ -163,6 +163,14 @@ const aufgeklappt = ref(true)
           <p>{{ t('own.hintListOutro') }}</p>
         </UxInfoHint>
       </div>
+      <!-- Links, Mitte, rechts: Auch am Telefon bleibt jeder Hinweis ganz im Bild. -->
+      <div class="hintdemo hintdemo--spread">
+        <UxInfoHint
+          v-for="position in 3"
+          :key="position"
+          :text="t('own.hintText')"
+        />
+      </div>
     </ShowcaseBlock>
 
     <ShowcaseBlock
@@ -303,6 +311,8 @@ const aufgeklappt = ref(true)
   gap: var(--space-2);
   margin: 0;
   font-size: var(--font-sm);
+
+  &--spread { justify-content: space-between; }
 }
 
 .notes {
