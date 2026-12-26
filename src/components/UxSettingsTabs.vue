@@ -100,16 +100,25 @@ function targetIndex(event: KeyboardEvent, index: number): number | undefined {
   return targets[event.key]
 }
 
-async function onTabKeydown(event: KeyboardEvent, index: number): Promise<void> {
+function onTabKeydown(event: KeyboardEvent, index: number): void {
   const target = targetIndex(event, index)
   const item = target === undefined ? undefined : props.tabs[target]
   if (!item) return
   event.preventDefault()
   tab.value = item.key
-  await nextTick()
-  // Der Fokus folgt dem, was gilt: Die App darf den Wechsel ablehnen.
-  document.getElementById(tabId(activeIndex.value))?.focus()
 }
+
+/*
+ * Der Fokus folgt dem, was gilt, und erst dann, wenn es gilt: Die App darf den
+ * Wechsel ablehnen oder später übernehmen, etwa über den Router. Steht der Fokus
+ * inzwischen außerhalb der Leiste, bleibt er dort.
+ */
+watch(activeIndex, (index) => {
+  const focusedId = document.activeElement?.id
+  if (props.tabs.some((_, other) => tabId(other) === focusedId)) {
+    document.getElementById(tabId(index))?.focus()
+  }
+}, { flush: 'post' })
 
 /*
  * Für die Leiste selbst hat Naive keinen solchen Weg. Gesucht wird vom eigenen

@@ -103,8 +103,11 @@ describe('UxSettingsTabs', () => {
   })
 })
 
-/** Wie in einer App: Der Reiter lebt außen, ein Wechsel kommt als Prop zurück. */
-function mountLive() {
+/**
+ * Wie in einer App: Der Reiter lebt außen, ein Wechsel kommt als Prop zurück.
+ * Wann und ob er gilt, bestimmt `adopt`.
+ */
+function mountLive(adopt: (apply: () => void) => void = (apply) => apply()) {
   const App = defineComponent({
     setup() {
       const tab = ref<Key>('appearance')
@@ -116,9 +119,7 @@ function mountLive() {
             tab: tab.value,
             selectLabel: 'Bereich der Einstellungen',
             separateLast: true,
-            'onUpdate:tab': (value: Key) => {
-              tab.value = value
-            },
+            'onUpdate:tab': (value: Key) => adopt(() => { tab.value = value }),
           },
           {
             // Eigene Reiter einer App — sie dürfen nichts von außen abbekommen.
@@ -204,6 +205,52 @@ describe('UxSettingsTabs — Tastatur und Hilfstechnik', () => {
 
     expect(event.defaultPrevented).toBe(false)
     expect(wrapper.get('[role="tab"][tabindex="0"]').text()).toBe('Darstellung')
+  })
+
+  // Etwa über den Router: Die Adresse ändert sich erst einige Takte später.
+  it.each([
+    ['ArrowRight', 'Sprache'],
+    ['ArrowLeft', 'Über'],
+    ['End', 'Über'],
+  ])('nimmt den Fokus mit %s auch mit, wenn die App verzögert wechselt', async (key, erwartet) => {
+    const wrapper = mountLive((apply) => setTimeout(apply, 20))
+    await nextTick()
+    wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element.focus()
+
+    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key })
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe(erwartet))
+    expect(document.activeElement?.getAttribute('aria-selected')).toBe('true')
+
+    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key: 'Home' })
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Darstellung'))
+  })
+
+  it('lässt den Fokus stehen, wenn die App den Wechsel ablehnt', async () => {
+    const wrapper = mountLive(() => undefined)
+    await nextTick()
+    wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element.focus()
+
+    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key: 'End' })
+    await nextTick()
+
+    expect(document.activeElement?.textContent).toBe('Darstellung')
+    expect(document.activeElement?.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('holt den Fokus nicht aus einem Feld, wenn der Wechsel erst danach kommt', async () => {
+    let change = (): void => undefined
+    const wrapper = mountLive((apply) => { change = apply })
+    await nextTick()
+    wrapper.get<HTMLElement>('[role="tab"][tabindex="0"]').element.focus()
+    await wrapper.get('[role="tab"][tabindex="0"]').trigger('keydown', { key: 'End' })
+    const input = document.body.appendChild(document.createElement('input'))
+    input.focus()
+
+    change()
+    await nextTick()
+
+    expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Über')
+    expect(document.activeElement).toBe(input)
   })
 
   /*
