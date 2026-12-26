@@ -136,7 +136,7 @@ const aufgeklappt = ref(true)
     >
       <!--
         Am Begriff, nicht in einer Hilfeseite: Der Hinweis steht dort, wo die
-        Frage entsteht. Mit der Maus oder mit der Tabulatortaste.
+        Frage entsteht. Mit Maus, Tabulatortaste oder Finger.
       -->
       <p class="hintdemo">
         {{ t('own.hintTerm') }}
@@ -163,6 +163,14 @@ const aufgeklappt = ref(true)
           <p>{{ t('own.hintListOutro') }}</p>
         </UxInfoHint>
       </div>
+      <!-- Das (i) ordnet eine ganze Ansicht ein, statt einen Begriff zu klären. -->
+      <p class="hintdemo">
+        {{ t('own.hintInfoTerm') }}
+        <UxInfoHint
+          icon="info"
+          :text="t('own.hintInfoText')"
+        />
+      </p>
       <!-- Links, Mitte, rechts: Auch am Telefon bleibt jeder Hinweis ganz im Bild. -->
       <div class="hintdemo hintdemo--spread">
         <UxInfoHint

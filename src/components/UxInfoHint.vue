@@ -22,12 +22,12 @@
  * Der Slot ersetzt dann `text` im Hinweis; `text` bleibt der zugängliche Name
  * des Auslösers und sollte deshalb kurz sein.
  */
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { NTooltip } from 'naive-ui'
 
 import { useViewportShift } from '../composables/useViewportShift'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /**
      * Bereits übersetzter Erklärungstext.
@@ -40,6 +40,9 @@ withDefaults(
     /**
      * Ziel der Vertiefung — etwa eine Methodenseite samt Sprungmarke.
      * Ohne Adresse **und** Beschriftung erscheint der Verweis nicht.
+     *
+     * Der Klick auf den Auslöser führt ebenfalls dorthin. Antippen mit dem
+     * Finger öffnet zuerst den Hinweis, denn darüberfahren kann er nicht.
      */
     moreHref?: string
     /** Beschriftung der Vertiefung, bereits übersetzt („Mehr dazu →"). */
@@ -79,13 +82,16 @@ defineSlots<{
 const descriptionId = useId()
 
 /*
- * Offen aus zwei Gründen, die sich nicht gegenseitig schließen dürfen: Maus
- * darüber (meldet Naive) oder Tastaturfokus darin (kennt Naive bei
- * `trigger="hover"` nicht).
+ * Offen aus drei Gründen, die sich nicht gegenseitig schließen dürfen: Maus
+ * darüber (meldet Naive), Tastaturfokus darin (kennt Naive bei
+ * `trigger="hover"` nicht) oder angetippt. Das Antippen zählt eigens: Der
+ * Browser meldet dabei auch einen Mauszeiger, nimmt ihn aber gleich wieder weg,
+ * wenn die Seite vorher mit der Maus bedient wurde.
  */
 const hovered = ref(false)
 const focused = ref(false)
-const open = computed(() => hovered.value || focused.value)
+const tapped = ref(false)
+const open = computed(() => hovered.value || focused.value || tapped.value)
 
 const triggerRef = ref<HTMLElement | null>(null)
 const bodyRef = ref<HTMLElement | null>(null)
@@ -104,6 +110,43 @@ const arrowStyle = computed(() => ({
 function close(): void {
   hovered.value = false
   focused.value = false
+  tapped.value = false
+}
+
+/** Kam der letzte Druck auf den Auslöser vom Finger? Der Klick selbst verrät es nicht in jedem Browser. */
+let byTouch = false
+
+function onTriggerPointerDown(event: PointerEvent): void {
+  byTouch = event.pointerType === 'touch'
+}
+
+function onTriggerClick(event: MouseEvent): void {
+  // `detail` ist 0, wenn die Tastatur den Klick auslöst.
+  if (!byTouch || event.detail === 0) return
+  // Ohne Beschriftung fehlt der Verweis im Hinweis: Das zweite Antippen folgt ihm.
+  if (open.value && props.moreHref && !props.moreLabel) return
+
+  event.preventDefault()
+  if (open.value) close()
+  else tapped.value = true
+}
+
+/*
+ * Antippen daneben schließt. Beim Wischen kommt `pointercancel` statt
+ * `pointerup`: Der Hinweis bleibt beim Scrollen offen.
+ */
+watch(open, (isOpen, _, onCleanup) => {
+  if (!isOpen) return
+  const onPointerUp = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch' && !isInside(event.target as Node)) close()
+  }
+  document.addEventListener('pointerup', onPointerUp, true)
+  onCleanup(() => document.removeEventListener('pointerup', onPointerUp, true))
+})
+
+/** Gehört das Element zum Auslöser oder zum Hinweis? */
+function isInside(node: Node | null): boolean {
+  return [triggerRef, bodyRef].some((area) => area.value?.contains(node) === true)
 }
 
 /** Nur der sichtbare Tastaturfokus zählt — sonst bliebe der Hinweis nach einem Klick stehen. */
@@ -112,9 +155,7 @@ function onTriggerFocus(event: FocusEvent): void {
 }
 
 function onFocusOut(event: FocusEvent): void {
-  const next = event.relatedTarget as Node | null
-  if (triggerRef.value?.contains(next) || bodyRef.value?.contains(next)) return
-  focused.value = false
+  if (!isInside(event.relatedTarget as Node | null)) focused.value = false
 }
 
 /** Zurück auf den Auslöser. Danach schließen: Sein Fokus öffnet sonst gleich wieder. */
@@ -181,8 +222,8 @@ function linksInBody(): HTMLElement[] {
     <template #trigger>
       <!--
         Klein und blass: Der Hinweis darf die Zahl daneben nicht überstrahlen.
-        Mit Vertiefung ein `a` — dann führt der Klick dorthin; ohne sie ein
-        `button`, denn ein `a` ohne `href` ist für die Tastatur nicht
+        Mit Vertiefung ein `a` — dann führt der Klick mit der Maus dorthin;
+        ohne sie ein `button`, denn ein `a` ohne `href` ist für die Tastatur nicht
         erreichbar.
       -->
       <component
@@ -194,6 +235,8 @@ function linksInBody(): HTMLElement[] {
         :type="moreHref ? undefined : 'button'"
         :aria-label="text"
         :aria-describedby="$slots.default ? descriptionId : undefined"
+        @pointerdown="onTriggerPointerDown"
+        @click="onTriggerClick"
         @focus="onTriggerFocus"
         @focusout="onFocusOut"
         @keydown.esc="onEscape"
