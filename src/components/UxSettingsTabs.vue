@@ -176,6 +176,9 @@ const selectOpen = useSelectName(selectBox, () => props.selectLabel, () => tab.v
 </template>
 
 <style scoped lang="scss">
+// Platz seitlich eines Reiters für den Tastaturring.
+$ring-room: 6px;
+
 .ux-settings-tabs {
   &__select {
     display: none;
@@ -193,10 +196,36 @@ const selectOpen = useSelectName(selectBox, () => props.selectLabel, () => tab.v
     }
   }
 
-  // Nach innen, weil Naives Leiste alles abschneidet, was über sie hinausragt.
+  /*
+   * Der Ring steht seitlich etwas außerhalb des Reiters, weil dieser dort keinen
+   * Innenabstand hat und der Ring sonst auf der Beschriftung läge. Oben und
+   * unten bleibt er innen, frei vom Strich unter dem aktiven Reiter. Ein eigenes
+   * Element, weil `outline-offset` nur für alle Seiten zugleich gilt.
+   */
   > :deep(.n-tabs > .n-tabs-nav .n-tabs-tab:focus-visible) {
-    @include focus-ring(-2px);
-    border-radius: var(--radius-xs);
+    position: relative;
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 4px (-$ring-room);
+      border-radius: var(--radius-xs);
+      pointer-events: none;
+      @include focus-ring(-2px);
+    }
+  }
+
+  /*
+   * Naives Leiste schneidet ab, was über sie hinausragt. Sie wird deshalb um den
+   * Platz für den Ring breiter; Reiter und Linie bleiben, wo sie sind.
+   * Ein Behälter der App, der selbst an der Kante abschneidet, braucht denselben
+   * Platz.
+   */
+  > :deep(.n-tabs > .n-tabs-nav > .n-tabs-nav-scroll-wrapper) {
+    margin-inline: -$ring-room;
+
+    > .v-x-scroll { padding-inline: $ring-room; }
   }
 
   /*

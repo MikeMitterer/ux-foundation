@@ -62,6 +62,15 @@ describe('UxStatusBar', () => {
     expect(wrapper.find('.ux-statusbar__dot').exists()).toBe(false)
   })
 
+  it('bleibt nur auf Wunsch der App einzeilig', () => {
+    // Was die Klasse am Telefon bewirkt, zeigt nur der Browser.
+    const classes = (props: Record<string, unknown>) =>
+      mount(UxStatusBar, { props: { appName: 'Test', ...props } }).classes()
+
+    expect(classes({ singleLine: true })).toContain('ux-statusbar--single-line')
+    expect(classes({})).toEqual(['ux-statusbar'])
+  })
+
   it('meldet den Klick auf den Zustandsbereich', async () => {
     const wrapper = mount(UxStatusBar, {
       props: { appName: 'Test', backendState: 'offline', backendStateLabel: 'Offline' },

@@ -234,7 +234,11 @@ export const en: MessageSchema = {
     statusbarNote:
       'The bar at the bottom is UxStatusBar: on the left the origin and state of the data, on the right the technical state. The dot is clickable — anyone who sees a red light wants to know why.',
     statusbarBareNote:
-      'Below it, the same status bar with only the app name: whatever is missing drops out together with its separator — no orphaned dot, no empty link. The second bar shows the state of the other end: each state has its own shape, not only a colour.',
+      'Below it, the same status bar with only the app name: whatever is missing drops out together with its separator — no orphaned dot, no empty link. The second bar shows the state of the other end: each state has its own shape, not only a colour. The third has a lot to say: below 640 px it wraps; with the switch on it stays on one line, and the portfolio name ends in “…”.',
+    statusbarSingleLine: 'One line on the phone',
+    statusbarLongContext: 'Retirement and reserves (EUR), 24 positions',
+    statusbarFailures: '2 missing',
+    statusbarSlot: 'offline',
     settingsHeading: 'Settings frame',
     settingsHint:
       'UxSettingsTabs — tabs on the desktop, a select below 768 px. Both control the same value, and each tab’s content comes through its slot. Here the last tab is set apart. Switch the language: the line under the active tab moves along instead of staying beside it. For the keyboard the bar is a single stop; arrow keys, Home and End switch tabs. Tabs of your own inside the content stay visible on the phone.',
