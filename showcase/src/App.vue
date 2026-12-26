@@ -161,6 +161,7 @@ watch(locale, async () => {
             :value="section"
             type="line"
             animated
+            class="sections"
             @update:value="setSection($event)"
           >
             <NTabPane
@@ -206,5 +207,19 @@ watch(locale, async () => {
   max-width: 70ch;
   color: rgb(var(--text-secondary));
   line-height: 1.6;
+}
+
+/*
+ * Der animierte Wechsel schneidet genau an der Kante des Inhalts ab. Etwas
+ * verbreitert, bleibt ganz, was etwas übersteht, etwa der
+ * Tastaturring um den ersten Reiter in `UxSettingsTabs`.
+ */
+.sections > :deep(.n-tabs-pane-wrapper) {
+  margin-inline: calc(-1 * var(--space-4));
+
+  > .n-tab-pane {
+    box-sizing: border-box;
+    padding-inline: var(--space-4);
+  }
 }
 </style>
