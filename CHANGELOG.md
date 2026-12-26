@@ -2,6 +2,20 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.14.0+261226.1156.9abcb — 2026-12-26
+
+UxStatusBar: single-line keeps the bar on one line on phones and shortens the context; UxInfoHint stays fully on screen on narrow displays; UxSettingsTabs: the keyboard focus ring no longer touches the tab label
+
+### Features
+
+- UxStatusBar bleibt mit single-line am Telefon einzeilig (`559b260`)
+
+### Fixes
+
+- Tastaturring in UxSettingsTabs liegt nicht mehr auf der Beschriftung (`d254912`)
+- UxInfoHint bleibt auf schmalen Bildschirmen ganz im Bild (`80f16bc`)
+- UxInfoHint bleibt auch beim Scrollen und erneuten Öffnen im Bild (`78befc4`)
+
 ## v0.13.0+261225.1416.a6a86 — 2026-12-25
 
 Keyboard: tabs, hints, and main buttons are reachable with a clearly visible focus ring (new token --focus-ring); screen readers: every control has one name in the app's language, UxThemePicker takes group-label; UxInlineNumber: clicking into the field no longer changes the value; toasts pushed out by newer ones return when there is room; UxNavItem: icons keep their size in narrow top bars
