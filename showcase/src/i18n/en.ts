@@ -206,7 +206,7 @@ export const en: MessageSchema = {
       'Drag the window below 768 px: the label goes, the item stays. For screen readers it remains — an icon without a name is a button without a name.',
     hintHeading: 'Explanation at the term',
     hintHint:
-      'UxInfoHint — two or three sentences where the question arises. Anyone who reads a term and pauses is not going to look for a help page. A hint holds up to two links in one line: on the left the background, on the right the setting. Both are real addresses from the app — the package knows neither routes nor catalogue. Several equal paths read better as a short list: structured content comes in through the slot, and `text` is then only the name of the trigger. With the keyboard, focus opens the hint, Tab leads into its links, and Escape closes it.',
+      'UxInfoHint — two or three sentences where the question arises. Anyone who reads a term and pauses is not going to look for a help page. A hint holds up to two links in one line: on the left the background, on the right the setting. Both are real addresses from the app — the package knows neither routes nor catalogue. Several equal paths read better as a short list: structured content comes in through the slot, and `text` is then only the name of the trigger. With the keyboard, focus opens the hint, Tab leads into its links, and Escape closes it. The three question marks below sit left, center, and right: on the phone the hint moves into view and its arrow stays on the question mark.',
     hintTerm: 'Investment reserve',
     hintText:
       'The share deliberately left uninvested — a buffer for buying more later. It does not count as a position when rebalancing.',

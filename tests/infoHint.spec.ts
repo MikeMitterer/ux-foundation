@@ -10,7 +10,7 @@
  * eingehängt, am Ende von `body`. Die Tests öffnen ihn wie ein Mensch, mit
  * Mauszeiger oder Fokus, und suchen den Inhalt im ganzen Dokument.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { NModal, NTooltip } from 'naive-ui'
 import { h, nextTick } from 'vue'
@@ -318,5 +318,50 @@ describe('UxInfoHint — nur mit der Tastatur', () => {
 
     expect((await press('Tab')).defaultPrevented).toBe(false)
     expect(document.activeElement).toBe(trigger())
+  })
+})
+
+/*
+ * `happy-dom` rechnet kein Layout; die Maße kommen deshalb von hier. Gesetzt
+ * werden sie an Naives Hülle um den Hinweis: Heißt die nach einem Update
+ * anders, bleibt der Hinweis liegen, wo Naive ihn hinlegt, und der Test ist rot.
+ */
+describe('UxInfoHint — am schmalen Bildschirm', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    document.body.innerHTML = ''
+  })
+
+  /** Öffnet den Hinweis bei 390 px Fensterbreite, von Naive gelegt nach `left` bis `right`. */
+  async function shiftsAt(left: number, right: number) {
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390)
+    const original = HTMLElement.prototype.getBoundingClientRect
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this.matches('.v-binder-follower-content')
+        ? new DOMRect(left, 0, right - left, 100)
+        : original.call(this)
+    })
+    const wrapper = mountInDocument({ text: 'Kurz erklärt.' })
+    await wrapper.getComponent(NTooltip).vm.$emit('update:show', true)
+    await vi.waitFor(() => expect(document.querySelector('.ux-hint__body')).not.toBeNull())
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await nextTick()
+
+    const styleOf = (selector: string) => document.querySelector<HTMLElement>(selector)?.style
+    const result = {
+      hint: styleOf('.v-binder-follower-content')?.left,
+      arrow: styleOf('.n-popover-arrow')?.marginLeft,
+    }
+    wrapper.unmount()
+    return result
+  }
+
+  it('rückt herein, was rechts oder links hinausragt; der Pfeil bleibt am Fragezeichen', async () => {
+    expect(await shiftsAt(100, 452)).toEqual({ hint: '-70px', arrow: '70px' })
+    expect(await shiftsAt(-50, 302)).toEqual({ hint: '58px', arrow: '-58px' })
+  })
+
+  it('lässt liegen, was schon passt', async () => {
+    expect(await shiftsAt(20, 372)).toEqual({ hint: '0px', arrow: '0px' })
   })
 })

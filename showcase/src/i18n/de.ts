@@ -224,7 +224,7 @@ export const de = {
       'Fenster unter 768 px ziehen: Die Beschriftung fällt weg, der Punkt bleibt. Für Vorleseprogramme bleibt sie erhalten — ein Symbol ohne Namen ist ein Knopf ohne Namen.',
     hintHeading: 'Erklärung am Begriff',
     hintHint:
-      'UxInfoHint — zwei, drei Sätze dort, wo die Frage entsteht. Wer einen Begriff liest und stutzt, sucht keine Hilfeseite. Im Hinweis stehen bis zu zwei Verweise in einer Zeile: links die Vertiefung, rechts die Stellschraube. Beide sind echte Adressen aus der App — das Paket kennt weder Routen noch Katalog. Mehrere gleichrangige Wege stehen besser als kurze Liste: Gegliederter Inhalt kommt über den Slot, `text` ist dann nur der Name des Auslösers. Mit der Tastatur öffnet der Fokus den Hinweis, Tab führt in seine Verweise, Escape schließt ihn.',
+      'UxInfoHint — zwei, drei Sätze dort, wo die Frage entsteht. Wer einen Begriff liest und stutzt, sucht keine Hilfeseite. Im Hinweis stehen bis zu zwei Verweise in einer Zeile: links die Vertiefung, rechts die Stellschraube. Beide sind echte Adressen aus der App — das Paket kennt weder Routen noch Katalog. Mehrere gleichrangige Wege stehen besser als kurze Liste: Gegliederter Inhalt kommt über den Slot, `text` ist dann nur der Name des Auslösers. Mit der Tastatur öffnet der Fokus den Hinweis, Tab führt in seine Verweise, Escape schließt ihn. Die drei Fragezeichen unten stehen links, in der Mitte und rechts: Am Telefon rückt der Hinweis herein, der Pfeil bleibt am Fragezeichen.',
     hintTerm: 'Investitionsreserve',
     hintText:
       'Der Anteil, der bewusst nicht investiert wird — als Puffer für Nachkäufe. Er zählt beim Ausgleichen nicht als Position.',
