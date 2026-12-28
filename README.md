@@ -112,8 +112,16 @@ import { usePolling } from '@mmit/ux-foundation'
 
 const { during, busy } = usePolling(load, 30_000)
 onMounted(() => during(load))
-// <UxRefreshButton :label="t('refresh')" :busy="busy" @refresh="during(load)" />
+
+function refresh(): void {
+  if (!busy.value) void during(load)
+}
+// <UxRefreshButton :label="t('refresh')" @refresh="refresh" />
 ```
+
+Don't bind `busy` to a button's disabled state, such as the `busy` prop of
+`UxRefreshButton`: every reload would disable the button for a moment and take
+the keyboard focus away from it.
 
 `load` handles its own errors and needs a timeout: a load that never ends stops
 the polling. Pass a function as the third argument to skip reloads while there
