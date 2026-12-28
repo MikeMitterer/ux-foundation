@@ -2,6 +2,14 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.16.0+261228.2227.3ac2b — 2026-12-28
+
+Liniendiagramm: gerade Linie und markierter letzter Punkt
+
+### Features
+
+- Liniendiagramm verbindet auf Wunsch gerade und markiert den letzten Punkt (`036bb14`)
+
 ## v0.15.0+261228.1742.9c1e1 — 2026-12-28
 
 New composable usePolling: reloads data at an interval, rests while the tab is hidden and never overlaps loads; UxRefreshButton: icon-only shows just the icon at any width, and the icon stays centered when the label drops on narrow screens
