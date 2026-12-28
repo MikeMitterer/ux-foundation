@@ -62,6 +62,7 @@ function onClick(): void {
     inline-theme-disabled
   >
     <NButton
+      :class="`ux-refresh--${compactBelow}`"
       quaternary
       size="small"
       :disabled="busy"
@@ -73,28 +74,41 @@ function onClick(): void {
       <template #icon>
         <UxIcon name="refresh" />
       </template>
-      <!-- Weggelassen statt versteckt: Sonst hält Naive UI den Abstand zum Text frei, und das Symbol säße nicht mittig. -->
+      <!-- Ohne Text lässt Naive UI auch den Abstand daneben weg. -->
       <span
         v-if="!iconOnly"
         class="ux-refresh__label"
-        :class="`ux-refresh__label--${compactBelow}`"
       >{{ label }}</span>
     </NButton>
   </NConfigProvider>
 </template>
 
 <style scoped lang="scss">
-/* Wird es eng, verschwindet die Beschriftung — das Symbol bleibt. */
-.ux-refresh__label {
+/*
+ * Wird es eng, verschwindet die Beschriftung — das Symbol bleibt. Naive UI
+ * hielte den Abstand zum versteckten Text weiter frei; ohne ihn sitzt das
+ * Symbol mittig.
+ */
+@mixin symbol-only {
+  .ux-refresh__label {
+    display: none;
+  }
+
+  :deep(.n-button__icon) {
+    margin: 0;
+  }
+}
+
+.ux-refresh {
   &--md {
     @include below(md) {
-      display: none;
+      @include symbol-only;
     }
   }
 
   &--lg {
     @include below(lg) {
-      display: none;
+      @include symbol-only;
     }
   }
 }
