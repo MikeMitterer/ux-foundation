@@ -2,6 +2,27 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.15.0+261228.1742.9c1e1 — 2026-12-28
+
+New composable usePolling: reloads data at an interval, rests while the tab is hidden and never overlaps loads; UxRefreshButton: icon-only shows just the icon at any width, and the icon stays centered when the label drops on narrow screens
+
+### Features
+
+- usePolling lädt im Takt nach und ruht bei verborgenem Tab (`a0f5f91`)
+- UxRefreshButton zeigt mit icon-only in jeder Breite nur das Symbol (`7b78ad1`)
+
+### Fixes
+
+- UxRefreshButton hält das Symbol auf schmalen Bildschirmen mittig (`8b2f788`)
+
+### Other changes
+
+- useBackendHealth nimmt den Takt aus usePolling (`6bd2249`)
+
+### Documentation
+
+- Beispiel zu usePolling lässt dem Knopf den Tastaturfokus (`7a11434`)
+
 ## v0.14.1+261226.1521.1c863 — 2026-12-26
 
 UxInfoHint: a tap opens every hint, even when the trigger is a link; UxSettingsTabs: focus follows the tab when the app adopts it late, and the focused tab scrolls fully into view with its focus ring
