@@ -368,6 +368,18 @@ export const en: MessageSchema = {
     closesIn: 'closes in {n} s',
   },
 
+  polling: {
+    heading: 'Polling',
+    hint: 'usePolling — reloads at a fixed interval, here every three seconds. Turn “Slow backend” on: a load takes longer than the interval, yet only one ever runs. “Load now” pauses the polling until it is done. Switch to another tab and come back: the counter rests meanwhile, then a load starts at once.',
+    active: 'Reload at an interval',
+    slow: 'Slow backend',
+    loadNow: 'Load now',
+    stateLabel: 'State',
+    stateLoading: 'loading',
+    stateIdle: 'waiting',
+    loadsLabel: 'Loads',
+  },
+
   charts: {
     heading: 'Charts',
     hint: 'UxLineChart and UxRangeSelector from the package’s separate “charts” entry — chart.js is an optional peer dependency there, and the main entry never loads it. At the top a price history: amounts on the left, the same span on the right as change since the start. In the middle, three lines with different weights: measured bold, backtest faint, reference index dashed. At the bottom, few values: each day appears once on the axis, a single price shows as a dot, and the intraday view uses round times. Switch the theme: the colours follow.',

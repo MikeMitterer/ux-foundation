@@ -10,9 +10,9 @@
  * - **Timeout.** Eine Prüfung, die hängt, wird abgebrochen und gilt als
  *   offline — ein Dienst, der nicht antwortet, ist für den Nutzer nicht da.
  * - **Takt, wenn gewünscht.** Ohne `intervalMs` wird nur auf Anlass geprüft.
- *   Mit Takt ruht die Abfrage bei verborgenem Tab, prüft beim Sichtbarwerden
- *   und beim Ereignis `online` sofort, und nach Fehlschlägen wächst der
- *   Abstand bis zu einer Obergrenze.
+ *   Den Takt führt `usePolling`; hier kommt dazu, dass beim Start und beim
+ *   Ereignis `online` sofort geprüft wird und der Abstand nach Fehlschlägen
+ *   bis zu einer Obergrenze wächst.
  * - **Erholung.** `onRecovered` meldet den Wechsel von offline zu online
  *   genau einmal — etwa um Daten neu zu laden.
  *
@@ -23,6 +23,7 @@
 import { getCurrentScope, onScopeDispose, readonly, ref, type Ref } from 'vue'
 
 import type { BackendState } from '../components/UxStatusBar.vue'
+import { usePolling } from './usePolling'
 
 /** Antwort der Prüffunktion; ohne Version genügt ein leeres Objekt oder nichts. */
 export interface BackendHealthResult {
@@ -67,8 +68,6 @@ export function useBackendHealth(options: BackendHealthOptions): BackendHealth {
   const recoveredListeners = new Set<() => void>()
   let running: Promise<BackendState> | null = null
   let failures = 0
-  let timer: ReturnType<typeof setTimeout> | null = null
-  let disposed = false
 
   async function runCheck(): Promise<BackendState> {
     // Vor dem ersten Ergebnis „wird geprüft“; danach bleibt der letzte Stand
@@ -110,9 +109,8 @@ export function useBackendHealth(options: BackendHealthOptions): BackendHealth {
 
   function checkNow(): Promise<BackendState> {
     if (!running) {
-      running = runCheck().finally(() => {
+      running = (polling ? polling.during(runCheck) : runCheck()).finally(() => {
         running = null
-        schedule()
       })
     }
     return running
@@ -132,56 +130,26 @@ export function useBackendHealth(options: BackendHealthOptions): BackendHealth {
 
   // ─── Takt ─────────────────────────────────────────────────────────────────
 
-  function hidden(): boolean {
-    return typeof document !== 'undefined' && document.visibilityState === 'hidden'
-  }
-
   /** Abstand zur nächsten Prüfung: wächst nach Fehlschlägen, bis zur Obergrenze. */
   function nextDelay(interval: number): number {
     const cap = options.maxIntervalMs ?? interval * 8
     return Math.min(interval * 2 ** failures, cap)
   }
 
-  function schedule(): void {
-    const interval = options.intervalMs
-    if (!interval || disposed) return
-    if (timer !== null) clearTimeout(timer)
-    timer = null
-    // Bei verborgenem Tab nichts planen; das Sichtbarwerden prüft sofort.
-    if (hidden()) return
-    timer = setTimeout(() => {
-      timer = null
-      void checkNow()
-    }, nextDelay(interval))
-  }
-
-  function onVisibility(): void {
-    if (hidden()) {
-      if (timer !== null) clearTimeout(timer)
-      timer = null
-      return
-    }
-    void checkNow()
-  }
+  const interval = options.intervalMs
+  const polling = interval ? usePolling(checkNow, () => nextDelay(interval)) : null
 
   function onOnline(): void {
     void checkNow()
   }
 
-  if (options.intervalMs && typeof window !== 'undefined') {
-    document.addEventListener('visibilitychange', onVisibility)
+  if (polling && typeof window !== 'undefined') {
     window.addEventListener('online', onOnline)
     void checkNow()
   }
 
   function dispose(): void {
-    disposed = true
-    if (timer !== null) clearTimeout(timer)
-    timer = null
-    if (typeof window !== 'undefined') {
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('online', onOnline)
-    }
+    if (typeof window !== 'undefined') window.removeEventListener('online', onOnline)
     recoveredListeners.clear()
   }
 

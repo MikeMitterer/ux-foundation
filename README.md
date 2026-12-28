@@ -101,6 +101,32 @@ otherwise names the ✕ on every toast “close” for screen readers:
 // <UxNotificationProvider :close-label="t('closeMessage')"> … </UxNotificationProvider>
 ```
 
+`usePolling` reloads data at an interval. It rests while the tab is hidden,
+reloads as soon as the tab is visible again, never starts a load while another
+one is running, and stops with its component. Run the first load and any load
+outside the interval, such as after a click, through `during`, so polling pauses
+until it is done:
+
+```ts
+import { usePolling } from '@mmit/ux-foundation'
+
+const { during, busy } = usePolling(load, 30_000)
+onMounted(() => during(load))
+
+function refresh(): void {
+  if (!busy.value) void during(load)
+}
+// <UxRefreshButton :label="t('refresh')" @refresh="refresh" />
+```
+
+Don't bind `busy` to a button's disabled state, such as the `busy` prop of
+`UxRefreshButton`: every reload would disable the button for a moment and take
+the keyboard focus away from it.
+
+`load` handles its own errors and needs a timeout: a load that never ends stops
+the polling. Pass a function as the third argument to skip reloads while there
+is nothing to wait for.
+
 Line charts over time come from the separate `charts` entry. Your app passes the
 formatters for values, dates, and percentages, so numbers follow its language
 and currency. Colors and font come from the active theme:
@@ -132,7 +158,7 @@ them in UTC. All other values follow local time.
 | `src/components/` | App shell, bars, navigation, settings frame, about page, theme and language pickers, progress bar, refresh button, back-to-top button, confirmation dialog, and display helpers |
 | `src/charts/` | Line chart and range selector on chart.js, exported from `@mmit/ux-foundation/charts` |
 | `src/eslint/` | ESLint rules that keep `localStorage` access behind `safeStorage`, exported from `@mmit/ux-foundation/eslint` |
-| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, a minimum display duration for loading states, and a backend reachability check |
+| `src/composables/` | Theme state, Naive UI overrides that follow the theme, breakpoints, locale detection, storage, notifications, relative time, a minimum display duration for loading states, polling, and a backend reachability check |
 
 See [`src/index.ts`](src/index.ts) for the public JavaScript and TypeScript
 exports. Stylesheets are available through the paths shown above.
