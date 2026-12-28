@@ -383,6 +383,18 @@ export const de = {
     closesIn: 'schließt in {n} s',
   },
 
+  polling: {
+    heading: 'Nachladen im Takt',
+    hint: 'usePolling — lädt im festen Abstand nach, hier alle drei Sekunden. „Langsames Backend“ an: Ein Laden dauert länger als der Abstand, trotzdem läuft immer nur eines. „Jetzt laden“ setzt den Takt aus, bis es fertig ist. In einen anderen Tab wechseln und zurückkommen: Solange ruht der Zähler, danach wird sofort geladen.',
+    active: 'Im Takt nachladen',
+    slow: 'Langsames Backend',
+    loadNow: 'Jetzt laden',
+    stateLabel: 'Zustand',
+    stateLoading: 'lädt',
+    stateIdle: 'wartet',
+    loadsLabel: 'Geladen',
+  },
+
   charts: {
     heading: 'Diagramme',
     hint: 'UxLineChart und UxRangeSelector aus dem eigenen Einstieg „charts“ des Pakets — chart.js ist dort eine optionale Peer-Dependency, der Haupteinstieg lädt es nie. Oben ein Kursverlauf: links Beträge, rechts dieselbe Spanne als Veränderung seit Beginn. In der Mitte drei Linien mit verschiedenem Gewicht: gemessen kräftig, Rückblick blass, Vergleichsindex gestrichelt. Unten wenige Werte: Jeder Tag steht einmal an der Achse, ein einzelner Kurs erscheint als Punkt, und der Tagesverlauf trägt runde Uhrzeiten. Theme wechseln: Die Farben gehen mit.',

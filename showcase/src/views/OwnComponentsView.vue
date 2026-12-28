@@ -21,6 +21,7 @@ import BackendDemo from '@/components/BackendDemo.vue'
 import ChartDemo from '@/components/ChartDemo.vue'
 import ConfirmDemo from '@/components/ConfirmDemo.vue'
 import InlineDemo from '@/components/InlineDemo.vue'
+import PollingDemo from '@/components/PollingDemo.vue'
 import ProgressDemo from '@/components/ProgressDemo.vue'
 import SettingsDemo from '@/components/SettingsDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
@@ -51,6 +52,7 @@ const BLOECKE = [
   { anchor: 'own-language', label: 'UxLanguagePicker' },
   { anchor: 'own-confirm', label: 'UxConfirmDialog' },
   { anchor: 'own-backend', label: 'useBackendHealth' },
+  { anchor: 'own-polling', label: 'usePolling' },
   { anchor: 'own-backtotop', label: 'UxBackToTop' },
 ] as const satisfies readonly IndexItem[]
 
@@ -296,6 +298,14 @@ const aufgeklappt = ref(true)
       :hint="t('backend.hint')"
     >
       <BackendDemo />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="anker('own-polling')"
+      :title="t('polling.heading')"
+      :hint="t('polling.hint')"
+    >
+      <PollingDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock
