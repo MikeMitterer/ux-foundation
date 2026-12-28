@@ -37,6 +37,10 @@ export interface ChartLine {
   label: string
   points: readonly ChartPoint[]
   emphasis?: LineEmphasis
+  /** Punkte gerade verbinden; ohne Angabe wird die Linie geglättet. */
+  straight?: boolean
+  /** Den letzten Punkt in der Farbe der Linie markieren. */
+  markLast?: boolean
 }
 
 /** Wo ein Datum steht: an der Achse knapp, im Tooltip vollständig. */
@@ -137,15 +141,41 @@ export function percentAxisBounds(lines: readonly ChartLine[], padding = 0.05): 
   }
 }
 
+/** Radius eines gezeichneten Punktes, in Ruhe und unter dem Mauszeiger. */
+const DOT_RADIUS = 4
+const DOT_HOVER_RADIUS = 5
+/** Radius der übrigen Punkte: erst unter dem Mauszeiger sichtbar. */
+const PLAIN_RADIUS = 0
+const PLAIN_HOVER_RADIUS = 3
+
 /**
- * Darstellung einer Linie aus ihrer Rolle.
+ * Darstellung einer Linie aus ihrer Rolle, samt gezeichneter Punkte.
  *
  * Ein einzelner Punkt ergibt keinen Strich; er wird deshalb selbst gezeichnet.
+ * Die Markierung am Ende ist derselbe Punkt der Linie, nur größer: Eine eigene
+ * Reihe dafür stünde ein zweites Mal in Tooltip und Legende.
  */
 function datasetFor(line: ChartLine, palette: ChartPalette): ChartDataset<'line', ChartPoint[]> {
   const dataset = lineStyleFor(line, palette)
-  if (line.points.length !== 1) return dataset
-  return { ...dataset, pointRadius: 4, pointHoverRadius: 5, pointBackgroundColor: dataset.borderColor }
+  const last = line.points.length - 1
+  if (last === 0) {
+    return {
+      ...dataset,
+      pointRadius: DOT_RADIUS,
+      pointHoverRadius: DOT_HOVER_RADIUS,
+      pointBackgroundColor: dataset.borderColor,
+    }
+  }
+  if (!line.markLast || last < 0) return dataset
+  return {
+    ...dataset,
+    pointRadius: line.points.map((_, index) => (index === last ? DOT_RADIUS : PLAIN_RADIUS)),
+    pointHoverRadius: line.points.map((_, index) => (index === last ? DOT_HOVER_RADIUS : PLAIN_HOVER_RADIUS)),
+    pointBackgroundColor: dataset.borderColor,
+    // Die Zeitachse endet genau auf diesem Punkt. Ohne erlaubten Überstand schnitte
+    // chart.js ihn dort halb ab; der eine Pixel mehr ist sein Rand.
+    clip: DOT_HOVER_RADIUS + 1,
+  }
 }
 
 function lineStyleFor(line: ChartLine, palette: ChartPalette): ChartDataset<'line', ChartPoint[]> {
@@ -153,9 +183,9 @@ function lineStyleFor(line: ChartLine, palette: ChartPalette): ChartDataset<'lin
   const base = {
     label: line.label,
     data: [...line.points],
-    pointRadius: 0,
-    pointHoverRadius: 3,
-    tension: 0.2,
+    pointRadius: PLAIN_RADIUS,
+    pointHoverRadius: PLAIN_HOVER_RADIUS,
+    tension: line.straight ? 0 : 0.2,
   }
   if (emphasis === 'muted') {
     return {

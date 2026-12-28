@@ -56,8 +56,16 @@ function lastDays(points: ChartPoint[], days: number): ChartPoint[] {
 // ─── Kursdiagramm ───────────────────────────────────────────────────────────
 
 const priceRange = ref<Range>('3m')
+const straight = ref(false)
+const markLast = ref(false)
 const priceLines = computed<ChartLine[]>(() => [
-  { id: 'kurs', label: t('charts.price'), points: lastDays(price, RANGE_DAYS[priceRange.value]) },
+  {
+    id: 'kurs',
+    label: t('charts.price'),
+    points: lastDays(price, RANGE_DAYS[priceRange.value]),
+    straight: straight.value,
+    markLast: markLast.value,
+  },
 ])
 
 // ─── Wertverlauf mit drei Linien ────────────────────────────────────────────
@@ -165,7 +173,22 @@ function formatPercent(value: number): string {
         v-model="priceRange"
         :options="ranges"
         :group-label="t('charts.rangeLabel')"
-      />
+      >
+        <span class="chartdemo__switch">
+          <NSwitch
+            v-model:value="straight"
+            aria-labelledby="chart-straight-label"
+          />
+          <span id="chart-straight-label">{{ t('charts.straight') }}</span>
+        </span>
+        <span class="chartdemo__switch">
+          <NSwitch
+            v-model:value="markLast"
+            aria-labelledby="chart-mark-last-label"
+          />
+          <span id="chart-mark-last-label">{{ t('charts.markLast') }}</span>
+        </span>
+      </UxRangeSelector>
       <UxLineChart
         :lines="priceLines"
         :format-value="formatValue"

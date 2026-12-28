@@ -406,7 +406,7 @@ export const de = {
 
   charts: {
     heading: 'Diagramme',
-    hint: 'UxLineChart und UxRangeSelector aus dem eigenen Einstieg „charts“ des Pakets — chart.js ist dort eine optionale Peer-Dependency, der Haupteinstieg lädt es nie. Oben ein Kursverlauf: links Beträge, rechts dieselbe Spanne als Veränderung seit Beginn. In der Mitte drei Linien mit verschiedenem Gewicht: gemessen kräftig, Rückblick blass, Vergleichsindex gestrichelt. Unten wenige Werte: Jeder Tag steht einmal an der Achse, ein einzelner Kurs erscheint als Punkt, und der Tagesverlauf trägt runde Uhrzeiten. Theme wechseln: Die Farben gehen mit.',
+    hint: 'UxLineChart und UxRangeSelector aus dem eigenen Einstieg „charts“ des Pakets — chart.js ist dort eine optionale Peer-Dependency, der Haupteinstieg lädt es nie. Oben ein Kursverlauf: links Beträge, rechts dieselbe Spanne als Veränderung seit Beginn; die Schalter verbinden die Punkte gerade und markieren den letzten. In der Mitte drei Linien mit verschiedenem Gewicht: gemessen kräftig, Rückblick blass, Vergleichsindex gestrichelt. Unten wenige Werte: Jeder Tag steht einmal an der Achse, ein einzelner Kurs erscheint als Punkt, und der Tagesverlauf trägt runde Uhrzeiten. Theme wechseln: Die Farben gehen mit.',
     rangeLabel: 'Zeitraum',
     range1m: '1 M',
     range3m: '3 M',
@@ -415,6 +415,8 @@ export const de = {
     price: 'Kurs',
     priceAria: 'Kursverlauf des Beispielpapiers',
     sinceStart: 'seit Beginn',
+    straight: 'Gerade Linie',
+    markLast: 'Letzten Punkt markieren',
     measured: 'Gemessen',
     backtest: 'Rückblick',
     reference: 'Vergleichsindex',
