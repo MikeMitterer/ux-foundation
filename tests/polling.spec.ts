@@ -132,7 +132,8 @@ describe('usePolling', () => {
   })
 
   it('löst in einem watchEffect, der über during lädt, kein weiteres Laden aus', async () => {
-    const load = vi.fn(async () => undefined)
+    // Ab dem fünften Laden bleibt es hängen: Im Fehlerfall wird der Test rot, statt endlos zu laufen.
+    const load = vi.fn((): Promise<void> => (load.mock.calls.length < 5 ? Promise.resolve() : new Promise(() => undefined)))
     const { during } = polling(async () => undefined, 1000)
 
     scope.run(() => watchEffect(() => void during(load)))
