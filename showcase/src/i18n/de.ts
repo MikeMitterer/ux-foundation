@@ -383,6 +383,15 @@ export const de = {
     closesIn: 'schließt in {n} s',
   },
 
+  refresh: {
+    heading: 'Aktualisieren-Knopf',
+    hint: 'UxRefreshButton — für die Kopfzeile. Auf schmalen Bildschirmen fällt die Beschriftung von selbst weg, mit icon-only steht das Symbol in jeder Breite allein. Der Tooltip nennt weiterhin, was der Knopf tut. Während eines Abrufs ist er gesperrt.',
+    label: 'Alle aktualisieren',
+    iconOnly: 'Nur das Symbol',
+    busy: 'Abruf läuft',
+    clicks: 'Ausgelöst',
+  },
+
   polling: {
     heading: 'Nachladen im Takt',
     hint: 'usePolling — lädt im festen Abstand nach, hier alle drei Sekunden. „Langsames Backend“ an: Ein Laden dauert länger als der Abstand, trotzdem läuft immer nur eines. „Jetzt laden“ setzt den Takt aus, bis es fertig ist. In einen anderen Tab wechseln und zurückkommen: Solange ruht der Zähler, danach wird sofort geladen.',

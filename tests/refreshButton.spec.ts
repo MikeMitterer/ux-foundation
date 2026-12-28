@@ -26,6 +26,20 @@ describe('UxRefreshButton', () => {
     expect(button.find('svg').exists()).toBe(true)
   })
 
+  it('zeigt mit icon-only nur das Symbol, ohne Abstand daneben, und behält Name und Tooltip', () => {
+    const label = 'Alle aktualisieren'
+    const full = mount(UxRefreshButton, { props: { label } }).get('button')
+    const button = mount(UxRefreshButton, { props: { label, iconOnly: true } }).get('button')
+
+    expect(full.text()).toBe(label)
+    expect(button.text()).toBe('')
+    // Naive UI rückt das Symbol sonst um den Abstand zum Text aus der Mitte.
+    expect(button.get('.n-button__icon').attributes('style')).toMatch(/margin: 0/)
+    expect(button.find('svg').exists()).toBe(true)
+    expect(button.attributes('aria-label')).toBe(label)
+    expect(button.attributes('title')).toBe(label)
+  })
+
   it('meldet den Klick', async () => {
     const wrapper = mountButton()
 

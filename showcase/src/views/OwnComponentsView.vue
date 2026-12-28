@@ -23,6 +23,7 @@ import ConfirmDemo from '@/components/ConfirmDemo.vue'
 import InlineDemo from '@/components/InlineDemo.vue'
 import PollingDemo from '@/components/PollingDemo.vue'
 import ProgressDemo from '@/components/ProgressDemo.vue'
+import RefreshDemo from '@/components/RefreshDemo.vue'
 import SettingsDemo from '@/components/SettingsDemo.vue'
 import SectionIndex, { type IndexItem } from '@/components/SectionIndex.vue'
 import { anchorsOf } from '@/composables/blockAnchors'
@@ -46,6 +47,7 @@ const BLOECKE = [
   { anchor: 'own-caret', label: 'UxCaret' },
   { anchor: 'own-settings', label: 'UxSettingsTabs' },
   { anchor: 'own-progress', label: 'UxTopProgress' },
+  { anchor: 'own-refresh', label: 'UxRefreshButton' },
   { anchor: 'own-bars', label: 'UxTopbar · UxStatusBar' },
   { anchor: 'own-charts', label: 'UxLineChart · UxRangeSelector' },
   { anchor: 'own-about', label: 'UxAboutPanel' },
@@ -240,6 +242,14 @@ const aufgeklappt = ref(true)
       :hint="t('own.progressHint')"
     >
       <ProgressDemo />
+    </ShowcaseBlock>
+
+    <ShowcaseBlock
+      :id="anker('own-refresh')"
+      :title="t('refresh.heading')"
+      :hint="t('refresh.hint')"
+    >
+      <RefreshDemo />
     </ShowcaseBlock>
 
     <ShowcaseBlock
