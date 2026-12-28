@@ -198,6 +198,63 @@ describe('buildLineChartConfig', () => {
     expect(timeTicks([day!])).toEqual([day])
   })
 
+  it('lässt eine Linie ohne die neuen Angaben, wie sie war', () => {
+    // Vollständig verglichen: Auch ein zusätzliches Feld änderte vorhandene Diagramme.
+    const [dataset] = buildLineChartConfig(input(), PALETTE).data.datasets
+
+    expect(dataset).toStrictEqual({
+      label: 'Kurs',
+      data: KURS.points,
+      pointRadius: 0,
+      pointHoverRadius: 3,
+      tension: 0.2,
+      borderColor: 'rgb(229, 97, 36)',
+      backgroundColor: 'rgba(229, 97, 36, 0.12)',
+      borderWidth: 2,
+      fill: 'origin',
+    })
+  })
+
+  it('verbindet die Punkte auf Wunsch gerade, je Linie', () => {
+    const lines: ChartLine[] = [{ ...KURS, straight: true }, KURS]
+    const [straight, smoothed] = buildLineChartConfig(input({ lines }), PALETTE).data.datasets
+
+    expect(straight.tension).toBe(0)
+    expect(smoothed.tension).toBeGreaterThan(0)
+  })
+
+  it.each(['primary', 'muted', 'dashed'] as const)(
+    'markiert auf Wunsch nur den letzten Punkt, in der Farbe der Linie (%s)',
+    (emphasis) => {
+      const lines: ChartLine[] = [{ ...KURS, emphasis, markLast: true }]
+      const { datasets } = buildLineChartConfig(input({ lines }), PALETTE).data
+      const [dataset] = datasets
+      const radius = dataset.pointRadius as number[]
+      const hover = dataset.pointHoverRadius as number[]
+
+      expect(radius).toEqual([0, 0, expect.any(Number)])
+      expect(radius[2]).toBeGreaterThan(0)
+      // Unter dem Mauszeiger darf die Markierung nicht schrumpfen.
+      expect(hover[2]).toBeGreaterThan(radius[2]!)
+      expect(dataset.pointBackgroundColor).toBe(dataset.borderColor)
+      // Der Punkt liegt genau am Ende der Zeitachse; ohne Überstand schnitte chart.js ihn halb ab.
+      expect(dataset.clip).toBeGreaterThanOrEqual(hover[2]!)
+      // Keine zweite Reihe und kein zweiter Punkt: Der Tooltip nennte ihn sonst doppelt.
+      expect(datasets).toHaveLength(1)
+      expect(dataset.data).toEqual(KURS.points)
+    },
+  )
+
+  it('kommt mit der Markierung auch bei einem und bei keinem Punkt zurecht', () => {
+    const one: ChartLine = { ...KURS, points: [KURS.points[0]!] }
+    const none: ChartLine = { ...KURS, points: [] }
+    const datasetOf = (line: ChartLine) =>
+      buildLineChartConfig(input({ lines: [line] }), PALETTE).data.datasets[0]
+
+    expect(datasetOf({ ...one, markLast: true })).toEqual(datasetOf(one))
+    expect(datasetOf({ ...none, markLast: true })).toEqual(datasetOf(none))
+  })
+
   it('stellt gemessene, gerechnete und Vergleichslinien verschieden dar', () => {
     const lines: ChartLine[] = [
       { ...KURS, id: 'echt', emphasis: 'primary' },

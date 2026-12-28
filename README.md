@@ -141,6 +141,18 @@ Axis ticks fall on day boundaries for daily values and on round times for denser
 ones. Timestamps that all sit at midnight UTC count as calendar days, so format
 them in UTC. All other values follow local time.
 
+Lines are smoothed by default. Two optional fields change that per line:
+
+```ts
+const lines = [{
+  id: 'price',
+  label: 'Price',
+  points, // { x: timestamp in ms, y: value }, oldest first
+  straight: true, // connect the points with straight segments
+  markLast: true, // draw a dot on the last point, in the colour of the line
+}]
+```
+
 [↑ Contents](#contents)
 
 ---
