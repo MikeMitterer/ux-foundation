@@ -368,6 +368,15 @@ export const en: MessageSchema = {
     closesIn: 'closes in {n} s',
   },
 
+  refresh: {
+    heading: 'Refresh button',
+    hint: 'UxRefreshButton — for the topbar. On narrow screens the label goes by itself; with icon-only the icon stands alone at every width. The tooltip still says what the button does. While a fetch is running, it is disabled.',
+    label: 'Refresh all',
+    iconOnly: 'Icon only',
+    busy: 'Fetch running',
+    clicks: 'Triggered',
+  },
+
   polling: {
     heading: 'Polling',
     hint: 'usePolling — reloads at a fixed interval, here every three seconds. Turn “Slow backend” on: a load takes longer than the interval, yet only one ever runs. “Load now” pauses the polling until it is done. Switch to another tab and come back: the counter rests meanwhile, then a load starts at once.',

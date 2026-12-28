@@ -8,8 +8,9 @@
  * oberen Rand (`UxTopProgress`, samt Mindestdauer). Ein zweiter Klick löst
  * nichts aus.
  *
- * Wird es eng, fällt die Beschriftung weg, das Symbol bleibt. Der Name für
- * Hilfstechnik bleibt in jeder Breite am Knopf selbst.
+ * Wird es eng, fällt die Beschriftung weg, das Symbol bleibt; mit `icon-only`
+ * steht das Symbol in jeder Breite allein. Tooltip und Name für Hilfstechnik
+ * bleiben immer am Knopf selbst.
  *
  * Was der Klick auslöst, weiß die App — etwa frische Kurse erzwingen oder
  * vorher die Gegenstelle prüfen. Das Paket meldet nur `refresh`.
@@ -29,8 +30,10 @@ const props = withDefaults(
     busy?: boolean
     /** Unterhalb dieser Stufe bleibt nur das Symbol. */
     compactBelow?: 'md' | 'lg'
+    /** In jeder Breite nur das Symbol; `compactBelow` hat dann keine Wirkung. */
+    iconOnly?: boolean
   }>(),
-  { busy: false, compactBelow: 'md' },
+  { busy: false, compactBelow: 'md', iconOnly: false },
 )
 
 const emit = defineEmits<{
@@ -70,7 +73,9 @@ function onClick(): void {
       <template #icon>
         <UxIcon name="refresh" />
       </template>
+      <!-- Weggelassen statt versteckt: Sonst hält Naive UI den Abstand zum Text frei, und das Symbol säße nicht mittig. -->
       <span
+        v-if="!iconOnly"
         class="ux-refresh__label"
         :class="`ux-refresh__label--${compactBelow}`"
       >{{ label }}</span>
