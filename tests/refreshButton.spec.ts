@@ -7,14 +7,44 @@
  * meldet den Klick, und während eines Abrufs ist er gesperrt — ohne Spinner
  * und ohne zweiten Abruf.
  */
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
-import { UxRefreshButton } from '@ux/index'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { compileString } from 'sass'
+import { compileStyle, parse } from 'vue/compiler-sfc'
+
+import { BREAKPOINTS, UxRefreshButton } from '@ux/index'
 
 function mountButton(busy = false) {
   return mount(UxRefreshButton, { props: { label: 'Alle aktualisieren', busy } })
 }
+
+let style: HTMLStyleElement | undefined
+
+/** Hängt den Stil der Komponente ins Dokument; Vitest lässt ihn sonst weg. */
+function applyStyle(scopeId: string): void {
+  const file = resolve(process.cwd(), 'src/components/UxRefreshButton.vue')
+  const source = parse(readFileSync(file, 'utf8')).descriptor.styles[0]?.content ?? ''
+  const { css } = compileString(`@use 'shared' as *;\n${source}`, {
+    loadPaths: [resolve(process.cwd(), 'src/styles')],
+    // Hinter einem `@charset` überliest happy-dom die erste Regel.
+    charset: false,
+  })
+  style?.remove()
+  style = document.createElement('style')
+  style.textContent = compileStyle({ source: css, filename: file, id: scopeId, scoped: true }).code
+  document.head.append(style)
+}
+
+const initialWidth = window.innerWidth
+
+afterEach(() => {
+  window.happyDOM.setViewport({ width: initialWidth })
+  style?.remove()
+  document.body.replaceChildren()
+})
 
 describe('UxRefreshButton', () => {
   it('nennt sich am fokussierbaren Element, auch wenn die Beschriftung wegfällt', () => {
@@ -38,6 +68,27 @@ describe('UxRefreshButton', () => {
     expect(button.find('svg').exists()).toBe(true)
     expect(button.attributes('aria-label')).toBe(label)
     expect(button.attributes('title')).toBe(label)
+  })
+
+  it.each(['md', 'lg'] as const)('hält unter %s keinen Abstand zum weggefallenen Text frei', (compactBelow) => {
+    const styleAt = (width: number) => {
+      window.happyDOM.setViewport({ width })
+      const button = mount(UxRefreshButton, {
+        props: { label: 'Alle aktualisieren', compactBelow },
+        attachTo: document.body,
+      }).get('button')
+      const scope = button.element.getAttributeNames().find((name) => name.startsWith('data-v-'))
+      applyStyle(scope ?? '')
+      return {
+        margin: getComputedStyle(button.get('.n-button__icon').element).margin,
+        label: getComputedStyle(button.get('.ux-refresh__label').element).display,
+      }
+    }
+
+    expect(styleAt(BREAKPOINTS[compactBelow] - 1)).toEqual({ margin: '0px', label: 'none' })
+    const wide = styleAt(BREAKPOINTS[compactBelow])
+    expect(wide.label).not.toBe('none')
+    expect(wide.margin).not.toBe('0px')
   })
 
   it('meldet den Klick', async () => {
