@@ -337,7 +337,7 @@ export const en: MessageSchema = {
     title: 'About this app',
     intro: 'An example text, as an app would put it here: what it is for and what it does not do.',
     data: 'The links below lead to real files in this repository; the address is made up.',
-    license: 'Licence (MIT)',
+    license: 'Licence (Apache 2.0)',
     readme: 'README',
     providerName: 'Example Ltd',
     providerStreet: '1 Sample Street',

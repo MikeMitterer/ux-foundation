@@ -18,6 +18,8 @@
 # Muster. Ein Muster ohne Treffer ist ein Problem.
 DOCS=(
     "README.md"
+    "LICENSING.md"
+    "THIRD_PARTY_NOTICES.md"
 )
 
 # Interne Doku, die nur auf tote Links, fehlende Bilder und Anker geprüft
@@ -131,7 +133,9 @@ INTERNAL_VARIABLES=(
 #   "./docs/**/*.md"      Muster: mindestens ein Treffer
 REQUIRED=(
     "./README.md|Projekt-README, zugleich die Seite auf npmjs.org"
-    "./LICENSE|MIT, in package.json genannt"
+    "./LICENSE|Apache 2.0, in package.json genannt"
+    "./LICENSING.md|Anbieter, Lizenzgeber und Lizenz älterer Versionen"
+    "./THIRD_PARTY_NOTICES.md|Lizenzhinweise der mitgelieferten Fremdbestandteile"
     "./AGENTS.md|Arbeitsregeln für dieses Repo"
 )
 

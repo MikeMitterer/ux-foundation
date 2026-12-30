@@ -64,6 +64,9 @@ withDefaults(
       Der Kommentar steht **innerhalb** des `svg`: Ein Kommentar davor macht die
       Komponente mehrwurzelig, und damit greift weder das Durchreichen von
       Attributen noch findet ein Test die Wurzel.
+
+      Dieselbe Form wie `chevron-down` aus Feather Icons (MIT), siehe
+      `THIRD_PARTY_NOTICES.md`.
     -->
     <path d="M6 9 L12 15 L18 9" />
   </svg>

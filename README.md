@@ -11,6 +11,7 @@ components, composables, and a bridge to Naive UI.
 - [Showcase](#showcase)
 - [Check themes](#check-themes)
 - [Publish](#publish)
+- [License](#license)
 
 ---
 
@@ -229,5 +230,37 @@ make build-check              # install it into an empty app and build that app
 make publish-dry              # inspect the package contents
 make publish CONFIRM=yes      # publish a new version
 ```
+
+[↑ Contents](#contents)
+
+---
+
+## License
+
+Copyright © 2026 Michael Mitterer. **MangoLila GmbH** is the provider and
+licensor.
+
+ux-foundation is licensed under the **[Apache License 2.0](LICENSE)**. It
+permits personal and commercial use, changes, redistribution, sale and hosting
+without a paid license.
+
+If you redistribute ux-foundation or a changed version, include the license,
+keep the copyright and attribution notices, and mark the files you changed. You
+do not have to publish your source code. The license grants no rights to names
+or trademarks.
+
+The warranty and liability exclusions in Sections 7 and 8 of the license also
+apply to consumers, as far as the law permits. Mandatory rights remain
+unaffected, including liability for intent, gross negligence, personal injury
+and product liability. No additional guarantee is given.
+
+Versions before 0.16.1 remain under the [MIT License](LICENSING.md).
+
+Third-party components retain their own licenses.
+
+Contact: **office@MangoLila.at**.
+
+Details: [LICENSE](LICENSE) · [Provider and consumer declaration](LICENSING.md)
+· [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 [↑ Contents](#contents)

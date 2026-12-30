@@ -124,6 +124,7 @@ export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
    * Nach der Rolle benannt, gezeichnet als GitHub-Katze: Dort liegen die
    * Repos, und das Zeichen erkennt man ohne Beschriftung. Strichfassung aus
    * Feather Icons (MIT), dieselbe, die die Apps bis dahin selbst einbetteten.
+   * Lizenztext: `THIRD_PARTY_NOTICES.md`.
    */
   repository: {
     viewBox: '0 0 24 24',
@@ -144,7 +145,10 @@ export const NAV_ICONS: Record<NavIconName, IconDefinition> = {
     paths: [{ d: 'M4 4v6h6M20 20v-6h-6' }, { d: 'M20 10a8 8 0 0 0-14-4M4 14a8 8 0 0 0 14 4' }],
   },
 
-  /* Nach oben — Pfeil mit Schaft, für `UxBackToTop`. */
+  /*
+   * Nach oben — Pfeil mit Schaft, für `UxBackToTop`. Dieselbe Form wie
+   * `arrow-up` aus Feather Icons (MIT), siehe `THIRD_PARTY_NOTICES.md`.
+   */
   toTop: {
     viewBox: '0 0 24 24',
     paths: [{ d: 'M12 19V5M5 12l7-7 7 7' }],
