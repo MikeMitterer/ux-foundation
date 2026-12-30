@@ -5,9 +5,14 @@ listed here come from other projects and keep their own license.
 
 ## Feather Icons
 
-Two icons in [`src/icons/navIcons.ts`](src/icons/navIcons.ts) are based on
-[Feather Icons](https://github.com/feathericons/feather): `repository`
-(Feather `github`, slightly redrawn) and `toTop` (Feather `arrow-up`).
+Three shapes are based on, or identical to, icons from
+[Feather Icons](https://github.com/feathericons/feather):
+
+- `repository` in [`src/icons/navIcons.ts`](src/icons/navIcons.ts): Feather
+  `github`, slightly redrawn
+- `toTop` in the same file: Feather `arrow-up`
+- the arrow in [`src/components/UxCaret.vue`](src/components/UxCaret.vue):
+  Feather `chevron-down`
 
 ```text
 The MIT License (MIT)
