@@ -352,7 +352,7 @@ export const de = {
     title: 'Über diese App',
     intro: 'Ein Beispieltext, wie ihn eine App hier einsetzt: wozu sie da ist und was sie nicht tut.',
     data: 'Die Verweise darunter führen auf echte Dateien dieses Repos; die Anschrift ist erfunden.',
-    license: 'Lizenz (MIT)',
+    license: 'Lizenz (Apache 2.0)',
     readme: 'README',
     providerName: 'Beispiel GmbH',
     providerStreet: 'Musterstraße 1',
