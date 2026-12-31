@@ -91,15 +91,21 @@ First check the package as an app would receive it:
 ```bash
 make build                    # pack the package into dist/
 make build-check              # install it into an empty app and build that app
-make publish-dry              # inspect the package contents
 ```
 
-Then raise the version. This commits the new version and the changelog and sets
-the release tag, all locally. Use `tag-patch` for fixes, `tag-minor` for new
-features and `tag-major` for breaking changes:
+Then raise the version on the `master` branch. This commits the new version and
+the changelog and sets the release tag, all locally. Use `tag-patch` for fixes,
+`tag-minor` for new features and `tag-major` for breaking changes:
 
 ```bash
 make tag-minor MSG="What this release brings"
+```
+
+Inspect what would be published. npm rejects this step as long as the version
+in `package.json` is already on npmjs.org, so run it after raising the version:
+
+```bash
+make publish-dry
 ```
 
 Push the release and publish it:
