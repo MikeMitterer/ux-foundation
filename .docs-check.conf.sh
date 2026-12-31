@@ -18,6 +18,7 @@
 # Muster. Ein Muster ohne Treffer ist ein Problem.
 DOCS=(
     "README.md"
+    "docs/development.md"
     "LICENSING.md"
     "THIRD_PARTY_NOTICES.md"
 )
@@ -136,6 +137,7 @@ REQUIRED=(
     "./LICENSE|Apache 2.0, in package.json genannt"
     "./LICENSING.md|Anbieter, Lizenzgeber und Lizenz älterer Versionen"
     "./THIRD_PARTY_NOTICES.md|Lizenzhinweise der mitgelieferten Fremdbestandteile"
+    "./docs/development.md|Entwicklerdoku, im README verlinkt"
     "./AGENTS.md|Arbeitsregeln für dieses Repo"
 )
 
