@@ -1,6 +1,6 @@
 {
   "name": "@mmit/ux-foundation",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Shared UI foundation with design tokens, styles, icons, Vue components, and a Naive UI bridge",
   "license": "Apache-2.0",
   "author": "Mike Mitterer <office@mangolila.at>",
