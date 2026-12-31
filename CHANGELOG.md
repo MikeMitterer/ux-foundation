@@ -2,6 +2,17 @@
 
 Generated from release tags and Conventional Commits.
 
+## v0.16.1+261231.1022.5e8c1 — 2026-12-31
+
+Lizenzwechsel von MIT auf Apache 2.0, Entwicklerdoku in docs/development.md
+
+### Documentation
+
+- ux-foundation steht unter Apache 2.0 statt MIT (`5f606c7`)
+- Hinweise zu Feather Icons nennen auch den Pfeil von UxCaret (`b691850`)
+- Entwicklerdoku in docs/development.md statt im README (`e5d3603`)
+- make publish-dry steht im Release-Ablauf nach dem Heben der Version (`a6be8a8`)
+
 ## v0.16.0+261228.2227.3ac2b — 2026-12-28
 
 Liniendiagramm: gerade Linie und markierter letzter Punkt
