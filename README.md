@@ -8,9 +8,7 @@ components, composables, and a bridge to Naive UI.
 - [Install](#install)
 - [Use](#use)
 - [What's included](#whats-included)
-- [Showcase](#showcase)
-- [Check themes](#check-themes)
-- [Publish](#publish)
+- [Development](#development)
 - [License](#license)
 
 ---
@@ -180,56 +178,11 @@ exports. Stylesheets are available through the paths shown above.
 
 ---
 
-## Showcase
+## Development
 
-The app in `showcase/` displays the components and themes together. It is a
-development tool and is not included in the published package.
-
-```bash
-make setup
-make dev       # http://localhost:5177
-```
-
-`make setup` installs the npm packages and the development tools listed in
-`.dev-tools.conf.sh` into `.tools/`, and enables a Git pre-commit hook that
-checks the documentation before each commit. It needs `devtools` once per
-machine; if it is missing, `make setup` prints the command that installs it.
-
-[↑ Contents](#contents)
-
----
-
-## Check themes
-
-`make test` runs the palette contrast checks along with the other tests. For a
-detailed report, run:
-
-```bash
-python3 scripts/theme-tokens.py check src/styles/tokens.css --zonen
-```
-
-To inspect the available commands or export the palettes:
-
-```bash
-python3 scripts/theme-tokens.py --help
-python3 scripts/theme-tokens.py export src/styles/tokens.css
-```
-
-[↑ Contents](#contents)
-
----
-
-## Publish
-
-This is a public scoped package on npmjs.org. `publishConfig.access` is set to
-`public` in `package.json` for future releases.
-
-```bash
-make build                    # pack the package into dist/
-make build-check              # install it into an empty app and build that app
-make publish-dry              # inspect the package contents
-make publish CONFIRM=yes      # publish a new version
-```
+The repository includes a showcase app that displays the components and themes
+together. The [development guide](docs/development.md) explains how to run it,
+check changes and publish the package.
 
 [↑ Contents](#contents)
 
